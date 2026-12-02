@@ -11,7 +11,7 @@
  */
 
 import { app, BrowserWindow, session } from 'electron';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,8 @@ const headless = selftest || !!shotDir;
 // app's library, snapshots or settings.
 if (headless) app.setPath('userData', path.join(os.tmpdir(), `nextone-editor-test-${process.pid}`));
 const MIDI_PERMISSIONS = new Set(['midi', 'midiSysex']);
+// The app icon for dev runs. Installed builds get it from the executable instead.
+const devIcon = path.join(here, '..', 'build', 'icon.png');
 
 /** True if `url` belongs to this app (the dev server or the bundled files). */
 function isAppUrl(url: string | undefined): boolean {
@@ -52,6 +54,7 @@ async function createWindow() {
     height: 900,
     show: !headless,
     title: 'Nextone Editor',
+    ...(existsSync(devIcon) ? { icon: devIcon } : {}),
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: !headless },
   });
 
