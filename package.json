@@ -10,14 +10,19 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "hw": "tsx scripts/hw-check.ts"
+    "hw": "tsx scripts/hw-check.ts",
+    "build:electron": "tsc -p electron",
+    "electron": "npm run build && npm run build:electron && electron .",
+    "electron:dev": "tsx scripts/electron-dev.ts"
   },
   "devDependencies": {
     "@julusian/midi": "^3.9.0",
     "@types/node": "^26.6.11",
+    "electron": "^45.5.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "main": "dist-electron/main.js"
 }
