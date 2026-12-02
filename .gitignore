@@ -7,3 +7,4 @@ dist/
 dist-electron/
 # Screenshots of the original BOSS editor, for layout reference only. Never commit.
 reference/
+screenshots/
