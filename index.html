@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nextone Editor</title>
+    <style>
+      body { font: 14px/1.4 system-ui, sans-serif; margin: 2rem; max-width: 60rem; }
+      button { font: inherit; padding: 0.4rem 1rem; }
+      #status { margin: 1rem 0; }
+      .error { color: #b00020; }
+      table { border-collapse: collapse; }
+      td { padding: 0.1rem 1rem 0.1rem 0; font-family: ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <h1>Nextone Editor</h1>
+    <p>Connection test: reads the patch currently loaded on the amp.</p>
+    <button id="connect">Connect to amp</button>
+    <div id="status"></div>
+    <table id="values"></table>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

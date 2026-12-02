@@ -1,0 +1,23 @@
+{
+  "name": "nextone-editor",
+  "version": "0.1.0",
+  "description": "Open-source editor for the BOSS Nextone Special amplifier",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "hw": "tsx scripts/hw-check.ts"
+  },
+  "devDependencies": {
+    "@julusian/midi": "^3.9.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
