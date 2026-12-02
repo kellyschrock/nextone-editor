@@ -104,7 +104,7 @@ export function hasCompletePatch(backup: Backup, prefix: string): boolean {
   return Object.keys(blockValues(backup.values, prefix)).length === PATCH_PARAMS;
 }
 
-async function readBlock(amp: Nextone, prefix: string): Promise<Record<string, Value>> {
+export async function readBlock(amp: Nextone, prefix: string): Promise<Record<string, Value>> {
   const out: Record<string, Value> = {};
   for (const leaf of findLeaves(prefix, true)) {
     for (const [k, v] of Object.entries(await amp.readLeaf(leaf))) out[`${leaf.path.slice(prefix.length + 1)}.${k}`] = v;
@@ -113,23 +113,37 @@ async function readBlock(amp: Nextone, prefix: string): Promise<Record<string, V
 }
 
 /**
- * Make the amp's block match `target`, writing only values that differ, then
- * verify. Some writes make the amp update linked parameters, so this repeats
- * (up to 3 passes) until everything matches. Returns how many writes it took.
+ * Make the amp's block match `target`, writing only what differs, then
+ * verify. Leaf blocks with several changes are sent as one message (much
+ * faster); some writes make the amp update linked parameters, so this
+ * repeats (later passes setting by setting) until everything matches.
+ * Returns how many settings it had to change.
  */
-async function applyBlock(amp: Nextone, prefix: string, target: Record<string, Value>, what: string): Promise<number> {
+export async function applyValues(amp: Nextone, prefix: string, target: Record<string, Value>, what: string, progress: Progress = () => {}): Promise<number> {
   const keys = Object.keys(target);
-  let written = 0;
+  let changed = 0;
   for (let pass = 0; pass < 3; pass++) {
     const now = await readBlock(amp, prefix);
     const toWrite = keys.filter((k) => now[k] !== target[k]);
-    if (!toWrite.length) return written;
-    for (const k of toWrite) await amp.set(`${prefix}.${k}`, target[k]);
-    written += toWrite.length;
+    if (!toWrite.length) return changed;
+    if (pass === 0) changed = toWrite.length;
+    const done = new Set<string>();
+    if (pass === 0) {
+      for (const leaf of findLeaves(prefix, true)) {
+        const rel = leaf.path.slice(prefix.length + 1);
+        const leafKeys = leaf.params.map((p) => `${rel}.${p.key}`);
+        const diffs = leafKeys.filter((k) => toWrite.includes(k));
+        if (diffs.length < 3 || !leafKeys.every((k) => k in target)) continue;
+        progress(`${what}: ${rel}`);
+        await amp.writeLeaf(leaf, Object.fromEntries(leaf.params.map((p) => [p.key, target[`${rel}.${p.key}`]])));
+        diffs.forEach((k) => done.add(k));
+      }
+    }
+    for (const k of toWrite) if (!done.has(k)) await amp.set(`${prefix}.${k}`, target[k]);
   }
   const check = differences(pick(await readBlock(amp, prefix), keys), target);
   if (check.length) throw new RestoreError(`${what}: ${check.length} settings did not take (${check.slice(0, 5).join(', ')}).`);
-  return written;
+  return changed;
 }
 
 const pick = (o: Record<string, Value>, keys: string[]) => Object.fromEntries(keys.map((k) => [k, o[k]]));
@@ -150,7 +164,7 @@ export async function restoreBackup(amp: Nextone, backup: Backup, targets: Resto
 
   if (targets.system) {
     progress('Restoring system settings');
-    const n = await applyBlock(amp, 'system', blockValues(backup.values, 'system'), 'System settings');
+    const n = await applyValues(amp, 'system', blockValues(backup.values, 'system'), 'System settings');
     summary.push(`System settings: ${n ? `${n} changed` : 'already matched'}`);
   }
 
@@ -167,7 +181,7 @@ export async function restoreBackup(amp: Nextone, backup: Backup, targets: Resto
           continue;
         }
         progress(`Restoring ${label}: loading the backup's settings`);
-        await applyBlock(amp, 'temporary', want, `Restoring ${label}`);
+        await applyValues(amp, 'temporary', want, `Restoring ${label}`);
         progress(`Restoring ${label}: writing`);
         await amp.writePatch(slot);
         const after = differences(await readBlock(amp, slotBlock(slot)), want);
@@ -180,7 +194,7 @@ export async function restoreBackup(amp: Nextone, backup: Backup, targets: Resto
     // Put back either the backup's current sound or the one the amp had.
     const finalCurrent = targets.current ? blockValues(backup.values, 'temporary') : current;
     progress(targets.current ? 'Restoring the current sound' : 'Putting the current sound back');
-    const n = await applyBlock(amp, 'temporary', finalCurrent, 'Current sound');
+    const n = await applyValues(amp, 'temporary', finalCurrent, 'Current sound');
     if (targets.current) summary.push(`Current sound: ${n ? 'restored' : 'already matched'}`);
     if (failure) throw failure;
   }

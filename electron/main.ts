@@ -12,6 +12,7 @@
 
 import { app, BrowserWindow, session } from 'electron';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +21,9 @@ const devUrl = process.env.VITE_DEV_SERVER_URL;
 const selftest = process.env.NEXTONE_SELFTEST === '1';
 const shotDir = process.env.NEXTONE_SHOT_DIR;
 const headless = selftest || !!shotDir;
+// Headless test runs get a throwaway profile so they never touch the real
+// app's library, snapshots or settings.
+if (headless) app.setPath('userData', path.join(os.tmpdir(), `nextone-editor-test-${process.pid}`));
 const MIDI_PERMISSIONS = new Set(['midi', 'midiSysex']);
 
 /** True if `url` belongs to this app (the dev server or the bundled files). */
@@ -118,6 +122,27 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
       })
     `);
     const file = path.join(dir, `${i + 1}-${name.split(' ')[0].toLowerCase()}.png`);
+    writeFileSync(file, (await freshCapture(win)).toPNG());
+    console.log(`saved ${file}`);
+  }
+  // Fill a test library through the UI (throwaway profile), then capture the library.
+  if (process.env.NEXTONE_SHOT_LIBRARY === '1') {
+    await win.webContents.executeJavaScript(`
+      (async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        for (const name of ['Clean sparkle', 'Crunch rhythm', 'Lead solo']) {
+          const save = document.querySelector('.library-tools .btn');
+          save.click();
+          await wait(300);
+          const input = document.querySelector('dialog[open] .name-input');
+          input.value = name;
+          input.dispatchEvent(new Event('input'));
+          document.querySelector('dialog[open] .btn.primary').click();
+          await wait(300);
+        }
+      })()
+    `);
+    const file = path.join(dir, `${count + 1}-library.png`);
     writeFileSync(file, (await freshCapture(win)).toPNG());
     console.log(`saved ${file}`);
   }

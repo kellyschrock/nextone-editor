@@ -17,6 +17,7 @@ import { TUBES } from '../lib/params';
 import { openWebMidi } from '../lib/webmidi';
 import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, powerButton, select, selectorKnob, toggle, toneStack } from './controls';
 import { autoSnapshot, openBackupDialog, openRestoreDialog } from './backup';
+import { librarySection, PatchLibrary } from './library';
 import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
@@ -414,7 +415,10 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   writeBtn.title = 'Name the current sound and save it into a TONE SETTING slot';
   writeBtn.addEventListener('click', () => void openWriteDialog(store));
   store.onStatus((st) => (writeBtn.disabled = st.state !== 'connected'));
-  patchbar.append(nameField(store, 'temporary.common.name'), writeBtn, chSeg, el('div', 'spacer'), pageSeg);
+  const edited = el('span', 'edited-badge', 'EDITED');
+  edited.title = 'The current sound has changes not saved to a TONE SETTING or the library';
+  store.onDirty((d) => (edited.hidden = !d));
+  patchbar.append(nameField(store, 'temporary.common.name'), edited, writeBtn, chSeg, el('div', 'spacer'), pageSeg);
 
   const body = el('main', 'body');
 
@@ -453,6 +457,8 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   const workspace = el('div', 'workspace');
   const main = el('div', 'main');
   main.append(patchbar, body);
-  workspace.append(slotSidebar(store), main);
+  const sidebar = slotSidebar(store);
+  sidebar.append(librarySection(store, new PatchLibrary()));
+  workspace.append(sidebar, main);
   root.append(appbar, workspace);
 }

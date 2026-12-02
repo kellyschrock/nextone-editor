@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeAmp } from '../lib/fake-amp';
+import { makePatch } from '../lib/library';
 import { AmpStore, slotNamePath } from './store';
 
 const connected = async () => {
@@ -124,5 +125,50 @@ describe('AmpStore', () => {
     const store = new AmpStore();
     await expect(store.writeToSlot(1, 'X')).rejects.toThrow(/Connect/);
     await expect(store.selectSlot(1)).rejects.toThrow(/Connect/);
+  });
+
+  it('tracks unsaved changes to the current sound', async () => {
+    const { store } = await connected();
+    expect(store.dirty).toBe(false);
+    store.set('system.main.input_level', 3); // system settings aren't part of the sound
+    expect(store.dirty).toBe(false);
+    store.set('temporary.ch_special.lead_bass', 70);
+    expect(store.dirty).toBe(true);
+    await store.writeToSlot(2, 'KEEP');
+    expect(store.dirty).toBe(false);
+  });
+
+  it('counts front-panel changes as unsaved, but not its own loads', async () => {
+    const { fake, store } = await connected();
+    const patch = makePatch({ ...(await store.currentPatchValues()), 'ch_special.lead_bass': 11 }, 'LIB');
+    await store.loadLibraryPatch(patch);
+    expect(store.dirty).toBe(false);
+    fake.panel('temporary.ch_special.lead_middle', 22);
+    expect(store.dirty).toBe(true);
+  });
+
+  it('loads a library patch into the amp and the editor', async () => {
+    const { fake, store } = await connected();
+    const patch = makePatch({ ...(await store.currentPatchValues()), 'ch_special.lead_bass': 11 }, 'LIB');
+    await store.loadLibraryPatch(patch);
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(11);
+    expect(store.get('temporary.ch_special.lead_bass')).toBe(11);
+    expect(store.get('temporary.common.name')).toBe('LIB             ');
+  });
+
+  it('loads a library patch offline, into the editor only', async () => {
+    const store = new AmpStore();
+    const patch = makePatch({ ...(await store.currentPatchValues()), 'ch_special.lead_bass': 11 }, 'OFFLINE');
+    await store.loadLibraryPatch(patch);
+    expect(store.get('temporary.ch_special.lead_bass')).toBe(11);
+  });
+
+  it('writes a library patch into a slot', async () => {
+    const { fake, store } = await connected();
+    const patch = makePatch({ ...(await store.currentPatchValues()), 'ch_special.lead_bass': 11 }, 'SLOTTED');
+    await store.writeLibraryPatch(patch, 3);
+    expect(fake.value('custom4.common.name')).toBe('SLOTTED         ');
+    expect(store.get(slotNamePath(3))).toBe('SLOTTED         ');
+    expect(store.activeSlot).toBe(3);
   });
 });

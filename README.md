@@ -34,6 +34,14 @@ last five are kept in the browser's storage). **Restore** compares a backup with
 you tick. Each step is verified and stops on the first mismatch. Backup files hold your sounds, so keep copies
 somewhere safe; `backups/` is git-ignored.
 
+## Library
+
+The sidebar's LIBRARY keeps patches on your computer. **Save current** stores the sound you're editing, clicking a
+patch loads it (asking first if you have unsaved changes), and the ⋯ menu writes a patch into a TONE SETTING slot,
+renames, duplicates, exports or deletes it. **Import** and **Export** use BOSS Tone Studio's `.tsl` format, so
+patches move between this editor and the official one; a re-export of an official `.tsl` file is byte-identical.
+Offline, loading a patch just sets up the editor, so you can work on sounds without the amp.
+
 ## Layout
 
 - `src/lib/protocol.ts`: SysEx framing, addresses, checksums, value encoding

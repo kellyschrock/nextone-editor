@@ -12,6 +12,8 @@
  */
 
 import { type MidiTransport, Nextone } from '../lib/device';
+import { readBlock } from '../lib/backup';
+import { type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
 import { findLeaves, PARAMS, type Value } from '../lib/params';
 
 export type Status =
@@ -41,10 +43,14 @@ export class AmpStore {
   private readonly pending = new Map<string, Value>();
   private readonly lastLocal = new Map<string, number>();
   private flushing: Promise<void> | null = null;
+  /** True while an editor operation (load, write, restore) is changing the amp. */
+  private busy = false;
   private amp: Nextone | null = null;
   private unsubscribeAmp: (() => void) | null = null;
   private _status: Status = { state: 'offline' };
   private _activeSlot: number | null = null;
+  private _dirty = false;
+  private readonly dirtyListeners = new Set<(dirty: boolean) => void>();
   private readonly slotListeners = new Set<(slot: number | null) => void>();
 
   constructor() {
@@ -89,6 +95,7 @@ export class AmpStore {
     if (this.values.get(path) === value) return;
     this.lastLocal.set(path, performance.now());
     this.apply(path, value);
+    if (path.startsWith('temporary.')) this.setDirty(true);
     if (this.amp) {
       this.pending.set(path, value);
       this.flushing ??= this.flush();
@@ -173,6 +180,7 @@ export class AmpStore {
     await new Promise((r) => setTimeout(r, SLOT_LOAD_MS));
     await this.reload('temporary');
     this.setActiveSlot(slot);
+    this.setDirty(false);
   }
 
   /** Name the patch being edited and save it into TONE SETTING `slot`. */
@@ -183,6 +191,7 @@ export class AmpStore {
     await amp.writePatch(slot);
     await this.reload(`custom${slot + 1}.common`);
     this.setActiveSlot(slot);
+    this.setDirty(false);
   }
 
   /**
@@ -192,11 +201,68 @@ export class AmpStore {
   async withAmp<T>(fn: (amp: Nextone) => Promise<T>): Promise<T> {
     const amp = this.requireAmp();
     await this.settled();
+    this.busy = true;
     try {
       return await fn(amp);
     } finally {
-      if (this.amp === amp) for (const prefix of LOAD_PREFIXES) await this.reload(prefix);
+      try {
+        if (this.amp === amp) for (const prefix of LOAD_PREFIXES) await this.reload(prefix);
+      } finally {
+        this.busy = false;
+      }
     }
+  }
+
+  // ---- unsaved changes
+
+  /** True when the current sound has changes not saved to a slot or loaded from the library. */
+  get dirty(): boolean {
+    return this._dirty;
+  }
+
+  onDirty(cb: (dirty: boolean) => void): () => void {
+    this.dirtyListeners.add(cb);
+    cb(this._dirty);
+    return () => this.dirtyListeners.delete(cb);
+  }
+
+  /** The current sound was just saved somewhere (e.g. the library): it has no unsaved changes. */
+  markSaved(): void {
+    this.setDirty(false);
+  }
+
+  private setDirty(d: boolean) {
+    if (d === this._dirty) return;
+    this._dirty = d;
+    for (const cb of this.dirtyListeners) cb(d);
+  }
+
+  // ---- library
+
+  /** The current sound's values (relative to the patch block), read from the amp if connected. */
+  async currentPatchValues(): Promise<Record<string, Value>> {
+    if (this.amp) return this.withAmp((amp) => readBlock(amp, 'temporary'));
+    const out: Record<string, Value> = {};
+    for (const [path, v] of this.values) if (path.startsWith('temporary.')) out[path.slice('temporary.'.length)] = v;
+    return out;
+  }
+
+  /** Load a library patch into the current sound (on the amp if connected, otherwise just in the editor). */
+  async loadLibraryPatch(patch: LibraryPatch, progress?: (m: string) => void): Promise<void> {
+    if (this.amp) {
+      await this.withAmp((amp) => loadIntoAmp(amp, patch, progress));
+    } else {
+      for (const [k, v] of Object.entries(patch.values)) this.apply(`temporary.${k}`, v);
+    }
+    this.setActiveSlot(null);
+    this.setDirty(false);
+  }
+
+  /** Load a library patch and save it into TONE SETTING `slot`. */
+  async writeLibraryPatch(patch: LibraryPatch, slot: number, progress?: (m: string) => void): Promise<void> {
+    await this.withAmp((amp) => writeLibraryToSlot(amp, patch, slot, progress));
+    this.setActiveSlot(slot);
+    this.setDirty(false);
   }
 
   // ---- connection
@@ -214,6 +280,7 @@ export class AmpStore {
         if (t !== undefined && performance.now() - t < LOCAL_HOLD_MS) return;
         if (this.pending.has(path)) return;
         this.apply(path, value);
+        if (path.startsWith('temporary.') && !this.busy) this.setDirty(true);
       });
       for (const prefix of LOAD_PREFIXES) {
         for (const leaf of findLeaves(prefix, true)) {

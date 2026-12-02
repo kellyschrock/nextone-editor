@@ -300,6 +300,20 @@ export class Nextone {
     return out;
   }
 
+  /**
+   * Write a whole leaf block in one message. `values` must hold every
+   * parameter of the block (keyed by parameter key, display values).
+   */
+  async writeLeaf(leaf: LeafBlock, values: Record<string, Value>): Promise<void> {
+    const bytes = new Array<number>(leaf.size).fill(0);
+    for (const p of leaf.params) {
+      if (!(p.key in values)) throw new RangeError(`${leaf.path}.${p.key} missing for block write`);
+      const raw = toRaw(p, values[p.key]);
+      encodeRaw(raw, p.kind).forEach((b, i) => (bytes[toLinear(p.offset) + i] = b));
+    }
+    await this.write(leaf.addr, bytes);
+  }
+
   async get(path: string): Promise<Value> {
     const ref = getParam(path);
     if (!ref.readable) throw new DeviceError(`${path} is write-only (the amp does not answer reads)`);
