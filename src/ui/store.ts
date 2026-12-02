@@ -24,6 +24,12 @@ export type Status =
 
 type Listener = (value: Value) => void;
 
+/** The saved version of the sound being edited, for Compare. Values are keyed relative to the patch block. */
+export interface Baseline {
+  label: string;
+  values: Record<string, Value>;
+}
+
 /** Blocks loaded on connect: the patch being edited, the system settings and the slot names. */
 const LOAD_PREFIXES = ['temporary', 'system', 'custom1.common', 'custom2.common', 'custom3.common', 'custom4.common'];
 /** TONE SETTING slots: 0 = PANEL, 1-3. Slot n is stored in the custom<n+1> block. */
@@ -50,6 +56,7 @@ export class AmpStore {
   private _status: Status = { state: 'offline' };
   private _activeSlot: number | null = null;
   private _dirty = false;
+  private _baseline: Baseline | null = null;
   private readonly dirtyListeners = new Set<(dirty: boolean) => void>();
   private readonly slotListeners = new Set<(slot: number | null) => void>();
 
@@ -181,6 +188,7 @@ export class AmpStore {
     await this.reload('temporary');
     this.setActiveSlot(slot);
     this.setDirty(false);
+    this._baseline = { label: this.slotLabel(slot), values: this.temporarySnapshot() };
   }
 
   /** Name the patch being edited and save it into TONE SETTING `slot`. */
@@ -192,6 +200,7 @@ export class AmpStore {
     await this.reload(`custom${slot + 1}.common`);
     this.setActiveSlot(slot);
     this.setDirty(false);
+    this._baseline = { label: this.slotLabel(slot), values: this.temporarySnapshot() };
   }
 
   /**
@@ -229,6 +238,32 @@ export class AmpStore {
     }
     this.setActiveSlot(matches.length === 1 ? matches[0] : null);
     this.setDirty(matches.length === 0);
+    this._baseline = matches.length ? { label: this.slotLabel(matches[0]), values: current } : null;
+  }
+
+  // ---- compare
+
+  /** The saved version of the current sound (the slot or library patch it came from), if known. */
+  get baseline(): Baseline | null {
+    return this._baseline;
+  }
+
+  /** The current sound as the editor shows it, keyed relative to the patch block. */
+  temporarySnapshot(): Record<string, Value> {
+    const out: Record<string, Value> = {};
+    for (const [path, v] of this.values) if (path.startsWith('temporary.')) out[path.slice('temporary.'.length)] = v;
+    return out;
+  }
+
+  /** Read a stored slot's values from the amp (keyed relative to the patch block). */
+  async readSlot(slot: number): Promise<Record<string, Value>> {
+    const amp = this.requireAmp();
+    await this.settled();
+    return readBlock(amp, `custom${slot + 1}`);
+  }
+
+  slotLabel(slot: number): string {
+    return `TONE SETTING ${SLOT_LABELS[slot]} “${String(this.get(slotNamePath(slot))).trimEnd()}”`;
   }
 
   // ---- unsaved changes
@@ -245,8 +280,9 @@ export class AmpStore {
   }
 
   /** The current sound was just saved somewhere (e.g. the library): it has no unsaved changes. */
-  markSaved(): void {
+  markSaved(baseline?: Baseline): void {
     this.setDirty(false);
+    if (baseline) this._baseline = baseline;
   }
 
   private setDirty(d: boolean) {
@@ -274,6 +310,7 @@ export class AmpStore {
     }
     this.setActiveSlot(null);
     this.setDirty(false);
+    this._baseline = { label: `library patch “${patch.name}”`, values: { ...patch.values } };
   }
 
   /** Load a library patch and save it into TONE SETTING `slot`. */
@@ -281,6 +318,7 @@ export class AmpStore {
     await this.withAmp((amp) => writeLibraryToSlot(amp, patch, slot, progress));
     this.setActiveSlot(slot);
     this.setDirty(false);
+    this._baseline = { label: this.slotLabel(slot), values: { ...patch.values } };
   }
 
   // ---- connection

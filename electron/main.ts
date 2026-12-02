@@ -61,7 +61,7 @@ async function createWindow() {
     if (!isAppUrl(url)) e.preventDefault();
   });
 
-  if (headless) win.webContents.on('console-message', (_e, _level, message) => console.log(`[page] ${message}`));
+  if (headless) win.webContents.on('console-message', (e) => console.log(`[page] ${e.message}`));
   if (devUrl) await win.loadURL(devUrl);
   else await win.loadFile(path.join(here, '..', 'dist', 'index.html'));
 
@@ -70,6 +70,7 @@ async function createWindow() {
     try {
       if (selftest) ok = await runSelftest(win);
     if (ok && process.env.NEXTONE_UI_LIBRARY_TEST === '1') ok = await runLibraryFlow(win);
+    if (ok && process.env.NEXTONE_UI_COMPARE === '1') ok = await runCompareCheck(win);
       if (shotDir) await saveScreenshots(win, shotDir);
     } catch (e) {
       console.error(`headless run failed: ${(e as Error).message}`);
@@ -164,6 +165,32 @@ async function runLibraryFlow(win: BrowserWindow): Promise<boolean> {
   result.log.forEach((l) => console.log(l));
   console.log(`library flow ${result.ok ? 'PASSED' : 'FAILED'}`);
   return result.ok;
+}
+
+/** Read-only: open Compare and report what it lists. Changes nothing. */
+async function runCompareCheck(win: BrowserWindow): Promise<boolean> {
+  const out: string[] = await win.webContents.executeJavaScript(`
+    (async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const t0 = Date.now();
+      while (!document.querySelector('.snap-note')?.textContent && Date.now() - t0 < 20000) await wait(100);
+      const lines = ['sidebar active slot: ' + (document.querySelector('.slot-row.active .slot-label')?.textContent ?? 'none') +
+        ', EDITED ' + (document.querySelector('.edited-badge').hidden ? 'hidden' : 'shown')];
+      document.querySelector('.compare-btn').click();
+      const t1 = Date.now();
+      while (/Reading|Finding|^$/.test(document.querySelector('dialog[open] .modal-text')?.textContent ?? '') && Date.now() - t1 < 10000) await wait(100);
+      const sel = document.querySelector('dialog[open] .compare-target');
+      lines.push('compare with: ' + sel.options[sel.selectedIndex]?.text + ' (' + sel.options.length + ' choices)');
+      lines.push(document.querySelector('dialog[open] .modal-text').textContent);
+      for (const el of document.querySelectorAll('dialog[open] .compare-section, dialog[open] .compare-row')) {
+        lines.push(el.classList.contains('compare-section') ? '  [' + el.textContent + ']' :
+          '    ' + [...el.querySelectorAll('span')].map((s) => s.textContent).join(' '));
+      }
+      return lines;
+    })()
+  `);
+  out.forEach((l) => console.log(l));
+  return true;
 }
 
 /** A hidden window may hand back an old frame; force a repaint and give it a moment first. */

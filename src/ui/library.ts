@@ -318,7 +318,7 @@ export function librarySection(store: AmpStore, lib: PatchLibrary): HTMLElement 
       lib.add(patch);
       // The current sound now carries the name it was saved under, as WRITE does.
       store.set('temporary.common.name', patch.values['common.name']);
-      store.markSaved();
+      store.markSaved({ label: `library patch “${patch.name}”`, values: { ...patch.values } });
       activeId = patch.id;
       render();
     } catch (e) {

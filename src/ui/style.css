@@ -409,3 +409,17 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--amber);
   border: 1px solid #7a5a20; border-radius: 3px; padding: 2px 6px; margin-left: -12px;
 }
+
+/* ---------------------------------------------------------- compare */
+
+.compare-btn { font-weight: 800; letter-spacing: 0.1em; margin-left: -10px; }
+.modal:has(.compare-table) { width: min(640px, 94vw); }
+.compare-head { display: flex; align-items: center; gap: 10px; }
+.compare-target { flex: 1; background: #0b0b0c; border: 1px solid #55555c; border-radius: 3px; padding: 5px 8px; }
+.compare-table { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
+.compare-section { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--accent); margin: 12px 0 4px; text-transform: uppercase; }
+.compare-row { display: grid; grid-template-columns: 1fr 90px 18px 90px auto; align-items: center; gap: 8px; padding: 4px 2px; border-bottom: 1px solid #2a2a2e; }
+.compare-label { font-weight: 700; }
+.compare-saved { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.compare-arrow { color: #6f6b63; text-align: center; }
+.compare-current { color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; }
