@@ -3,10 +3,13 @@ import { FakeAmp } from '../lib/fake-amp';
 import { makePatch } from '../lib/library';
 import { AmpStore, slotNamePath } from './store';
 
+/** The fake amp doesn't need the real amp's 20 ms message pacing. */
+const FAST = { sendInterval: 0 };
+
 const connected = async () => {
   const fake = new FakeAmp();
   const store = new AmpStore();
-  await store.connect(async () => fake);
+  await store.connect(async () => fake, FAST);
   return { fake, store };
 };
 
@@ -23,7 +26,7 @@ describe('AmpStore', () => {
     const fake = new FakeAmp();
     fake.panel('temporary.ch_special.lead_bass', 77);
     const store = new AmpStore();
-    await store.connect(async () => fake);
+    await store.connect(async () => fake, FAST);
     expect(store.status.state).toBe('connected');
     expect(store.get('temporary.ch_special.lead_bass')).toBe(77);
   });
@@ -76,7 +79,7 @@ describe('AmpStore', () => {
 
   it('reports connection errors and stays usable offline', async () => {
     const store = new AmpStore();
-    await expect(store.connect(async () => new FakeAmp(0x10, 3))).rejects.toThrow();
+    await expect(store.connect(async () => new FakeAmp(0x10, 3), FAST)).rejects.toThrow();
     expect(store.status.state).toBe('error');
     store.set('temporary.lead_ch.ns_sw', 1);
     expect(store.get('temporary.lead_ch.ns_sw')).toBe(1);
@@ -94,7 +97,7 @@ describe('AmpStore', () => {
     fake.copyPatch('temporary', 'custom2');
     const store = new AmpStore();
     store.set(slotNamePath(1), 'stale');
-    await store.connect(async () => fake);
+    await store.connect(async () => fake, FAST);
     expect(store.get(slotNamePath(1))).toBe(fake.value('custom2.common.name'));
   });
 
@@ -170,5 +173,31 @@ describe('AmpStore', () => {
     expect(fake.value('custom4.common.name')).toBe('SLOTTED         ');
     expect(store.get(slotNamePath(3))).toBe('SLOTTED         ');
     expect(store.activeSlot).toBe(3);
+  });
+
+  it('on connect, recognises which slot the current sound came from', async () => {
+    const fake = new FakeAmp();
+    for (const slot of [1, 2, 3, 4]) fake.panel(`custom${slot}.ch_special.lead_bass`, slot * 10); // make slots distinct
+    fake.copyPatch('custom3', 'temporary');
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    expect(store.activeSlot).toBe(2);
+    expect(store.dirty).toBe(false);
+  });
+
+  it('on connect, treats a sound matching no slot as unsaved', async () => {
+    const fake = new FakeAmp();
+    fake.panel('temporary.ch_special.lead_bass', 99); // knob turned before connecting
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    expect(store.activeSlot).toBeNull();
+    expect(store.dirty).toBe(true);
+  });
+
+  it('on connect, leaves the slot unknown when several identical slots match', async () => {
+    const store = new AmpStore();
+    await store.connect(async () => new FakeAmp(), FAST); // all slots identical by default
+    expect(store.activeSlot).toBeNull();
+    expect(store.dirty).toBe(false);
   });
 });

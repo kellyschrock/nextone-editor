@@ -11,7 +11,7 @@
  * - Without an amp it works offline, starting from the default values.
  */
 
-import { type MidiTransport, Nextone } from '../lib/device';
+import { type MidiTransport, Nextone, type NextoneOptions } from '../lib/device';
 import { readBlock } from '../lib/backup';
 import { type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
 import { findLeaves, PARAMS, type Value } from '../lib/params';
@@ -213,6 +213,24 @@ export class AmpStore {
     }
   }
 
+  /**
+   * Work out whether the current sound has unsaved changes by comparing it
+   * with the four stored slots. One exact match: that slot is active and
+   * nothing is unsaved. No match: there are unsaved changes (e.g. knobs
+   * turned on the amp before connecting). Several identical matches: clean,
+   * but which slot is active stays unknown.
+   */
+  private async detectCurrentSlot(amp: Nextone) {
+    const current = await readBlock(amp, 'temporary');
+    const matches: number[] = [];
+    for (const slot of SLOTS) {
+      const stored = await readBlock(amp, `custom${slot + 1}`);
+      if (Object.keys(current).every((k) => current[k] === stored[k])) matches.push(slot);
+    }
+    this.setActiveSlot(matches.length === 1 ? matches[0] : null);
+    this.setDirty(matches.length === 0);
+  }
+
   // ---- unsaved changes
 
   /** True when the current sound has changes not saved to a slot or loaded from the library. */
@@ -268,11 +286,11 @@ export class AmpStore {
   // ---- connection
 
   /** Connect to the amp and load its current settings. */
-  async connect(openTransport: () => Promise<MidiTransport>): Promise<void> {
+  async connect(openTransport: () => Promise<MidiTransport>, opts: NextoneOptions = {}): Promise<void> {
     await this.disconnect();
     this.setStatus({ state: 'connecting' });
     try {
-      const amp = await Nextone.connect(await openTransport());
+      const amp = await Nextone.connect(await openTransport(), opts);
       // Apply amp reports, except for parameters the user is moving right now.
       this.unsubscribeAmp = amp.onParamChange((path, value) => {
         if (!this.values.has(path)) return;
@@ -289,6 +307,7 @@ export class AmpStore {
         }
       }
       this.amp = amp;
+      await this.detectCurrentSlot(amp);
       const rev = amp.identity?.revision ?? [];
       this.setStatus({ state: 'connected', firmware: rev.map((b) => b.toString(16).padStart(2, '0')).join(' ') });
     } catch (e) {

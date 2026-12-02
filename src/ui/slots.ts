@@ -102,13 +102,20 @@ export function slotSidebar(store: AmpStore): HTMLElement {
     b.append(el('span', 'slot-label', SLOT_LABELS[slot]), name);
     store.watch(slotNamePath(slot), (v) => (name.textContent = String(v).trimEnd() || '(no name)'));
     b.addEventListener('click', async () => {
-      if (!isConnected(store) || store.activeSlot === slot) return;
-      const ok = await confirmDialog(
-        `Load TONE SETTING ${SLOT_LABELS[slot]}?`,
-        `The amp switches to “${nameOf(store, slot)}”. Unsaved changes to the current sound are lost; use WRITE first to keep them.`,
-        'Load',
-      );
-      if (!ok) return;
+      if (!isConnected(store)) return;
+      const reload = store.activeSlot === slot;
+      if (reload && !store.dirty) return; // already loaded and unchanged
+      // Only ask when there are unsaved changes that loading would throw away.
+      if (store.dirty) {
+        const ok = await confirmDialog(
+          reload ? `Reload TONE SETTING ${SLOT_LABELS[slot]}?` : `Load TONE SETTING ${SLOT_LABELS[slot]}?`,
+          reload
+            ? `This throws away your changes and goes back to “${nameOf(store, slot)}” as it’s saved.`
+            : `The amp switches to “${nameOf(store, slot)}”. Your unsaved changes to the current sound are lost; use WRITE or Save current first to keep them.`,
+          reload ? 'Discard changes' : 'Load',
+        );
+        if (!ok) return;
+      }
       b.classList.add('busy');
       try {
         await store.selectSlot(slot);
@@ -126,7 +133,7 @@ export function slotSidebar(store: AmpStore): HTMLElement {
     const on = s.state === 'connected';
     side.classList.toggle('offline', !on);
     rows.forEach((b) => (b.disabled = !on));
-    hint.textContent = on ? 'Click a slot to load it. WRITE saves the current sound into a slot.' : 'Connect to see the amp’s stored tone settings.';
+    hint.textContent = on ? 'Click a slot to load it. You’re only asked first if you have unsaved changes.' : 'Connect to see the amp’s stored tone settings.';
   });
   side.append(list, hint);
   return side;

@@ -69,6 +69,7 @@ async function createWindow() {
     let ok = true;
     try {
       if (selftest) ok = await runSelftest(win);
+    if (ok && process.env.NEXTONE_UI_LIBRARY_TEST === '1') ok = await runLibraryFlow(win);
       if (shotDir) await saveScreenshots(win, shotDir);
     } catch (e) {
       console.error(`headless run failed: ${(e as Error).message}`);
@@ -97,6 +98,71 @@ async function runSelftest(win: BrowserWindow): Promise<boolean> {
     })
   `);
   console.log(`selftest ${result.ok ? 'PASSED' : 'FAILED'}: ${result.text}`);
+  return result.ok;
+}
+
+/**
+ * Library flow through the real UI (needs a connected amp): save the current
+ * sound, nudge Bass one step, load the saved patch back (it must ask first),
+ * and check Bass is restored. Then click the loaded slot: it must not ask.
+ */
+async function runLibraryFlow(win: BrowserWindow): Promise<boolean> {
+  const result: { ok: boolean; log: string[] } = await win.webContents.executeJavaScript(`
+    (async () => {
+      const log = [];
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await wait(100); } return true; };
+      const edited = () => !document.querySelector('.edited-badge').hidden;
+      const bass = () => [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Bass');
+      const dialogTitle = () => document.querySelector('dialog[open] .modal-title')?.textContent ?? null;
+      await until(() => document.querySelector('.snap-note')?.textContent); // automatic snapshot done
+      const active = document.querySelector('.slot-row.active .slot-label')?.textContent ?? 'none';
+      log.push('1. after connect: active slot ' + active + ', EDITED ' + (edited() ? 'shown' : 'hidden'));
+      const activeRow0 = document.querySelector('.slot-row.active');
+      let askedClean = 'no active slot';
+      if (activeRow0) {
+        activeRow0.click();
+        askedClean = (await until(() => dialogTitle(), 1500)) ? 'asked "' + dialogTitle() + '"' : 'did not ask (nothing unsaved)';
+        document.querySelector('dialog[open] .btn')?.click();
+      }
+      log.push('1b. clicked the loaded TONE SETTING with nothing unsaved: ' + askedClean);
+
+      document.querySelector('.library-tools .btn').click();
+      await until(() => document.querySelector('dialog[open] .name-input'));
+      const name = document.querySelector('dialog[open] .name-input').value;
+      document.querySelector('dialog[open] .btn.primary').click();
+      await until(() => document.querySelector('.library-row'));
+      log.push('2. saved "' + name + '" to the library; EDITED ' + (edited() ? 'shown' : 'hidden'));
+
+      const before = Number(bass().getAttribute('aria-valuenow'));
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key: before < 100 ? 'ArrowUp' : 'ArrowDown', bubbles: true }));
+      await wait(600);
+      const nudged = Number(bass().getAttribute('aria-valuenow'));
+      log.push('3. nudged Bass ' + before + ' -> ' + nudged + '; EDITED ' + (edited() ? 'shown' : 'hidden'));
+
+      document.querySelector('.library-load').click();
+      const asked = await until(() => dialogTitle(), 3000);
+      log.push('4. clicked the library patch: ' + (asked ? 'asked "' + dialogTitle() + '"' : 'did NOT ask'));
+      if (asked) document.querySelector('dialog[open] .btn.primary').click();
+      await until(() => Number(bass().getAttribute('aria-valuenow')) === before && !edited(), 15000);
+      const after = Number(bass().getAttribute('aria-valuenow'));
+      log.push('5. after loading: Bass ' + after + ', EDITED ' + (edited() ? 'shown' : 'hidden'));
+
+      const activeRow = document.querySelector('.slot-row.active');
+      let askedSlot = 'no active slot to click';
+      if (activeRow) {
+        activeRow.click();
+        askedSlot = (await until(() => dialogTitle(), 1500)) ? 'asked "' + dialogTitle() + '"' : 'did not ask';
+        document.querySelector('dialog[open] .btn')?.click(); // cancel if it did
+      }
+      log.push('6. clicked the TONE SETTING row: ' + askedSlot);
+      const ok = asked && after === before && nudged !== before && !edited() && !askedClean.startsWith('asked');
+      return { ok, log };
+    })()
+  `);
+  result.log.forEach((l) => console.log(l));
+  console.log(`library flow ${result.ok ? 'PASSED' : 'FAILED'}`);
   return result.ok;
 }
 
