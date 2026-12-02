@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FakeAmp } from '../lib/fake-amp';
 import { makePatch } from '../lib/library';
 import { patchDifferences } from './compare';
@@ -65,18 +65,32 @@ describe('compare', () => {
     expect(store.dirty).toBe(true);
   });
 
-  it('locks editing and slot changes while listening to the saved version', async () => {
+  it('touching a control while on the saved version brings the edits back, then applies it', async () => {
     const fake = new FakeAmp();
     const store = new AmpStore();
     await store.connect(async () => fake, FAST);
     await store.selectSlot(1);
     store.set('temporary.ch_special.lead_bass', 80);
+    store.set('temporary.ch_special.lead_treble', 70);
     await store.abToggle();
-    store.set('temporary.ch_special.lead_bass', 5); // ignored
-    expect(store.get('temporary.ch_special.lead_bass')).not.toBe(5);
-    await expect(store.selectSlot(2)).rejects.toThrow(/A\/B/);
+    store.set('temporary.ch_special.lead_bass', 81); // nudge while hearing the saved version
+    await vi.waitFor(() => expect(store.abListening).toBe(false));
+    await store.settled();
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(81); // the change applied to the edits
+    expect(fake.value('temporary.ch_special.lead_treble')).toBe(70); // other edits back
+  });
+
+  it('loading a slot while on the saved version goes back to the edits first', async () => {
+    const fake = new FakeAmp();
+    fake.panel('custom3.ch_special.lead_bass', 33);
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    await store.selectSlot(1);
+    store.set('temporary.ch_special.lead_bass', 80);
     await store.abToggle();
-    expect(fake.value('temporary.ch_special.lead_bass')).toBe(80);
+    await store.selectSlot(2);
+    expect(store.abListening).toBe(false);
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(33);
   });
 
   it('puts the edits back when disconnecting during A/B', async () => {
@@ -109,5 +123,21 @@ describe('compare', () => {
   it('needs a connection for A/B without a saved version', async () => {
     const store = new AmpStore();
     await expect(store.abToggle()).rejects.toThrow(/no saved version/);
+  });
+
+  it('a knob turned on the amp while on the saved version brings the edits back and keeps the knob', async () => {
+    const fake = new FakeAmp();
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    await store.selectSlot(1);
+    store.set('temporary.ch_special.lead_bass', 80);
+    store.set('temporary.ch_special.lead_treble', 70);
+    await store.abToggle();
+    fake.panel('temporary.ch_special.lead_middle', 12); // someone turns Middle on the amp
+    await vi.waitFor(() => expect(store.abListening).toBe(false));
+    await store.settled();
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(80); // edits back
+    expect(fake.value('temporary.ch_special.lead_treble')).toBe(70);
+    expect(fake.value('temporary.ch_special.lead_middle')).toBe(12); // knob change kept
   });
 });

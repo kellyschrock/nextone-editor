@@ -428,11 +428,5 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 
 .ab-btn { font-weight: 800; letter-spacing: 0.1em; margin-left: -10px; min-width: 64px; }
 .ab-btn.active { background: #1f4a6a; border-color: #5aa0d8; color: #dff0ff; }
-.ab-banner {
-  display: flex; align-items: center; gap: 12px; padding: 8px 18px;
-  background: #16324a; border-bottom: 1px solid #000; color: #dff0ff; font-weight: 600;
-}
-.ab-banner.error { background: #4a1f1b; color: #ffd6d0; }
-.ab-banner .btn { margin-left: auto; }
-.ab-dot { width: 10px; height: 10px; border-radius: 50%; background: #5aa0d8; box-shadow: 0 0 8px #5aa0d8; flex: none; }
-body.ab-listening .amp, body.ab-listening .page { filter: saturate(0.4); }
+
+.ab-msg { color: #ffb0a8; font-size: 12px; max-width: 360px; margin-left: -12px; }

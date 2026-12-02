@@ -60,6 +60,7 @@ export class AmpStore {
   /** While A/B is on the saved version: the user's edits, to put back. */
   private abStash: Record<string, Value> | null = null;
   private readonly abListeners = new Set<(listening: boolean) => void>();
+  private readonly noticeListeners = new Set<(message: string) => void>();
   private readonly dirtyListeners = new Set<(dirty: boolean) => void>();
   private readonly slotListeners = new Set<(slot: number | null) => void>();
 
@@ -103,7 +104,14 @@ export class AmpStore {
   /** Set a parameter from the UI. */
   set(path: string, value: Value): void {
     if (this.values.get(path) === value) return;
-    if (this.abStash && path.startsWith('temporary.')) return; // listening to the saved version: editing is locked
+    if (this.abStash && path.startsWith('temporary.')) {
+      // Touching a control while hearing the saved version: go back to the edits, then apply the change.
+      void this.leaveAb().then(
+        () => this.set(path, value),
+        (e) => this.notice(`Couldn’t switch back to your edits: ${(e as Error).message}`),
+      );
+      return;
+    }
     this.lastLocal.set(path, performance.now());
     this.apply(path, value);
     if (path.startsWith('temporary.')) this.setDirty(true);
@@ -165,9 +173,13 @@ export class AmpStore {
     for (const cb of this.slotListeners) cb(slot);
   }
 
-  /** Slot and library operations wait until A/B is back on the edits. */
-  private notDuringAb() {
-    if (this.abStash) throw new Error('Switch A/B back to your edits first.');
+  private leavingAb: Promise<void> | null = null;
+
+  /** If A/B is on the saved version, go back to the edits (once, even if asked several times). */
+  private leaveAb(): Promise<void> {
+    if (!this.abStash) return Promise.resolve();
+    this.leavingAb ??= this.abToggle().finally(() => (this.leavingAb = null));
+    return this.leavingAb;
   }
 
   private requireAmp(): Nextone {
@@ -189,7 +201,7 @@ export class AmpStore {
    * edited; unsaved changes to it are lost (ask the user first).
    */
   async selectSlot(slot: number): Promise<void> {
-    this.notDuringAb();
+    await this.leaveAb();
     const amp = this.requireAmp();
     await this.settled();
     await amp.set(TONE_SETTING, slot);
@@ -203,7 +215,7 @@ export class AmpStore {
 
   /** Name the patch being edited and save it into TONE SETTING `slot`. */
   async writeToSlot(slot: number, name: string): Promise<void> {
-    this.notDuringAb();
+    await this.leaveAb();
     const amp = this.requireAmp();
     this.set('temporary.common.name', name.slice(0, 16).padEnd(16, ' '));
     await this.settled();
@@ -294,6 +306,18 @@ export class AmpStore {
     return `TONE SETTING ${SLOT_LABELS[slot]} “${String(this.get(slotNamePath(slot))).trimEnd()}”`;
   }
 
+  // ---- notices
+
+  /** Messages the UI should show briefly (e.g. a background switch that failed). */
+  onNotice(cb: (message: string) => void): () => void {
+    this.noticeListeners.add(cb);
+    return () => this.noticeListeners.delete(cb);
+  }
+
+  private notice(message: string) {
+    for (const cb of this.noticeListeners) cb(message);
+  }
+
   // ---- A/B
 
   /** True while the amp plays the saved version (A) instead of the edits (B). */
@@ -377,7 +401,7 @@ export class AmpStore {
 
   /** Load a library patch into the current sound (on the amp if connected, otherwise just in the editor). */
   async loadLibraryPatch(patch: LibraryPatch, progress?: (m: string) => void): Promise<void> {
-    this.notDuringAb();
+    await this.leaveAb();
     if (this.amp) {
       await this.withAmp((amp) => loadIntoAmp(amp, patch, progress));
     } else {
@@ -390,7 +414,7 @@ export class AmpStore {
 
   /** Load a library patch and save it into TONE SETTING `slot`. */
   async writeLibraryPatch(patch: LibraryPatch, slot: number, progress?: (m: string) => void): Promise<void> {
-    this.notDuringAb();
+    await this.leaveAb();
     await this.withAmp((amp) => writeLibraryToSlot(amp, patch, slot, progress));
     this.setActiveSlot(slot);
     this.setDirty(false);
@@ -411,6 +435,15 @@ export class AmpStore {
         const t = this.lastLocal.get(path);
         if (t !== undefined && performance.now() - t < LOCAL_HOLD_MS) return;
         if (this.pending.has(path)) return;
+        if (this.abStash && !this.busy && path.startsWith('temporary.')) {
+          // A knob turned on the amp while hearing the saved version: that's editing,
+          // so go back to the edits and keep the knob's new value.
+          void this.leaveAb().then(
+            () => this.set(path, value),
+            (e) => this.notice(`Couldn’t switch back to your edits: ${(e as Error).message}`),
+          );
+          return;
+        }
         this.apply(path, value);
         if (path.startsWith('temporary.') && !this.busy) this.setDirty(true);
       });

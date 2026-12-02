@@ -194,17 +194,20 @@ async function runAbFlow(win: BrowserWindow): Promise<boolean> {
       ab().click();
       await until(() => ab().textContent === 'A · SAVED');
       const savedBass = bassValue();
-      const locked = document.querySelector('.sidebar').inert && document.querySelector('main.body').inert;
-      log.push('3. A/B on saved: Bass ' + savedBass + ', banner "' + document.querySelector('.ab-banner span:nth-child(2)').textContent.slice(0, 70) + '…", locked ' + locked);
-      ab().click();
-      await until(() => ab().textContent === 'A/B');
-      const backBass = bassValue();
-      log.push('4. back to edits: Bass ' + backBass + ', locked ' + document.querySelector('.sidebar').inert);
+      log.push('3. A/B on saved: Bass ' + savedBass + ', banner ' + (document.querySelector('.ab-banner') ? 'present' : 'none') + ', sidebar locked ' + document.querySelector('.sidebar').inert);
+      // Nudge the other way while on the saved version: the result must be saved - 1,
+      // applied to the edits (so different from both the edits and the saved value).
       bass().focus();
       bass().dispatchEvent(new KeyboardEvent('keydown', { key: undo, bubbles: true }));
+      await until(() => ab().textContent === 'A/B' && bassValue() !== savedBass);
       await wait(700);
-      log.push('5. undid the nudge: Bass ' + bassValue());
-      const ok = savedBass === original && backBass === edited && edited !== original && locked && bassValue() === original;
+      const touched = bassValue();
+      log.push('4. nudged Bass the other way while on saved: button "' + ab().textContent + '", Bass ' + touched + ' (expected ' + (savedBass - (edited - original)) + ')');
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await wait(900);
+      log.push('5. one step back: Bass ' + bassValue() + ' (original ' + original + ')');
+      const ok = savedBass === original && edited !== original && touched === savedBass - (edited - original) && ab().textContent === 'A/B' && bassValue() === original && !document.querySelector('.ab-banner');
       return { ok, log };
     })()
   `);
