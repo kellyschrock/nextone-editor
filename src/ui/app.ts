@@ -421,10 +421,14 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   compareBtn.type = 'button';
   compareBtn.title = 'See how the current sound differs from its saved version';
   compareBtn.addEventListener('click', () => void openCompareDialog(store, library));
+  const abBtn = el('button', 'btn ab-btn', 'A/B');
+  abBtn.type = 'button';
+  abBtn.title = 'Hear the saved version, then switch back to your edits';
   const edited = el('span', 'edited-badge', 'EDITED');
   edited.title = 'The current sound has changes not saved to a TONE SETTING or the library';
   store.onDirty((d) => (edited.hidden = !d));
-  patchbar.append(nameField(store, 'temporary.common.name'), edited, writeBtn, compareBtn, chSeg, el('div', 'spacer'), pageSeg);
+  const nameInput = nameField(store, 'temporary.common.name');
+  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, chSeg, el('div', 'spacer'), pageSeg);
 
   const body = el('main', 'body');
 
@@ -460,11 +464,67 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     }
   });
 
+  // A/B banner: shown while the amp plays the saved version; controls are locked.
+  const abBanner = el('div', 'ab-banner');
+  abBanner.hidden = true;
+  const abText = el('span');
+  const abBack = el('button', 'btn primary', 'Back to my edits');
+  abBack.type = 'button';
+  abBanner.append(el('span', 'ab-dot'), abText, abBack);
+
   const workspace = el('div', 'workspace');
   const main = el('div', 'main');
-  main.append(patchbar, body);
+  main.append(patchbar, abBanner, body);
   const sidebar = slotSidebar(store);
   sidebar.append(librarySection(store, library));
   workspace.append(sidebar, main);
+  let abBusy = false;
+  const abSwitch = async () => {
+    if (abBusy) return;
+    abBusy = true;
+    abBtn.disabled = abBack.disabled = true;
+    const label = abBtn.textContent;
+    abBtn.textContent = 'Switching…';
+    try {
+      await store.abToggle((m) => (abText.textContent = `${m}…`));
+    } catch (e) {
+      abBanner.hidden = false;
+      abBanner.classList.add('error');
+      abText.textContent = (e as Error).message;
+      setTimeout(() => {
+        abBanner.classList.remove('error');
+        if (!store.abListening) abBanner.hidden = true;
+      }, 5000);
+    } finally {
+      abBusy = false;
+      abBtn.textContent = label;
+      refreshAb();
+    }
+  };
+  abBtn.addEventListener('click', () => void abSwitch());
+  abBack.addEventListener('click', () => void abSwitch());
+
+  // While listening to the saved version, lock everything that edits or changes the amp.
+  const lockWhileListening: HTMLElement[] = [sidebar, body, chSeg, nameInput, writeBtn, compareBtn, backupBtn, restoreBtn];
+  const refreshAb = () => {
+    const listening = store.abListening;
+    const connected = store.status.state === 'connected';
+    abBtn.disabled = abBusy || !connected;
+    abBack.disabled = abBusy;
+    abBtn.classList.toggle('active', listening);
+    abBtn.textContent = abBusy ? 'Switching…' : listening ? 'A · SAVED' : 'A/B';
+    for (const n of lockWhileListening) n.inert = listening;
+    document.body.classList.toggle('ab-listening', listening);
+    if (listening) {
+      abBanner.hidden = false;
+      abBanner.classList.remove('error');
+      abText.textContent = `Listening to the saved version: ${store.baseline?.label ?? ''}. Controls are locked; your edits are safe.`;
+    } else if (!abBanner.classList.contains('error')) {
+      abBanner.hidden = true;
+    }
+  };
+  store.onAb(refreshAb);
+  store.onStatus(refreshAb);
+
   root.append(appbar, workspace);
 }

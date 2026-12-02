@@ -129,14 +129,9 @@ export function openCompareDialog(store: AmpStore, lib: PatchLibrary): Promise<v
         // start with the stored slot closest to the current sound.
         void (async () => {
           summary.textContent = 'Finding the closest TONE SETTING…';
-          const current = store.temporarySnapshot();
-          let best = { id: 'slot0', n: Infinity };
-          for (const slot of SLOTS) {
-            const n = patchDifferences(current, await store.readSlot(slot)).length;
-            if (n < best.n) best = { id: `slot${slot}`, n };
-          }
-          pick.value = best.id;
-          await choose(best.id);
+          const c = await store.closestSlot();
+          pick.value = `slot${c.slot}`;
+          await choose(pick.value);
           summary.textContent += ' (The closest stored TONE SETTING; pick another above.)';
         })();
       } else if (targets.length) {

@@ -71,6 +71,7 @@ async function createWindow() {
       if (selftest) ok = await runSelftest(win);
     if (ok && process.env.NEXTONE_UI_LIBRARY_TEST === '1') ok = await runLibraryFlow(win);
     if (ok && process.env.NEXTONE_UI_COMPARE === '1') ok = await runCompareCheck(win);
+    if (ok && process.env.NEXTONE_UI_AB_TEST === '1') ok = await runAbFlow(win);
       if (shotDir) await saveScreenshots(win, shotDir);
     } catch (e) {
       console.error(`headless run failed: ${(e as Error).message}`);
@@ -165,6 +166,51 @@ async function runLibraryFlow(win: BrowserWindow): Promise<boolean> {
   result.log.forEach((l) => console.log(l));
   console.log(`library flow ${result.ok ? 'PASSED' : 'FAILED'}`);
   return result.ok;
+}
+
+/**
+ * A/B through the real UI (needs a connected amp): nudge Bass one step, A/B to
+ * the saved version, check, switch back, check, then undo the nudge.
+ */
+async function runAbFlow(win: BrowserWindow): Promise<boolean> {
+  const r: { ok: boolean; log: string[] } = await win.webContents.executeJavaScript(`
+    (async () => {
+      const log = [];
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await wait(100); } return true; };
+      const bass = () => [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Bass');
+      const bassValue = () => Number(bass().getAttribute('aria-valuenow'));
+      const ab = () => document.querySelector('.ab-btn');
+      await until(() => document.querySelector('.snap-note')?.textContent);
+      log.push('1. after connect: active slot ' + (document.querySelector('.slot-row.active .slot-label')?.textContent ?? 'none'));
+      const original = bassValue();
+      const key = original < 100 ? 'ArrowUp' : 'ArrowDown';
+      const undo = original < 100 ? 'ArrowDown' : 'ArrowUp';
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await wait(700);
+      const edited = bassValue();
+      log.push('2. nudged Bass ' + original + ' -> ' + edited);
+      ab().click();
+      await until(() => ab().textContent === 'A · SAVED');
+      const savedBass = bassValue();
+      const locked = document.querySelector('.sidebar').inert && document.querySelector('main.body').inert;
+      log.push('3. A/B on saved: Bass ' + savedBass + ', banner "' + document.querySelector('.ab-banner span:nth-child(2)').textContent.slice(0, 70) + '…", locked ' + locked);
+      ab().click();
+      await until(() => ab().textContent === 'A/B');
+      const backBass = bassValue();
+      log.push('4. back to edits: Bass ' + backBass + ', locked ' + document.querySelector('.sidebar').inert);
+      bass().focus();
+      bass().dispatchEvent(new KeyboardEvent('keydown', { key: undo, bubbles: true }));
+      await wait(700);
+      log.push('5. undid the nudge: Bass ' + bassValue());
+      const ok = savedBass === original && backBass === edited && edited !== original && locked && bassValue() === original;
+      return { ok, log };
+    })()
+  `);
+  r.log.forEach((l) => console.log(l));
+  console.log(`A/B flow ${r.ok ? 'PASSED' : 'FAILED'}`);
+  return r.ok;
 }
 
 /** Read-only: open Compare and report what it lists. Changes nothing. */

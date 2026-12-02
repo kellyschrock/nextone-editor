@@ -40,4 +40,74 @@ describe('compare', () => {
     await store.connect(async () => fake, FAST);
     expect(store.baseline).toBeNull();
   });
+
+  it('A/B switches the amp to the saved version and back to the edits', async () => {
+    const fake = new FakeAmp();
+    fake.panel('custom2.ch_special.lead_bass', 22);
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    await store.selectSlot(1);
+    store.set('temporary.ch_special.lead_bass', 80); // the edit
+    store.set('temporary.lead_v2.effect.delay_time', 900);
+    await store.settled();
+
+    await store.abToggle();
+    expect(store.abListening).toBe(true);
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(22); // hearing the saved version
+    expect(fake.value('temporary.lead_v2.effect.delay_time')).toBe(400);
+    expect(store.get('temporary.ch_special.lead_bass')).toBe(22); // editor shows it too
+    expect(store.dirty).toBe(true); // the edits still exist
+
+    await store.abToggle();
+    expect(store.abListening).toBe(false);
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(80); // edits back exactly
+    expect(fake.value('temporary.lead_v2.effect.delay_time')).toBe(900);
+    expect(store.dirty).toBe(true);
+  });
+
+  it('locks editing and slot changes while listening to the saved version', async () => {
+    const fake = new FakeAmp();
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    await store.selectSlot(1);
+    store.set('temporary.ch_special.lead_bass', 80);
+    await store.abToggle();
+    store.set('temporary.ch_special.lead_bass', 5); // ignored
+    expect(store.get('temporary.ch_special.lead_bass')).not.toBe(5);
+    await expect(store.selectSlot(2)).rejects.toThrow(/A\/B/);
+    await store.abToggle();
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(80);
+  });
+
+  it('puts the edits back when disconnecting during A/B', async () => {
+    const fake = new FakeAmp();
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    await store.selectSlot(1);
+    store.set('temporary.ch_special.lead_bass', 80);
+    await store.abToggle();
+    await store.disconnect();
+    expect(fake.value('temporary.ch_special.lead_bass')).toBe(80);
+    expect(store.abListening).toBe(false);
+  });
+
+  it('A/B uses the closest slot when there is no remembered saved version', async () => {
+    const fake = new FakeAmp();
+    for (const slot of [1, 2, 3, 4]) fake.panel(`custom${slot}.ch_special.lead_bass`, slot * 10);
+    fake.copyPatch('custom3', 'temporary');
+    fake.panel('temporary.lead_ch.boost_sw', 1); // edited before connecting: matches no slot
+    const store = new AmpStore();
+    await store.connect(async () => fake, FAST);
+    expect(store.baseline).toBeNull();
+    await store.abToggle();
+    expect(store.baseline?.label).toMatch(/^TONE SETTING 2 .*\(closest match\)$/);
+    expect(fake.value('temporary.lead_ch.boost_sw')).toBe(0); // hearing slot 2 as saved
+    await store.abToggle();
+    expect(fake.value('temporary.lead_ch.boost_sw')).toBe(1);
+  });
+
+  it('needs a connection for A/B without a saved version', async () => {
+    const store = new AmpStore();
+    await expect(store.abToggle()).rejects.toThrow(/no saved version/);
+  });
 });

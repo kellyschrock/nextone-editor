@@ -12,8 +12,8 @@
  */
 
 import { type MidiTransport, Nextone, type NextoneOptions } from '../lib/device';
-import { readBlock } from '../lib/backup';
-import { type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
+import { applyValues, readBlock } from '../lib/backup';
+import { LIBRARY_KEYS, type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
 import { findLeaves, PARAMS, type Value } from '../lib/params';
 
 export type Status =
@@ -57,6 +57,9 @@ export class AmpStore {
   private _activeSlot: number | null = null;
   private _dirty = false;
   private _baseline: Baseline | null = null;
+  /** While A/B is on the saved version: the user's edits, to put back. */
+  private abStash: Record<string, Value> | null = null;
+  private readonly abListeners = new Set<(listening: boolean) => void>();
   private readonly dirtyListeners = new Set<(dirty: boolean) => void>();
   private readonly slotListeners = new Set<(slot: number | null) => void>();
 
@@ -100,6 +103,7 @@ export class AmpStore {
   /** Set a parameter from the UI. */
   set(path: string, value: Value): void {
     if (this.values.get(path) === value) return;
+    if (this.abStash && path.startsWith('temporary.')) return; // listening to the saved version: editing is locked
     this.lastLocal.set(path, performance.now());
     this.apply(path, value);
     if (path.startsWith('temporary.')) this.setDirty(true);
@@ -161,6 +165,11 @@ export class AmpStore {
     for (const cb of this.slotListeners) cb(slot);
   }
 
+  /** Slot and library operations wait until A/B is back on the edits. */
+  private notDuringAb() {
+    if (this.abStash) throw new Error('Switch A/B back to your edits first.');
+  }
+
   private requireAmp(): Nextone {
     if (!this.amp) throw new Error('Connect to the amp first.');
     return this.amp;
@@ -180,6 +189,7 @@ export class AmpStore {
    * edited; unsaved changes to it are lost (ask the user first).
    */
   async selectSlot(slot: number): Promise<void> {
+    this.notDuringAb();
     const amp = this.requireAmp();
     await this.settled();
     await amp.set(TONE_SETTING, slot);
@@ -193,6 +203,7 @@ export class AmpStore {
 
   /** Name the patch being edited and save it into TONE SETTING `slot`. */
   async writeToSlot(slot: number, name: string): Promise<void> {
+    this.notDuringAb();
     const amp = this.requireAmp();
     this.set('temporary.common.name', name.slice(0, 16).padEnd(16, ' '));
     await this.settled();
@@ -262,8 +273,71 @@ export class AmpStore {
     return readBlock(amp, `custom${slot + 1}`);
   }
 
+  /** The stored slot whose settings are closest to the current sound. */
+  async closestSlot(): Promise<{ slot: number; values: Record<string, Value>; differing: number }> {
+    const current = this.temporarySnapshot();
+    let best: { slot: number; values: Record<string, Value>; differing: number } | null = null;
+    for (const slot of SLOTS) {
+      const values = await this.readSlot(slot);
+      const differing = LIBRARY_KEYS.filter((k) => current[k] !== values[k]).length;
+      if (!best || differing < best.differing) best = { slot, values, differing };
+    }
+    return best!;
+  }
+
+  /** Use `baseline` as the saved version for Compare and A/B. */
+  setBaseline(baseline: Baseline): void {
+    this._baseline = baseline;
+  }
+
   slotLabel(slot: number): string {
     return `TONE SETTING ${SLOT_LABELS[slot]} “${String(this.get(slotNamePath(slot))).trimEnd()}”`;
+  }
+
+  // ---- A/B
+
+  /** True while the amp plays the saved version (A) instead of the edits (B). */
+  get abListening(): boolean {
+    return this.abStash !== null;
+  }
+
+  onAb(cb: (listening: boolean) => void): () => void {
+    this.abListeners.add(cb);
+    cb(this.abListening);
+    return () => this.abListeners.delete(cb);
+  }
+
+  private setAbStash(stash: Record<string, Value> | null) {
+    this.abStash = stash;
+    for (const cb of this.abListeners) cb(stash !== null);
+  }
+
+  /**
+   * Switch the amp between the edits and the saved version. Going to the
+   * saved version first reads the edits from the amp, so going back puts
+   * them back exactly. Both directions are verified.
+   */
+  async abToggle(progress?: (m: string) => void): Promise<void> {
+    if (this.abStash) {
+      const stash = this.abStash;
+      await this.withAmp((amp) => applyValues(amp, 'temporary', stash, 'Back to your edits', progress));
+      this.setAbStash(null);
+      return;
+    }
+    let base = this._baseline;
+    if (!base) {
+      // No remembered saved version (e.g. the slot was loaded before connecting): use the closest slot.
+      if (!this.amp) throw new Error('There is no saved version to compare with.');
+      const c = await this.closestSlot();
+      base = { label: `${this.slotLabel(c.slot)} (closest match)`, values: c.values };
+      this._baseline = base;
+    }
+    let stash: Record<string, Value> = {};
+    await this.withAmp(async (amp) => {
+      stash = await readBlock(amp, 'temporary');
+      await applyValues(amp, 'temporary', base.values, 'Saved version', progress);
+    });
+    this.setAbStash(stash);
   }
 
   // ---- unsaved changes
@@ -303,6 +377,7 @@ export class AmpStore {
 
   /** Load a library patch into the current sound (on the amp if connected, otherwise just in the editor). */
   async loadLibraryPatch(patch: LibraryPatch, progress?: (m: string) => void): Promise<void> {
+    this.notDuringAb();
     if (this.amp) {
       await this.withAmp((amp) => loadIntoAmp(amp, patch, progress));
     } else {
@@ -315,6 +390,7 @@ export class AmpStore {
 
   /** Load a library patch and save it into TONE SETTING `slot`. */
   async writeLibraryPatch(patch: LibraryPatch, slot: number, progress?: (m: string) => void): Promise<void> {
+    this.notDuringAb();
     await this.withAmp((amp) => writeLibraryToSlot(amp, patch, slot, progress));
     this.setActiveSlot(slot);
     this.setDirty(false);
@@ -359,6 +435,13 @@ export class AmpStore {
   async disconnect(): Promise<void> {
     const amp = this.amp;
     if (!amp) return;
+    if (this.abStash) {
+      try {
+        await this.abToggle(); // don't leave the amp on the saved version
+      } catch {
+        /* disconnecting anyway */
+      }
+    }
     await this.settled();
     this.amp = null;
     this.unsubscribeAmp?.();
