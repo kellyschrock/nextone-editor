@@ -107,7 +107,7 @@ def _peq(start, prefix=""):
 
 SYSTEM_MAIN = (
     P(0x00, "custom_mode", "CUSTOM MODE", 0, 1, 1),
-    P(0x01, "input_level", "INPUT LEVEL", 0, 40, 20),
+    P(0x01, "input_level", "INPUT LEVEL", -20, 20, 0, 20),
     P(0x02, "send_return_sw", "SEND/RETURN SW", 0, 1, 1),
     P(0x03, "send_return_mode", "SEND/RETURN MODE", 0, 1, 0),
     P(0x04, "send_level", "SEND LEVEL", 0, 100, 50),
@@ -225,7 +225,7 @@ def _ch_special(start, ch, gain_or_vol):
 
 CH_SPECIAL = (
     *_ch_special(0x00, "clean", P(0x00, "extra_headroom", "EXTRA HEADROOM", 0, 1, 0)),
-    *_ch_special(0x10, "lead", P(0x10, "lead_gain", "LEAD GAIN", 10, 110, 60)),
+    *_ch_special(0x10, "lead", P(0x10, "lead_gain", "LEAD GAIN", 0, 100, 50, 10)),
 )
 
 CH_EQ = (

@@ -88,7 +88,7 @@ describe('Nextone', () => {
     const fake = new FakeAmp(0x10);
     const amp = await Nextone.connect(fake);
     expect(amp.deviceId).toBe(0x10);
-    expect(await amp.get('system.main.input_level')).toBe(20);
+    expect(await amp.get('system.main.input_level')).toBe(0);
     expect(fake.sent[1][1]).toBe(0x10);
   });
 
@@ -113,7 +113,7 @@ describe('Nextone', () => {
     const fake = new FakeAmp();
     const amp = await Nextone.connect(fake);
     const before = fake.sent.length;
-    await expect(amp.set('system.main.input_level', 41)).rejects.toThrow(RangeError);
+    await expect(amp.set('system.main.input_level', 21)).rejects.toThrow(RangeError);
     expect(fake.sent.length).toBe(before);
   });
 
@@ -134,7 +134,7 @@ describe('Nextone', () => {
       amp.get('system.midi.pc_3'),
       amp.get('temporary.clean_ch.ns_release'),
     ]);
-    expect([a, b, c]).toEqual([20, 3, 80]);
+    expect([a, b, c]).toEqual([0, 3, 80]);
   });
 
   it('refuses to read write-only blocks and skips them in dumps', async () => {
@@ -148,7 +148,7 @@ describe('Nextone', () => {
     const fake = new FakeAmp();
     const amp = await Nextone.connect(fake, { timeout: 50 });
     await expect(amp.read(getParam('system.setup.tone_setting').addr, 2)).rejects.toThrow(/timeout/);
-    expect(await amp.get('system.main.input_level')).toBe(20);
+    expect(await amp.get('system.main.input_level')).toBe(0);
   });
 
   it('reports unsolicited changes from the amp', async () => {

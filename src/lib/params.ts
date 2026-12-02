@@ -107,7 +107,7 @@ function peq(s: number, prefix = ''): Param[] {
 
 const SYSTEM_MAIN: Param[] = [
   P(0x00, 'custom_mode', 'CUSTOM MODE', 0, 1, 1),
-  P(0x01, 'input_level', 'INPUT LEVEL', 0, 40, 20),
+  P(0x01, 'input_level', 'INPUT LEVEL', -20, 20, 0, 20),
   P(0x02, 'send_return_sw', 'SEND/RETURN SW', 0, 1, 1),
   P(0x03, 'send_return_mode', 'SEND/RETURN MODE', 0, 1, 0),
   P(0x04, 'send_level', 'SEND LEVEL', 0, 100, 50),
@@ -224,7 +224,7 @@ function chSpecial(start: number, c: string, first: Param): Param[] {
 
 const CH_SPECIAL: Param[] = [
   ...chSpecial(0x00, 'clean', P(0x00, 'extra_headroom', 'EXTRA HEADROOM', 0, 1, 0)),
-  ...chSpecial(0x10, 'lead', P(0x10, 'lead_gain', 'LEAD GAIN', 10, 110, 60)),
+  ...chSpecial(0x10, 'lead', P(0x10, 'lead_gain', 'LEAD GAIN', 0, 100, 50, 10)),
 ];
 
 const CH_EQ: Param[] = [P(0x00, 'sw', 'EQ SW', 0, 1, 0), P(0x01, 'type', 'EQ TYPE', 0, 1, 0), ...peq(0x02, 'peq_'), ...geq(0x0d)];
