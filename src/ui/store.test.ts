@@ -1,0 +1,90 @@
+import { describe, expect, it, vi } from 'vitest';
+import { FakeAmp } from '../lib/fake-amp';
+import { AmpStore } from './store';
+
+const connected = async () => {
+  const fake = new FakeAmp();
+  const store = new AmpStore();
+  await store.connect(async () => fake);
+  return { fake, store };
+};
+
+describe('AmpStore', () => {
+  it('works offline from default values', () => {
+    const store = new AmpStore();
+    expect(store.status.state).toBe('offline');
+    expect(store.get('temporary.lead_v2.effect.delay_time')).toBe(400);
+    store.set('temporary.lead_v2.effect.delay_time', 500);
+    expect(store.get('temporary.lead_v2.effect.delay_time')).toBe(500);
+  });
+
+  it('loads the amp settings on connect', async () => {
+    const fake = new FakeAmp();
+    fake.panel('temporary.ch_special.lead_bass', 77);
+    const store = new AmpStore();
+    await store.connect(async () => fake);
+    expect(store.status.state).toBe('connected');
+    expect(store.get('temporary.ch_special.lead_bass')).toBe(77);
+  });
+
+  it('notifies watchers immediately and on change', async () => {
+    const { store } = await connected();
+    const seen: unknown[] = [];
+    store.watch('temporary.lead_ch.eq_low_gain', (v) => seen.push(v));
+    store.set('temporary.lead_ch.eq_low_gain', -3);
+    expect(seen).toEqual([0, -3]);
+  });
+
+  it('writes changes to the amp', async () => {
+    const { fake, store } = await connected();
+    store.set('temporary.lead_ch.eq_low_gain', -3);
+    await store.settled();
+    expect(fake.value('temporary.lead_ch.eq_low_gain')).toBe(-3);
+  });
+
+  it('sends only the latest value during a fast drag', async () => {
+    const { fake, store } = await connected();
+    const before = fake.sent.length;
+    for (let v = 1; v <= 50; v++) store.set('temporary.ch_special.lead_treble', v);
+    await store.settled();
+    expect(fake.value('temporary.ch_special.lead_treble')).toBe(50);
+    expect(fake.sent.length - before).toBeLessThan(5);
+  });
+
+  it('applies front-panel changes from the amp', async () => {
+    const { fake, store } = await connected();
+    fake.panel('temporary.ch_special.lead_middle', 12);
+    expect(store.get('temporary.ch_special.lead_middle')).toBe(12);
+  });
+
+  it('ignores amp reports for a parameter the user just moved', async () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
+    try {
+      const { fake, store } = await connected();
+      store.set('temporary.ch_special.lead_middle', 80);
+      fake.panel('temporary.ch_special.lead_middle', 10); // stale echo
+      expect(store.get('temporary.ch_special.lead_middle')).toBe(80);
+      vi.advanceTimersByTime(1000);
+      await store.settled();
+      fake.panel('temporary.ch_special.lead_middle', 10); // real change later on
+      expect(store.get('temporary.ch_special.lead_middle')).toBe(10);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports connection errors and stays usable offline', async () => {
+    const store = new AmpStore();
+    await expect(store.connect(async () => new FakeAmp(0x10, 3))).rejects.toThrow();
+    expect(store.status.state).toBe('error');
+    store.set('temporary.lead_ch.ns_sw', 1);
+    expect(store.get('temporary.lead_ch.ns_sw')).toBe(1);
+  });
+
+  it('leaves editor mode on disconnect', async () => {
+    const { fake, store } = await connected();
+    await store.disconnect();
+    expect(fake.editorMode).toBe(false);
+    expect(store.status.state).toBe('offline');
+  });
+});

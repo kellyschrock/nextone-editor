@@ -1,0 +1,163 @@
+/**
+ * UI state for the editor: the current value of every parameter, kept in sync
+ * with the amp in both directions.
+ *
+ * - set() updates the UI at once and writes to the amp in the background.
+ *   While a knob is being dragged only the latest value per parameter is
+ *   sent, so writes never pile up.
+ * - Changes the amp reports (front-panel knobs, linked parameters) are applied
+ *   unless the user changed that parameter in the last moment, so a remote
+ *   echo can't make a control jump back while it is being dragged.
+ * - Without an amp it works offline, starting from the default values.
+ */
+
+import { type MidiTransport, Nextone } from '../lib/device';
+import { findLeaves, PARAMS, type Value } from '../lib/params';
+
+export type Status =
+  | { state: 'offline' }
+  | { state: 'connecting' }
+  | { state: 'connected'; firmware: string }
+  | { state: 'error'; message: string };
+
+type Listener = (value: Value) => void;
+
+/** Blocks loaded on connect: the patch being edited and the system settings. */
+const LOAD_PREFIXES = ['temporary', 'system'];
+/** Ignore amp reports for a parameter this long after the user changed it (ms). */
+const LOCAL_HOLD_MS = 400;
+
+export class AmpStore {
+  private readonly values = new Map<string, Value>();
+  private readonly listeners = new Map<string, Set<Listener>>();
+  private readonly statusListeners = new Set<(s: Status) => void>();
+  private readonly pending = new Map<string, Value>();
+  private readonly lastLocal = new Map<string, number>();
+  private flushing: Promise<void> | null = null;
+  private amp: Nextone | null = null;
+  private unsubscribeAmp: (() => void) | null = null;
+  private _status: Status = { state: 'offline' };
+
+  constructor() {
+    for (const [path, ref] of PARAMS) this.values.set(path, ref.param.init);
+  }
+
+  // ---- reading
+
+  get(path: string): Value {
+    const v = this.values.get(path);
+    if (v === undefined) throw new Error(`unknown parameter ${path}`);
+    return v;
+  }
+
+  getNumber(path: string): number {
+    return Number(this.get(path));
+  }
+
+  /** Call `cb` now and whenever `path` changes. Returns an unsubscribe function. */
+  watch(path: string, cb: Listener): () => void {
+    let set = this.listeners.get(path);
+    if (!set) this.listeners.set(path, (set = new Set()));
+    set.add(cb);
+    cb(this.get(path));
+    return () => set!.delete(cb);
+  }
+
+  get status(): Status {
+    return this._status;
+  }
+
+  onStatus(cb: (s: Status) => void): () => void {
+    this.statusListeners.add(cb);
+    cb(this._status);
+    return () => this.statusListeners.delete(cb);
+  }
+
+  // ---- writing
+
+  /** Set a parameter from the UI. */
+  set(path: string, value: Value): void {
+    if (this.values.get(path) === value) return;
+    this.lastLocal.set(path, performance.now());
+    this.apply(path, value);
+    if (this.amp) {
+      this.pending.set(path, value);
+      this.flushing ??= this.flush();
+    }
+  }
+
+  /** Resolves when every pending write has been sent. */
+  async settled(): Promise<void> {
+    while (this.flushing) await this.flushing;
+  }
+
+  private async flush(): Promise<void> {
+    try {
+      while (this.amp && this.pending.size) {
+        const [path, value] = this.pending.entries().next().value!;
+        this.pending.delete(path);
+        try {
+          await this.amp.set(path, value);
+        } catch (e) {
+          this.setStatus({ state: 'error', message: `Writing ${path} failed: ${(e as Error).message}` });
+        }
+      }
+    } finally {
+      this.flushing = null;
+    }
+  }
+
+  private apply(path: string, value: Value) {
+    this.values.set(path, value);
+    for (const cb of this.listeners.get(path) ?? []) cb(value);
+  }
+
+  private setStatus(s: Status) {
+    this._status = s;
+    for (const cb of this.statusListeners) cb(s);
+  }
+
+  // ---- connection
+
+  /** Connect to the amp and load its current settings. */
+  async connect(openTransport: () => Promise<MidiTransport>): Promise<void> {
+    await this.disconnect();
+    this.setStatus({ state: 'connecting' });
+    try {
+      const amp = await Nextone.connect(await openTransport());
+      // Apply amp reports, except for parameters the user is moving right now.
+      this.unsubscribeAmp = amp.onParamChange((path, value) => {
+        if (!this.values.has(path)) return;
+        const t = this.lastLocal.get(path);
+        if (t !== undefined && performance.now() - t < LOCAL_HOLD_MS) return;
+        if (this.pending.has(path)) return;
+        this.apply(path, value);
+      });
+      for (const prefix of LOAD_PREFIXES) {
+        for (const leaf of findLeaves(prefix, true)) {
+          const vals = await amp.readLeaf(leaf);
+          for (const [k, v] of Object.entries(vals)) this.apply(`${leaf.path}.${k}`, v);
+        }
+      }
+      this.amp = amp;
+      const rev = amp.identity?.revision ?? [];
+      this.setStatus({ state: 'connected', firmware: rev.map((b) => b.toString(16).padStart(2, '0')).join(' ') });
+    } catch (e) {
+      this.unsubscribeAmp?.();
+      this.unsubscribeAmp = null;
+      this.setStatus({ state: 'error', message: (e as Error).message });
+      throw e;
+    }
+  }
+
+  async disconnect(): Promise<void> {
+    const amp = this.amp;
+    if (!amp) return;
+    await this.settled();
+    this.amp = null;
+    this.unsubscribeAmp?.();
+    this.unsubscribeAmp = null;
+    await amp.close();
+    this.setStatus({ state: 'offline' });
+  }
+}
