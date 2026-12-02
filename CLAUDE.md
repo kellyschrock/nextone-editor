@@ -54,6 +54,8 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
 - `npm test`: all offline tests (protocol, params, display, device, store, backup, library, compare) against
   `FakeAmp`, a simulated amp. Pass `{ sendInterval: 0 }` when connecting to it in tests.
 - `npm run typecheck`, `npm run build`, `npx tsc -p electron`
+- `npm run dist:linux`: AppImage + .deb into `release/` (gitignored) via electron-builder (config in package.json
+  `build`; icon is our own `build/icon.svg`, rendered to `build/icon.png`).
 - `npm run electron` / `npm run electron:dev`: these go through `scripts/electron-run.ts`, which adds
   `--no-sandbox` only where Linux blocks Chromium's sandbox (Ubuntu 23.10+ AppArmor), with a printed note.
 - Hardware scripts: `npm run hw`, `scripts/listen.ts`, `scripts/write-test.ts`, `scripts/backup.ts`,
@@ -96,5 +98,7 @@ Not yet verified or open:
   sens visibility.
 - Closing the window while A/B is on the saved version may not restore the edits in time.
 - Electron on Linux: the sandbox launcher is untested on real Linux; MIDI access needs the user in the `audio` group.
-- Ideas not started: INITIALIZE (command `7F000106`), Linux packaging (AppImage/.deb), and presets. The official
+- Linux packaging: the AppImage runs on Ubuntu 26.04 (self-test reached Web MIDI); the .deb is built but not yet
+  installed and tried.
+- Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.

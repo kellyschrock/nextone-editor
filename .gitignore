@@ -10,3 +10,4 @@ reference/
 screenshots/
 # Backups of the amp's settings (personal data). Never commit.
 backups/
+release/

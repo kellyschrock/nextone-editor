@@ -12,6 +12,7 @@ Linux, Windows and macOS.
 | `npm run dev` | Web app with hot reload; open it in Chrome and allow MIDI access |
 | `npm run electron:dev` | Electron app with hot reload |
 | `npm run electron` | Build, then run the Electron app from `dist/` |
+| `npm run dist:linux` | Build the Linux installers (AppImage and .deb) into `release/` |
 | `npm test` | Offline tests: protocol, parameter table, and device logic against a simulated amp |
 | `npm run hw [-- <prefix>]` | Read-only check against a connected amp; optionally print values under a prefix |
 | `npx tsx scripts/listen.ts [seconds]` | Log front-panel changes, decoded to parameter names |
@@ -27,6 +28,20 @@ result and exits.
 On Linux distributions that restrict unprivileged user namespaces (e.g. Ubuntu 23.10+), Chromium's sandbox can't
 start without a setuid `chrome-sandbox`. `npm run electron` detects this and starts with `--no-sandbox`, printing the
 one-time `chown`/`chmod` that keeps the sandbox on.
+
+## Linux installers
+
+`npm run dist:linux` builds `release/nextone-editor-<version>-x86_64.AppImage` and
+`release/nextone-editor-<version>-amd64.deb` with electron-builder.
+
+- **AppImage**: `chmod +x` it and run it. It uses the static AppImage runtime, so it doesn't need `libfuse2`. Where
+  the system blocks Chromium's sandbox, its launcher starts the app with `--no-sandbox`.
+- **.deb**: `sudo apt install ./release/nextone-editor-<version>-amd64.deb`. It installs to `/opt/Nextone Editor`,
+  adds a menu entry and a `nextone-editor` command, and installs an AppArmor profile (Ubuntu 24.04+) so the sandbox
+  stays on.
+
+If the amp's port doesn't show up, check that you can open ALSA MIDI devices (`ls -l /dev/snd/seq`; on some
+systems you need to be in the `audio` group).
 
 Only one program can use the amp's MIDI port at a time on Windows, so close the BOSS editor
 and any running scripts before connecting.

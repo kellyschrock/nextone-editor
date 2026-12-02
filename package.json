@@ -13,16 +13,73 @@
     "hw": "tsx scripts/hw-check.ts",
     "build:electron": "tsc -p electron",
     "electron": "npm run build && npm run build:electron && tsx scripts/electron-run.ts",
-    "electron:dev": "tsx scripts/electron-dev.ts"
+    "electron:dev": "tsx scripts/electron-dev.ts",
+    "dist:linux": "npm run build && npm run build:electron && electron-builder --linux AppImage deb"
   },
   "devDependencies": {
     "@julusian/midi": "^3.9.0",
     "@types/node": "^26.6.11",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "main": "dist-electron/main.js"
+  "main": "dist-electron/main.js",
+  "author": {
+    "name": "Kelly Schrock",
+    "email": "kellyschrock@gmail.com"
+  },
+  "homepage": "https://github.com/kellyschrock/nextone-editor",
+  "build": {
+    "appId": "io.github.kellyschrock.nextone-editor",
+    "productName": "Nextone Editor",
+    "executableName": "nextone-editor",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo;Audio;Music",
+      "synopsis": "Editor for the BOSS Nextone Special amplifier",
+      "description": "Open-source editor and librarian for the BOSS Nextone Special guitar amplifier over USB MIDI.",
+      "maintainer": "Kelly Schrock <kellyschrock@gmail.com>",
+      "artifactName": "${name}-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Keywords": "guitar;amp;midi;boss;nextone;"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0 | libatspi2.0-0t64",
+        "libuuid1",
+        "libsecret-1-0",
+        "libasound2 | libasound2t64"
+      ]
+    },
+    "publish": null,
+    "toolsets": {
+      "appimage": "1.0.3"
+    }
+  },
+  "desktopName": "nextone-editor.desktop"
 }
