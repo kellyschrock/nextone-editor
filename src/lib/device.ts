@@ -47,6 +47,8 @@ export class Nextone {
   private queue: Promise<unknown> = Promise.resolve();
   private readonly changeListeners = new Set<(addr: number, data: number[]) => void>();
   private readonly unsubscribe: () => void;
+  /** Address range of the read in flight; DT1s inside it are replies, not changes. */
+  private pendingRead: { addr: number; size: number } | null = null;
 
   private constructor(readonly transport: MidiTransport, opts: NextoneOptions) {
     this.sendInterval = opts.sendInterval ?? 20;
@@ -56,6 +58,8 @@ export class Nextone {
       if (!isDt1(msg) || this.changeListeners.size === 0) return;
       try {
         const { addr, data } = parseDt1(msg, this.deviceId);
+        const r = this.pendingRead;
+        if (r && addr >= r.addr && addr + data.length <= r.addr + r.size) return;
         for (const cb of this.changeListeners) cb(addr, data);
       } catch {
         /* ignore malformed */
@@ -149,23 +153,32 @@ export class Nextone {
 
   /** Read `size` bytes at linear `addr`. Handles replies split over several DT1s. */
   read(addr: number, size: number): Promise<number[]> {
-    return this.exclusive(() => {
+    return this.exclusive(async () => {
       const buf = new Map<number, number>();
-      return this.request(
-        buildRq1(this.deviceId, addr, size),
-        (msg) => {
-          if (!isDt1(msg)) return undefined;
-          const r = parseDt1(msg, this.deviceId);
-          r.data.forEach((b, i) => {
-            const a = r.addr + i;
-            if (a >= addr && a < addr + size) buf.set(a, b);
-          });
-          if (buf.size < size) return undefined;
-          return Array.from({ length: size }, (_, i) => buf.get(addr + i)!);
-        },
-        `reading ${size} bytes at ${toWire(addr).toString(16).padStart(8, '0')}`,
-      );
+      this.pendingRead = { addr, size };
+      try {
+        return await this.readRequest(addr, size, buf);
+      } finally {
+        this.pendingRead = null;
+      }
     });
+  }
+
+  private readRequest(addr: number, size: number, buf: Map<number, number>): Promise<number[]> {
+    return this.request(
+      buildRq1(this.deviceId, addr, size),
+      (msg) => {
+        if (!isDt1(msg)) return undefined;
+        const r = parseDt1(msg, this.deviceId);
+        r.data.forEach((b, i) => {
+          const a = r.addr + i;
+          if (a >= addr && a < addr + size) buf.set(a, b);
+        });
+        if (buf.size < size) return undefined;
+        return Array.from({ length: size }, (_, i) => buf.get(addr + i)!);
+      },
+      `reading ${size} bytes at ${toWire(addr).toString(16).padStart(8, '0')}`,
+    );
   }
 
   /** Write raw bytes at linear `addr`. */

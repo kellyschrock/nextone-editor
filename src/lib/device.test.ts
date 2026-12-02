@@ -141,4 +141,15 @@ describe('Nextone', () => {
     expect(seen).toEqual([[addr, [99]]]);
     expect(isDt1(buildDt1(0, 0, [0])) && parseDt1(buildDt1(0, 0, [0])).data).toEqual([0]);
   });
+
+  it('does not report replies to its own reads as changes', async () => {
+    const fake = new FakeAmp();
+    fake.chunk = 3;
+    const amp = await Nextone.connect(fake);
+    const seen: number[] = [];
+    amp.onChange((addr) => seen.push(addr));
+    await amp.dump('temporary.common');
+    await amp.get('system.main.input_level');
+    expect(seen).toEqual([]);
+  });
 });
