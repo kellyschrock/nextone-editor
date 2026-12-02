@@ -12,7 +12,7 @@
     "test": "vitest run",
     "hw": "tsx scripts/hw-check.ts",
     "build:electron": "tsc -p electron",
-    "electron": "npm run build && npm run build:electron && electron .",
+    "electron": "npm run build && npm run build:electron && tsx scripts/electron-run.ts",
     "electron:dev": "tsx scripts/electron-dev.ts"
   },
   "devDependencies": {

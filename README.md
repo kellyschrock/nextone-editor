@@ -24,6 +24,10 @@ Linux, Windows and macOS.
 Set `NEXTONE_SELFTEST=1` when starting Electron to run headless: it clicks Connect, prints the
 result and exits.
 
+On Linux distributions that restrict unprivileged user namespaces (e.g. Ubuntu 23.10+), Chromium's sandbox can't
+start without a setuid `chrome-sandbox`. `npm run electron` detects this and starts with `--no-sandbox`, printing the
+one-time `chown`/`chmod` that keeps the sandbox on.
+
 Only one program can use the amp's MIDI port at a time on Windows, so close the BOSS editor
 and any running scripts before connecting.
 
