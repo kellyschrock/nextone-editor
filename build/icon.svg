@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Nextone Editor app icon: a cream amp knob on a black panel with an amber value arc. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232326"/>
+      <stop offset="1" stop-color="#0d0d0e"/>
+    </linearGradient>
+    <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="8" fill="#ffffff" opacity="0.025"/>
+    </pattern>
+    <radialGradient id="cap" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.55" stop-color="#efe6cf"/>
+      <stop offset="1" stop-color="#c9bc98"/>
+    </radialGradient>
+    <radialGradient id="skirt" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#3a3a3e"/>
+      <stop offset="1" stop-color="#121214"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <!-- panel -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#panel)"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#grain)"/>
+  <rect x="17.5" y="17.5" width="477" height="477" rx="94.5" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="3"/>
+
+  <!-- dial track: 270 degrees, from 7:30 to 4:30 -->
+  <g transform="translate(256 270)" fill="none" stroke-linecap="round">
+    <path d="M -137.9 137.9 A 195 195 0 1 1 137.9 137.9" stroke="#2c2c30" stroke-width="30"/>
+    <!-- amber value arc: from the start to about 2 o'clock -->
+    <path d="M -137.9 137.9 A 195 195 0 1 1 168.9 -97.5" stroke="#ffb53d" stroke-width="30" filter="url(#glow)" opacity="0.55"/>
+    <path d="M -137.9 137.9 A 195 195 0 1 1 168.9 -97.5" stroke="#ffb53d" stroke-width="30"/>
+  </g>
+
+  <!-- knob -->
+  <g transform="translate(256 270)">
+    <circle r="150" fill="url(#skirt)" stroke="#000" stroke-width="4" filter="url(#shadow)"/>
+    <circle r="118" fill="#c9bc98" stroke="#8c8064" stroke-width="3"/>
+    <circle r="108" fill="url(#cap)"/>
+    <!-- pointer at about 2 o'clock, matching the arc's end -->
+    <line x1="44" y1="-25.4" x2="84" y2="-48.5" stroke="#1a1a1a" stroke-width="20" stroke-linecap="round"/>
+  </g>
+</svg>

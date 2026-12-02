@@ -32,7 +32,8 @@
     "appId": "io.github.nextone-editor",
     "productName": "Nextone Editor",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "dist/**/*",
@@ -43,7 +44,8 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Nextone-Editor-Setup-${version}.${ext}"
+      "artifactName": "Nextone-Editor-Setup-${version}.${ext}",
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
