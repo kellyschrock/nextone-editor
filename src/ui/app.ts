@@ -1,9 +1,12 @@
 /**
- * Editor layout: top bar, amp front panel for the selected channel, and
- * tabbed pages (PRE AMP, EQUALIZER, EFFECT, POWER AMP, SYSTEM).
+ * Editor layout, following the structure of the amp's own editor:
+ *
+ *   top bar     patch name · CLEAN/LEAD · PRE AMP/EQUALIZER/EFFECT/POWER AMP · MENU
+ *   front panel PRE AMP · EQUALIZER · EFFECT · POWER AMP · SOLO for the selected channel
+ *   page        blocks with a colored header bar and round dials
  *
  * Only the parameter blocks the amp's own editor uses are shown: the channel
- * blocks for boost/tone/NS/tube select, ch_special for the front panel, the
+ * blocks (boost, tone, NS, tube select), ch_special for the front panel, the
  * v2 pre/post EQ and effect blocks, and the per-channel tube blocks. The
  * legacy duplicates (power_amp_*, power_amp_eq_*, the old channel EQ, knob)
  * are kept in sync by the amp itself.
@@ -12,11 +15,12 @@
 import { TUBE_NAMES } from '../lib/display';
 import { TUBES } from '../lib/params';
 import { openWebMidi } from '../lib/webmidi';
-import { fader, field, knob, nameField, select, selectorKnob, toggle, toneStack } from './controls';
+import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, powerButton, select, selectorKnob, toggle, toneStack } from './controls';
 import type { AmpStore } from './store';
 
 type Channel = 'clean' | 'lead';
-type Tab = 'preamp' | 'eq' | 'effect' | 'poweramp' | 'system';
+type Page = 'preamp' | 'eq' | 'effect' | 'poweramp' | 'menu';
+type Tint = 'brown' | 'green' | 'grey' | 'teal' | 'slate';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -25,255 +29,297 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
-/** A titled box of controls, optionally headed by an on/off switch that dims the body when off. */
-function group(store: AmpStore, title: string, body: HTMLElement[], opts: { sw?: string; fields?: boolean } = {}) {
-  const g = el('section', 'group');
-  const head = el('div', 'group-head');
-  head.append(el('div', 'group-title', title));
-  if (opts.sw) {
-    head.append(toggle(store, opts.sw, { label: 'ON', color: 'red' }));
-    store.watch(opts.sw, (v) => g.classList.toggle('off', Number(v) === 0));
-  }
-  const b = el('div', 'group-body' + (opts.fields ? ' fields' : ''));
-  b.append(...body);
-  g.append(head, b);
-  return g;
+function row(...children: HTMLElement[]): HTMLElement {
+  const r = el('div', 'row');
+  r.append(...children);
+  return r;
 }
 
-/** Show one of several elements depending on a parameter's value. */
-function switcher(store: AmpStore, path: string, views: Record<number, () => HTMLElement>): HTMLElement {
+/** Page block: colored header bar (optional power switch), then a body. */
+function block(store: AmpStore, title: string, tint: Tint, body: HTMLElement[], opts: { sw?: string; grow?: number } = {}): HTMLElement {
+  const b = el('section', `block tint-${tint}`);
+  if (opts.grow) b.style.flexGrow = String(opts.grow);
+  const head = el('header', 'block-head');
+  if (opts.sw) head.append(powerButton(store, opts.sw, { label: title }));
+  head.append(el('h2', 'block-title', title));
+  const content = el('div', 'block-body');
+  content.append(...body);
+  b.append(head, content);
+  if (opts.sw) store.watch(opts.sw, (v) => b.classList.toggle('off', Number(v) === 0));
+  return b;
+}
+
+/** Fixed-width block for a narrow column of settings. */
+function narrow(b: HTMLElement): HTMLElement {
+  b.classList.add('narrow');
+  return b;
+}
+
+/** A "TYPE [dropdown]" line under a block header. */
+function typeLine(...controls: HTMLElement[]): HTMLElement {
+  const l = el('div', 'type-line');
+  l.append(...controls);
+  return l;
+}
+
+/** Show one of several views depending on a parameter's value. */
+function switcher(store: AmpStore, path: string, view: (v: number) => HTMLElement): HTMLElement {
   const host = el('div', 'switcher');
-  let current = -1;
+  let current = NaN;
   store.watch(path, (v) => {
     const n = Number(v);
     if (n === current) return;
     current = n;
-    host.replaceChildren(views[n]?.() ?? el('div'));
+    host.replaceChildren(view(n));
   });
   return host;
 }
 
-const GEQ_BANDS: [string, string][] = [
-  ['31', '31'], ['62', '62'], ['125', '125'], ['250', '250'], ['500', '500'],
-  ['1k', '1k'], ['2k', '2k'], ['4k', '4k'], ['8k', '8k'], ['16k', '16k'],
-];
+const GEQ_BANDS = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
 
-// ------------------------------------------------------------- amp panel
+// ------------------------------------------------------------- front panel
 
-function ampPanel(store: AmpStore, ch: Channel): HTMLElement {
-  const s = 'temporary.ch_special';
-  const amp = el('div', 'amp');
-  const row = el('div', 'amp-row');
+function frontPanel(store: AmpStore, ch: Channel): HTMLElement {
+  const s = `temporary.ch_special.${ch}`;
+  const K = 50;
+  const panel = el('div', 'amp');
+  const sections = el('div', 'amp-row');
 
-  const section = (title: string, knobs: HTMLElement[], extra?: HTMLElement, footer?: HTMLElement) => {
+  const section = (title: string, ...content: HTMLElement[]) => {
     const sec = el('div', 'amp-section');
-    const head = el('div', 'amp-section-head');
-    head.append(el('div', 'amp-section-title', title));
-    if (extra) head.append(extra);
-    const k = el('div', 'knobs');
-    k.append(...knobs);
-    sec.append(head, k);
-    if (footer) sec.append(footer);
+    sec.append(el('div', 'amp-section-title', title), ...content);
     return sec;
   };
-  const K = 54;
+  const knobs = (...k: HTMLElement[]) => {
+    const r = el('div', 'knobs');
+    r.append(...k);
+    return r;
+  };
+  /** Knob with a small LED button beside its label. */
+  const withLed = (k: HTMLElement, led: HTMLElement) => {
+    k.querySelector('.control-label')?.prepend(led);
+    return k;
+  };
+  const panelKnob = (path: string, label: string) => knob(store, path, { label, size: K, showValue: true });
 
-  // Channel switch
-  const chSwitch = el('div', 'channel-switch');
+  // PRE AMP: channel lamps, then the channel's gain/volume and the TONE switch
+  const lamps = el('div', 'channel-lamps');
   for (const [i, name] of (['clean', 'lead'] as const).entries()) {
-    const b = el('button', `channel-btn ${name}`);
+    const b = el('button', `channel-lamp ${name}`);
     b.type = 'button';
     b.append(el('span', 'lamp'), el('span', undefined, name.toUpperCase()));
     b.addEventListener('click', () => store.set('temporary.common.ch_select', i));
     store.watch('temporary.common.ch_select', (v) => b.classList.toggle('active', Number(v) === i));
-    chSwitch.append(b);
+    lamps.append(b);
   }
-  const chSec = el('div', 'amp-section');
-  const chHead = el('div', 'amp-section-head');
-  chHead.append(el('div', 'amp-section-title', 'CHANNEL'));
-  chSec.append(chHead, chSwitch);
+  const pre =
+    ch === 'lead'
+      ? [panelKnob('temporary.ch_special.lead_gain', 'Gain'), panelKnob(`${s}_vol`, 'Volume')]
+      : [panelKnob(`${s}_vol`, 'Volume')];
+  const tone = el('div', 'panel-switch');
+  tone.append(ledButton(store, `temporary.${ch}_ch.tone_sw`, { label: 'Tone' }), el('span', 'control-label', 'Tone'));
 
-  const clean = section('CLEAN', [knob(store, `${s}.clean_vol`, { label: 'Volume', size: K })]);
-  const lead = section('LEAD', [
-    knob(store, `${s}.lead_gain`, { label: 'Gain', size: K }),
-    knob(store, `${s}.lead_vol`, { label: 'Volume', size: K }),
-  ]);
-  clean.classList.toggle('dim', ch !== 'clean');
-  lead.classList.toggle('dim', ch !== 'lead');
-
-  const eq = section(
-    `EQUALIZER · ${ch.toUpperCase()}`,
-    [
-      knob(store, `${s}.${ch}_bass`, { label: 'Bass', size: K }),
-      knob(store, `${s}.${ch}_middle`, { label: 'Middle', size: K }),
-      knob(store, `${s}.${ch}_treble`, { label: 'Treble', size: K }),
-      knob(store, `${s}.${ch}_presence`, { label: 'Presence', size: K }),
-    ],
-    undefined,
-    toneStack(store, ch),
+  sections.append(
+    section('PRE AMP', row(lamps, knobs(...pre), tone)),
+    section('EQUALIZER', knobs(panelKnob(`${s}_bass`, 'Bass'), panelKnob(`${s}_middle`, 'Middle'), panelKnob(`${s}_treble`, 'Treble')), toneStack(store, ch)),
+    section(
+      'EFFECT',
+      knobs(
+        withLed(panelKnob(`${s}_boost`, 'Boost'), ledButton(store, `temporary.${ch}_ch.boost_sw`, { label: 'Boost on/off' })),
+        withLed(panelKnob(`${s}_delay`, 'Delay'), ledButton(store, `temporary.${ch}_v2.effect.effect_sw`, { label: 'Delay on/off' })),
+        withLed(panelKnob(`${s}_reverb`, 'Reverb'), ledButton(store, `temporary.${ch}_v2.effect.reverb_sw`, { label: 'Reverb on/off' })),
+      ),
+    ),
+    section(
+      'POWER AMP',
+      knobs(
+        panelKnob(`${s}_custom_bottom`, 'Bottom'),
+        panelKnob(`${s}_custom_top`, 'Top'),
+        panelKnob(`${s}_presence`, 'Presence'),
+        tubeSelect(store, ch),
+      ),
+      el('div', 'custom-tune-label', 'CUSTOM TUNE'),
+    ),
+    section('SOLO', knobs(withLed(panelKnob(`${s}_solo_level`, 'Level'), ledButton(store, `${s}_solo_sw`, { label: 'Solo on/off', color: 'amber' })))),
   );
-  const fx = section(`EFFECTS · ${ch.toUpperCase()}`, [
-    knob(store, `${s}.${ch}_boost`, { label: 'Boost', size: K }),
-    knob(store, `${s}.${ch}_delay`, { label: 'Delay', size: K }),
-    knob(store, `${s}.${ch}_reverb`, { label: 'Reverb', size: K }),
-  ]);
-  const solo = section('SOLO', [knob(store, `${s}.${ch}_solo_level`, { label: 'Level', size: K })], toggle(store, `${s}.${ch}_solo_sw`, { label: 'SOLO', color: 'amber' }));
+  panel.append(sections);
+  return panel;
+}
 
-  row.append(chSec, clean, lead, eq, fx, solo);
-  amp.append(row);
-  return amp;
+/** Tube SELECT pointer knob with AMERICAN (6V6, 6L6) / BRITISH (EL84, EL34) groups, as on the amp. */
+function tubeSelect(store: AmpStore, ch: Channel): HTMLElement {
+  const wrap = el('div', 'tube-select');
+  const groups = el('div', 'tube-groups');
+  groups.append(el('span', undefined, 'AMERICAN'), el('span', undefined, 'BRITISH'));
+  wrap.append(el('div', 'control-label', 'Select'), groups, selectorKnob(store, `temporary.${ch}_ch.tube_select`, { label: 'Power tube', size: 46 }));
+  return wrap;
 }
 
 // ------------------------------------------------------------- pages
 
 function preampPage(store: AmpStore, ch: Channel): HTMLElement[] {
   const c = `temporary.${ch}_ch`;
-  return [
-    group(store, 'BOOST', [
-      select(store, `${c}.boost_type`, { label: 'Type' }),
-      knob(store, `${c}.booster_gain`, { label: 'Gain', size: 48, showValue: true }),
-      knob(store, `${c}.booster_level`, { label: 'Level', size: 48, showValue: true }),
-      knob(store, `${c}.comp_sustain`, { label: 'Comp sustain', size: 48, showValue: true }),
-      knob(store, `${c}.comp_level`, { label: 'Comp level', size: 48, showValue: true }),
-    ], { sw: `${c}.boost_sw` }),
-    group(store, 'TONE', [
-      select(store, `${c}.tone_type`, { label: 'Type' }),
-      knob(store, `${c}.tone_level`, { label: 'Level', size: 48, showValue: true }),
-    ], { sw: `${c}.tone_sw` }),
-    group(store, 'MID DEEP', [toggle(store, `${c}.amp_eq_mid_deep`, { label: 'MID DEEP', color: 'amber' })]),
-    group(store, 'NOISE SUPPRESSOR', [
-      knob(store, `${c}.ns_threshold`, { label: 'Threshold', size: 48, showValue: true }),
-      knob(store, `${c}.ns_release`, { label: 'Release', size: 48, showValue: true }),
-    ], { sw: `${c}.ns_sw` }),
-    group(store, 'CUSTOM', [
-      knob(store, `temporary.ch_special.${ch}_custom_bottom`, { label: 'Bottom', size: 48, showValue: true }),
-      knob(store, `temporary.ch_special.${ch}_custom_top`, { label: 'Top', size: 48, showValue: true }),
-      ...(ch === 'clean' ? [toggle(store, 'temporary.ch_special.extra_headroom', { label: 'EXTRA HEADROOM', color: 'amber' })] : []),
-    ]),
+  const d = (path: string, label: string) => dial(store, path, { label });
+  const blocks = [
+    block(store, 'TONE', 'brown', [typeLine(select(store, `${c}.tone_type`, { label: 'Type' })), row(d(`${c}.tone_level`, 'Level'))], { sw: `${c}.tone_sw` }),
+    block(store, 'NS', 'green', [row(d(`${c}.ns_threshold`, 'Threshold'), d(`${c}.ns_release`, 'Release'))], { sw: `${c}.ns_sw`, grow: 2 }),
   ];
+  if (ch === 'clean') {
+    blocks.push(block(store, 'HEADROOM', 'slate', [row(toggle(store, 'temporary.ch_special.extra_headroom', { label: 'EXTRA HEADROOM', color: 'amber' }))]));
+  }
+  return blocks;
 }
 
-function eqBlock(store: AmpStore, base: string, title: string): HTMLElement {
-  const peq = () => {
-    const f = (k: string, label: string) => field(store, `${base}.peq_${k}`, { label });
-    const box = el('div', 'group-body fields');
-    box.append(
-      f('low_cut', 'Low cut'), f('low_gain', 'Low gain'),
-      f('lowmid_freq', 'Low-mid freq'), f('lowmid_q', 'Low-mid Q'), f('lowmid_gain', 'Low-mid gain'),
-      f('highmid_freq', 'High-mid freq'), f('highmid_q', 'High-mid Q'), f('highmid_gain', 'High-mid gain'),
-      f('high_gain', 'High gain'), f('high_cut', 'High cut'), f('level', 'Level'),
+function chEq(store: AmpStore, base: string, title: string): HTMLElement {
+  const d = (k: string, label: string) => dial(store, `${base}.${k}`, { label, size: 56 });
+  const parametric = () => {
+    const v = el('div', 'stack');
+    v.append(
+      row(d('peq_low_gain', 'Low gain'), d('peq_lowmid_gain', 'Low-mid gain'), d('peq_highmid_gain', 'High-mid gain'), d('peq_high_gain', 'High gain'), d('peq_level', 'Level')),
+      row(d('peq_low_cut', 'Low cut'), d('peq_lowmid_freq', 'Low-mid freq'), d('peq_highmid_freq', 'High-mid freq'), d('peq_high_cut', 'High cut')),
+      row(el('div', 'dial-spacer'), d('peq_lowmid_q', 'Low-mid Q'), d('peq_highmid_q', 'High-mid Q')),
     );
-    return box;
+    return v;
   };
-  const geq = () => {
-    const box = el('div', 'group-body');
-    box.append(
-      ...GEQ_BANDS.map(([k, label]) => fader(store, `${base}.geq_${k}`, { label })),
-      fader(store, `${base}.geq_level`, { label: 'Level' }),
-    );
-    return box;
+  const graphic = () => {
+    const r = el('div', 'row faders');
+    r.append(...GEQ_BANDS.map((b) => fader(store, `${base}.geq_${b}`, { label: b })), fader(store, `${base}.geq_level`, { label: 'Level' }));
+    return r;
   };
-  return group(store, title, [select(store, `${base}.type`, { label: 'Type' }), switcher(store, `${base}.type`, { 0: peq, 1: geq })], { sw: `${base}.sw` });
+  return block(
+    store,
+    title,
+    'green',
+    [typeLine(select(store, `${base}.type`, { label: 'Type' })), switcher(store, `${base}.type`, (v) => (v === 1 ? graphic() : parametric()))],
+    { sw: `${base}.sw`, grow: 3 },
+  );
 }
 
 function eqPage(store: AmpStore, ch: Channel): HTMLElement[] {
-  return [eqBlock(store, `temporary.${ch}_v2.pre_eq`, 'PRE EQ'), eqBlock(store, `temporary.${ch}_v2.post_eq`, 'POST EQ')];
+  return [
+    narrow(block(store, 'EQUALIZER TYPE', 'slate', [
+      typeLine(toneStack(store, ch)),
+      row(choiceButtons(store, [
+        { label: 'MID DEEP OFF', values: { [`temporary.${ch}_ch.amp_eq_mid_deep`]: 0 } },
+        { label: 'MID DEEP ON', values: { [`temporary.${ch}_ch.amp_eq_mid_deep`]: 1 } },
+      ], { label: 'Mid deep' })),
+    ])),
+    chEq(store, `temporary.${ch}_v2.pre_eq`, 'PRE AMP IN CH EQ'),
+    chEq(store, `temporary.${ch}_v2.post_eq`, 'PRE AMP OUT CH EQ'),
+  ];
 }
 
+const BOOST_COMP = 3; // boost type COMP uses sustain/level instead of gain/level
+const DELAY_SDE3000 = 0;
+const REVERB_SPRING = 1;
+
 function effectPage(store: AmpStore, ch: Channel): HTMLElement[] {
+  const c = `temporary.${ch}_ch`;
   const e = `temporary.${ch}_v2.effect`;
-  const f = (k: string, label: string) => field(store, `${e}.${k}`, { label });
-  const delay = () => {
-    const box = el('div', 'group-body fields');
-    box.append(
-      f('delay_type', 'Type'), f('delay_time', 'Time'), f('delay_feedback', 'Feedback'), f('delay_level', 'Effect level'),
-      f('delay_high_cut', 'High cut'), f('delay_mod_sw', 'Mod'), f('delay_mod_rate', 'Mod rate'), f('delay_mod_depth', 'Mod depth'),
-      f('delay_range', 'Range'), f('delay_filter', 'Filter'), f('delay_feedback_phase', 'Feedback phase'), f('delay_effect_phase', 'Delay phase'),
+  const d = (path: string, label: string) => dial(store, path, { label });
+  const de = (k: string, label: string) => d(`${e}.${k}`, label);
+  const sde = (node: HTMLElement) => enableWhen(store, node, `${e}.delay_type`, (v) => v === DELAY_SDE3000);
+  const spring = (node: HTMLElement) => enableWhen(store, node, `${e}.reverb_type`, (v) => v === REVERB_SPRING);
+
+  const boost = narrow(block(store, 'BOOST', 'brown', [
+    typeLine(select(store, `${c}.boost_type`, { label: 'Type' })),
+    switcher(store, `${c}.boost_type`, (v) =>
+      v === BOOST_COMP
+        ? row(d(`${c}.comp_sustain`, 'Sustain'), d(`${c}.comp_level`, 'Level'))
+        : row(d(`${c}.booster_gain`, 'Booster gain'), d(`${c}.booster_level`, 'Booster level')),
+    ),
+  ], { sw: `${c}.boost_sw` }));
+
+  const delayView = () => {
+    const v = el('div', 'stack');
+    v.append(
+      typeLine(select(store, `${e}.delay_type`, { label: 'Type' })),
+      row(de('delay_time', 'Delay time'), de('delay_feedback', 'Feedback'), de('delay_level', 'Effect level'), de('delay_high_cut', 'High cut')),
+      row(de('delay_mod_rate', 'Mod rate'), de('delay_mod_depth', 'Mod depth'), sde(de('delay_range', 'Range')), sde(de('delay_filter', 'Filter'))),
+      row(sde(de('delay_feedback_phase', 'Feedback phase')), sde(de('delay_effect_phase', 'Delay phase')), sde(de('delay_mod_sw', 'Mod sw'))),
     );
-    return box;
+    return v;
   };
-  const tremolo = () => {
-    const box = el('div', 'group-body fields');
-    box.append(f('tremolo_rate', 'Rate'), f('tremolo_depth', 'Depth'), f('tremolo_wave_shape', 'Wave shape'), f('tremolo_level', 'Level'));
-    return box;
-  };
-  return [
-    group(store, 'DELAY / TREMOLO', [select(store, `${e}.effect_type`, { label: 'Effect' }), switcher(store, `${e}.effect_type`, { 0: delay, 1: tremolo })], { sw: `${e}.effect_sw` }),
-    group(store, 'REVERB', [
-      f('reverb_type', 'Type'), f('reverb_time', 'Time'), f('reverb_pre_delay', 'Pre delay'), f('reverb_level', 'Effect level'),
-      f('reverb_low_cut', 'Low cut'), f('reverb_high_cut', 'High cut'), f('reverb_density', 'Density'),
-      f('reverb_spring_sens', 'Spring sens'), f('reverb_spring_color', 'Spring color'),
-    ], { sw: `${e}.reverb_sw`, fields: true }),
-    group(store, 'EFFECTS LOOP', [toggle(store, `${e}.send_return_sw`, { label: 'SEND/RETURN', color: 'amber' })]),
-  ];
+  const tremoloView = () => row(de('tremolo_rate', 'Rate'), de('tremolo_depth', 'Depth'), de('tremolo_wave_shape', 'Wave shape'), de('tremolo_level', 'Level'));
+  const delay = block(store, 'DELAY', 'grey', [
+    typeLine(select(store, `${e}.effect_type`, { label: 'Mode' })),
+    switcher(store, `${e}.effect_type`, (v) => (v === 1 ? tremoloView() : delayView())),
+  ], { sw: `${e}.effect_sw`, grow: 3 });
+
+  const reverb = block(store, 'REVERB', 'teal', [
+    typeLine(select(store, `${e}.reverb_type`, { label: 'Type' })),
+    row(de('reverb_time', 'Time'), de('reverb_pre_delay', 'Pre-delay'), de('reverb_level', 'Effect level')),
+    row(de('reverb_low_cut', 'Low cut'), de('reverb_high_cut', 'High cut'), de('reverb_density', 'Density')),
+    row(spring(de('reverb_spring_sens', 'Spring sens')), spring(de('reverb_spring_color', 'Spring color'))),
+  ], { sw: `${e}.reverb_sw`, grow: 2 });
+
+  const loop = narrow(block(store, 'EFX LOOP', 'green', [row(el('p', 'note', 'Send/return for this channel.'))], { sw: `${e}.send_return_sw` }));
+  return [boost, delay, reverb, loop];
 }
 
 function powerAmpPage(store: AmpStore, ch: Channel): HTMLElement[] {
   const sel = `temporary.${ch}_ch.tube_select`;
-  const tubeView = (i: number) => () => {
+  const tube = (i: number) => {
     const t = `temporary.${ch}_tube_${TUBES[i]}`;
-    const f = (k: string, label: string) => field(store, `${t}.${k}`, { label });
-    const wrap = el('div', 'tube-view');
-    wrap.append(
-      group(store, `${TUBE_NAMES[i]} POWER AMP`, [
-        knob(store, `${t}.bias`, { label: 'Bias', size: 56, showValue: true }),
-        knob(store, `${t}.sag`, { label: 'Sag', size: 56, showValue: true }),
-      ]),
-      group(store, `${TUBE_NAMES[i]} EQ`, [
-        f('eq_low_gain', 'Low gain'), f('eq_lowmid_freq', 'Low-mid freq'), f('eq_lowmid_q', 'Low-mid Q'), f('eq_lowmid_gain', 'Low-mid gain'),
-        f('eq_highmid_freq', 'High-mid freq'), f('eq_highmid_q', 'High-mid Q'), f('eq_highmid_gain', 'High-mid gain'),
-        f('eq_high_gain', 'High gain'), f('eq_level', 'Level'),
-      ], { sw: `${t}.eq_sw`, fields: true }),
+    const d = (k: string, label: string) => dial(store, `${t}.${k}`, { label });
+    const group = (title: string, ...dials: HTMLElement[]) => {
+      const g = el('div', 'dial-group');
+      g.append(el('div', 'dial-group-title', title), row(...dials));
+      return g;
+    };
+    const shape = el('div', 'subsection');
+    const head = el('div', 'subsection-head');
+    head.append(powerButton(store, `${t}.eq_sw`, { label: 'Character shape' }), el('h3', 'subsection-title', 'CHARACTER SHAPE'));
+    const groups = row(
+      group('LOW', d('eq_low_gain', 'Gain')),
+      group('LOW-MID', d('eq_lowmid_freq', 'Freq'), d('eq_lowmid_q', 'Q'), d('eq_lowmid_gain', 'Gain')),
+      group('HIGH-MID', d('eq_highmid_freq', 'Freq'), d('eq_highmid_q', 'Q'), d('eq_highmid_gain', 'Gain')),
+      group('HIGH', d('eq_high_gain', 'Gain')),
+      group('', d('eq_level', 'Level')),
     );
-    wrap.style.display = 'flex';
-    wrap.style.gap = '14px';
-    wrap.style.flexWrap = 'wrap';
-    return wrap;
+    store.watch(`${t}.eq_sw`, (v) => groups.classList.toggle('dimmed', Number(v) === 0));
+    shape.append(head, groups);
+    const v = el('div', 'stack');
+    v.append(row(d('bias', `${TUBE_NAMES[i]} bias`), d('sag', 'Sag')), shape);
+    return v;
   };
   return [
-    group(store, 'TUBE', [selectorKnob(store, sel, { label: 'Power tube' })]),
-    switcher(store, sel, { 0: tubeView(0), 1: tubeView(1), 2: tubeView(2), 3: tubeView(3) }),
+    block(store, 'POWER AMP SELECT', 'brown', [typeLine(select(store, sel, { label: 'Type' })), switcher(store, sel, tube)], { grow: 1 }),
   ];
 }
 
-function systemPage(store: AmpStore): HTMLElement[] {
+function menuPage(store: AmpStore): HTMLElement[] {
   const s = 'system.main';
-  const f = (k: string, label: string) => field(store, `${s}.${k}`, { label });
-  const sysEq = () => {
-    const box = el('div', 'group-body fields');
-    box.append(
-      f('eq_low_cut', 'Low cut'), f('eq_low_gain', 'Low gain'), f('eq_lowmid_freq', 'Low-mid freq'), f('eq_lowmid_q', 'Low-mid Q'),
-      f('eq_lowmid_gain', 'Low-mid gain'), f('eq_highmid_freq', 'High-mid freq'), f('eq_highmid_q', 'High-mid Q'), f('eq_highmid_gain', 'High-mid gain'),
-      f('eq_high_gain', 'High gain'), f('eq_high_cut', 'High cut'), f('eq_level', 'Level'),
+  const d = (k: string, label: string) => dial(store, `${s}.${k}`, { label });
+  const sysPeq = () => {
+    const v = el('div', 'stack');
+    v.append(
+      row(d('eq_low_gain', 'Low gain'), d('eq_lowmid_gain', 'Low-mid gain'), d('eq_highmid_gain', 'High-mid gain'), d('eq_high_gain', 'High gain'), d('eq_level', 'Level')),
+      row(d('eq_low_cut', 'Low cut'), d('eq_lowmid_freq', 'Low-mid freq'), d('eq_highmid_freq', 'High-mid freq'), d('eq_high_cut', 'High cut')),
+      row(el('div', 'dial-spacer'), d('eq_lowmid_q', 'Low-mid Q'), d('eq_highmid_q', 'High-mid Q')),
     );
-    return box;
+    return v;
   };
   const sysGeq = () => {
-    const box = el('div', 'group-body');
-    box.append(...GEQ_BANDS.map(([k, label]) => fader(store, `${s}.geq_${k}`, { label })), fader(store, `${s}.geq_level`, { label: 'Level' }));
-    return box;
+    const r = el('div', 'row faders');
+    r.append(...GEQ_BANDS.map((b) => fader(store, `${s}.geq_${b}`, { label: b })), fader(store, `${s}.geq_level`, { label: 'Level' }));
+    return r;
   };
   return [
-    group(store, 'INPUT SETTING', [knob(store, `${s}.input_level`, { label: 'Input level', size: 56, showValue: true })]),
-    group(store, 'EFX LOOP', [
-      select(store, `${s}.send_return_mode`, { label: 'Mode' }),
-      select(store, `${s}.send_return_position`, { label: 'Position' }),
-      knob(store, `${s}.send_level`, { label: 'Send', size: 48, showValue: true }),
-      knob(store, `${s}.return_level`, { label: 'Return', size: 48, showValue: true }),
+    block(store, 'INPUT SETTING', 'slate', [row(d('input_level', 'Input level'))]),
+    block(store, 'EFX LOOP', 'green', [
+      typeLine(select(store, `${s}.send_return_mode`, { label: 'Mode' }), select(store, `${s}.send_return_position`, { label: 'Position' })),
+      row(d('send_level', 'Send level'), d('return_level', 'Return level')),
     ], { sw: `${s}.send_return_sw` }),
-    group(store, 'SYSTEM EQ', [
-      select(store, `${s}.eq_type`, { label: 'Type' }),
-      select(store, `${s}.eq_position`, { label: 'Position' }),
-      switcher(store, `${s}.eq_type`, { 0: sysEq, 1: sysGeq }),
-    ], { sw: `${s}.eq_sw` }),
-    group(store, 'LINE OUT', [select(store, `${s}.line_out_air_feel`, { label: 'Air feel' })]),
-    group(store, 'USB SETTING', [
-      knob(store, `${s}.usb1_in_level`, { label: 'Primary in', size: 48, showValue: true }),
-      knob(store, `${s}.usb1_out_level`, { label: 'Primary out', size: 48, showValue: true }),
-      knob(store, `${s}.usb2_in_level`, { label: 'Secondary in', size: 48, showValue: true }),
-      knob(store, `${s}.usb2_out_level`, { label: 'Secondary out', size: 48, showValue: true }),
-      toggle(store, `${s}.usb_loopback`, { label: 'LOOPBACK', color: 'amber' }),
-    ]),
+    block(store, 'SYSTEM EQ', 'green', [
+      typeLine(select(store, `${s}.eq_type`, { label: 'Type' }), select(store, `${s}.eq_position`, { label: 'Position' })),
+      switcher(store, `${s}.eq_type`, (v) => (v === 1 ? sysGeq() : sysPeq())),
+    ], { sw: `${s}.eq_sw`, grow: 3 }),
+    block(store, 'LINE OUT', 'slate', [typeLine(select(store, `${s}.line_out_air_feel`, { label: 'Air feel' }))]),
+    block(store, 'USB SETTING', 'slate', [
+      row(d('usb1_in_level', 'Primary in'), d('usb1_out_level', 'Primary out'), d('usb2_in_level', 'Secondary in'), d('usb2_out_level', 'Secondary out')),
+      row(toggle(store, `${s}.usb_loopback`, { label: 'LOOP BACK', color: 'amber' })),
+    ], { grow: 2 }),
   ];
 }
 
@@ -291,10 +337,12 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
        </radialGradient></defs></svg>`,
   );
 
-  // Top bar
-  const top = el('header', 'topbar');
+  let page: Page = 'preamp';
+  let ch: Channel = 'clean';
+
+  // ---- app bar: title, connection, menu
+  const appbar = el('header', 'appbar');
   const title = el('div', 'app-title', 'NEXTONE EDITOR');
-  title.append(el('small', undefined, 'Special'));
   const status = el('div', 'status');
   const statusText = el('span');
   status.append(el('span', 'dot'), statusText);
@@ -314,40 +362,67 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     connectBtn.textContent = s.state === 'connected' ? 'Disconnect' : 'Connect';
     connectBtn.disabled = s.state === 'connecting';
   });
-  top.append(title, connectBtn, status, el('div', 'spacer'), nameField(store, 'temporary.common.name'));
+  const menuBtn = el('button', 'btn menu-btn', 'MENU');
+  menuBtn.type = 'button';
+  menuBtn.addEventListener('click', () => {
+    page = page === 'menu' ? 'preamp' : 'menu';
+    render();
+  });
+  appbar.append(title, connectBtn, status, el('div', 'spacer'), menuBtn);
 
-  // Body: rebuilt when the channel or tab changes
-  const body = el('main');
-  let tab: Tab = 'preamp';
-  let ch: Channel = 'clean';
+  // ---- patch bar: name · channel · pages
+  const patchbar = el('div', 'patchbar');
+  const chSeg = el('div', 'segmented');
+  chSeg.setAttribute('role', 'radiogroup');
+  chSeg.setAttribute('aria-label', 'Channel');
+  const chButtons = (['clean', 'lead'] as const).map((name, i) => {
+    const b = el('button', 'seg', name.toUpperCase());
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => store.set('temporary.common.ch_select', i));
+    chSeg.append(b);
+    return b;
+  });
+  const pageSeg = el('nav', 'segmented');
+  pageSeg.setAttribute('role', 'tablist');
+  const pageDefs: [Page, string][] = [['preamp', 'PRE AMP'], ['eq', 'EQUALIZER'], ['effect', 'EFFECT'], ['poweramp', 'POWER AMP']];
+  const pageButtons = pageDefs.map(([id, label]) => {
+    const b = el('button', 'seg', label);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => {
+      page = id;
+      render();
+    });
+    pageSeg.append(b);
+    return [id, b] as const;
+  });
+  patchbar.append(nameField(store, 'temporary.common.name'), chSeg, el('div', 'spacer'), pageSeg);
+
+  const body = el('main', 'body');
 
   const render = () => {
-    const tabs = el('nav', 'tabs');
-    tabs.setAttribute('role', 'tablist');
-    const tabDefs: [Tab, string][] = [
-      ['preamp', 'PRE AMP'], ['eq', 'EQUALIZER'], ['effect', 'EFFECT'], ['poweramp', 'POWER AMP'], ['system', 'SYSTEM'],
-    ];
-    for (const [id, label] of tabDefs) {
-      const t = el('button', 'tab' + (id === 'system' ? ' system' : ''), id === 'system' ? label : `${label} · ${ch.toUpperCase()}`);
-      t.type = 'button';
-      t.setAttribute('role', 'tab');
-      t.setAttribute('aria-selected', String(id === tab));
-      t.addEventListener('click', () => {
-        tab = id;
-        render();
-      });
-      tabs.append(t);
+    chButtons.forEach((b, i) => {
+      const on = (i === 1) === (ch === 'lead');
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+    for (const [id, b] of pageButtons) {
+      b.setAttribute('aria-selected', String(id === page));
+      b.classList.toggle('active', id === page);
     }
-    const page = el('div', 'page');
-    page.setAttribute('role', 'tabpanel');
-    page.append(
-      ...(tab === 'preamp' ? preampPage(store, ch)
-        : tab === 'eq' ? eqPage(store, ch)
-        : tab === 'effect' ? effectPage(store, ch)
-        : tab === 'poweramp' ? powerAmpPage(store, ch)
-        : systemPage(store)),
+    menuBtn.classList.toggle('active', page === 'menu');
+    const pageEl = el('div', 'page');
+    pageEl.setAttribute('role', 'tabpanel');
+    pageEl.append(
+      ...(page === 'preamp' ? preampPage(store, ch)
+        : page === 'eq' ? eqPage(store, ch)
+        : page === 'effect' ? effectPage(store, ch)
+        : page === 'poweramp' ? powerAmpPage(store, ch)
+        : menuPage(store)),
     );
-    body.replaceChildren(ampPanel(store, ch), tabs, page);
+    if (page === 'menu') body.replaceChildren(el('h1', 'menu-title', 'SYSTEM SETTINGS'), pageEl);
+    else body.replaceChildren(frontPanel(store, ch), pageEl);
   };
 
   store.watch('temporary.common.ch_select', (v) => {
@@ -358,5 +433,5 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     }
   });
 
-  root.append(top, body);
+  root.append(appbar, patchbar, body);
 }

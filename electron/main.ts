@@ -62,8 +62,13 @@ async function createWindow() {
 
   if (headless) {
     let ok = true;
-    if (selftest) ok = await runSelftest(win);
-    if (shotDir) await saveScreenshots(win, shotDir);
+    try {
+      if (selftest) ok = await runSelftest(win);
+      if (shotDir) await saveScreenshots(win, shotDir);
+    } catch (e) {
+      console.error(`headless run failed: ${(e as Error).message}`);
+      ok = false;
+    }
     app.exit(ok ? 0 : 1);
   }
 }
@@ -73,7 +78,9 @@ async function runSelftest(win: BrowserWindow): Promise<boolean> {
   const result: { ok: boolean; text: string } = await win.webContents.executeJavaScript(`
     new Promise((resolve) => {
       const status = document.querySelector('.status');
-      document.querySelector('.topbar .btn.primary').click();
+      const button = document.querySelector('.btn.primary');
+      if (!status || !button) throw new Error('connect button or status not found');
+      button.click();
       const t0 = Date.now();
       const poll = setInterval(() => {
         const state = ['connected', 'error'].find((s) => status.classList.contains(s));
@@ -92,13 +99,13 @@ async function runSelftest(win: BrowserWindow): Promise<boolean> {
 async function saveScreenshots(win: BrowserWindow, dir: string) {
   mkdirSync(dir, { recursive: true });
   await new Promise((r) => setTimeout(r, 500)); // let the hidden window repaint after connecting
-  const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('.tab').length`);
+  const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('[role="tab"], .menu-btn').length`);
   for (let i = 0; i < count; i++) {
     const name: string = await win.webContents.executeJavaScript(`
       new Promise((resolve) => {
-        const t = document.querySelectorAll('.tab')[${i}];
+        const t = document.querySelectorAll('[role="tab"], .menu-btn')[${i}];
         t.click();
-        const label = document.querySelectorAll('.tab')[${i}].textContent;
+        const label = document.querySelectorAll('[role="tab"], .menu-btn')[${i}].textContent;
         setTimeout(() => resolve(label), 250);
       })
     `);

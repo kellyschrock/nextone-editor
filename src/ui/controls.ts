@@ -212,6 +212,75 @@ export function knob(store: AmpStore, path: string, opts: KnobOptions): HTMLElem
   return root;
 }
 
+// ------------------------------------------------------------- arc dial
+
+const ARC_SWEEP = 270;
+const ARC_START = -135;
+
+function arcPath(r: number, a0: number, a1: number): string {
+  const p = (a: number) => {
+    const rad = (a * Math.PI) / 180;
+    return `${(Math.sin(rad) * r).toFixed(2)},${(-Math.cos(rad) * r).toFixed(2)}`;
+  };
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  return `M${p(a0)} A${r},${r} 0 ${large} 1 ${p(a1)}`;
+}
+
+/**
+ * Compact round dial with the value printed inside: an arc that fills from
+ * the minimum (or from zero for signed values). Drag, wheel, keys, or
+ * double-click to type. Used for EQ and effect parameters.
+ */
+export function dial(store: AmpStore, path: string, opts: { label: string; size?: number }): HTMLElement {
+  const size = opts.size ?? 64;
+  const root = el('div', 'control dial');
+  root.style.setProperty('--size', `${size}px`);
+  const face = el('div', 'dial-face');
+  const g = svg('svg', { viewBox: '-50 -50 100 100', width: size, height: size, class: 'dial-svg' });
+  const track = svg('path', { d: arcPath(42, ARC_START, ARC_START + ARC_SWEEP), class: 'dial-track' });
+  const fill = svg('path', { d: '', class: 'dial-fill' });
+  g.append(track, fill);
+  const readout = el('div', 'dial-value');
+  face.append(g, readout);
+  root.append(face, el('div', 'control-label', opts.label));
+
+  const n = numericInteraction(face, store, path, opts.label);
+  dragInteraction(face, store, path, n.r);
+  face.addEventListener('dblclick', () => inlineEdit(readout, store, path));
+  const pos = (v: number) => ARC_START + ((v - n.r.min) / (n.r.max - n.r.min || 1)) * ARC_SWEEP;
+  const origin = n.r.min < 0 && n.r.max > 0 ? pos(0) : ARC_START;
+
+  bindLifetime(
+    root,
+    store.watch(path, (v) => {
+      const x = Number(v);
+      const a = pos(x);
+      const [a0, a1] = a >= origin ? [origin, a] : [a, origin];
+      fill.setAttribute('d', a1 - a0 < 0.5 ? '' : arcPath(42, a0, a1));
+      const text = formatValue(path, x);
+      // Put a unit on its own line, like "400" / "Hz".
+      const m = text.match(/^(.*?)\s*(dB|Hz|kHz|ms|s)$/);
+      readout.replaceChildren(...(m ? [el('span', 'dial-num', m[1]), el('span', 'dial-unit', m[2])] : [el('span', 'dial-num', text)]));
+      readout.classList.toggle('long', text.length > 6 && !m);
+      n.update(x);
+    }),
+  );
+  return root;
+}
+
+/** Disable (grey out) `node` while `when(value)` is false for `path`. */
+export function enableWhen(store: AmpStore, node: HTMLElement, path: string, when: (v: number) => boolean): HTMLElement {
+  bindLifetime(
+    node,
+    store.watch(path, (v) => {
+      const on = when(Number(v));
+      node.classList.toggle('disabled', !on);
+      node.inert = !on;
+    }),
+  );
+  return node;
+}
+
 // ------------------------------------------------------------- selector knob
 
 /** Pointer ("chicken head") knob for a few named positions, labels around it. */
@@ -341,6 +410,47 @@ export function toggle(store: AmpStore, path: string, opts: { label: string; col
   return root;
 }
 
+/** Round power button for a section header. */
+export function powerButton(store: AmpStore, path: string, opts: { label: string }): HTMLElement {
+  const b = el('button', 'power-btn');
+  b.type = 'button';
+  b.setAttribute('role', 'switch');
+  b.setAttribute('aria-label', `${opts.label} on/off`);
+  b.innerHTML =
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v8" /><path d="M6.3 6.8a8 8 0 1 0 11.4 0" /></svg>';
+  const r = rangeOf(path);
+  b.addEventListener('click', () => store.set(path, store.getNumber(path) === r.max ? r.min : r.max));
+  bindLifetime(
+    b,
+    store.watch(path, (v) => {
+      const on = Number(v) === r.max;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+    }),
+  );
+  return b;
+}
+
+/** Round LED push button, as on the amp's front panel. */
+export function ledButton(store: AmpStore, path: string, opts: { label: string; color?: 'red' | 'green' | 'amber' }): HTMLElement {
+  const b = el('button', `led-btn led-${opts.color ?? 'red'}`);
+  b.type = 'button';
+  b.setAttribute('role', 'switch');
+  b.setAttribute('aria-label', opts.label);
+  b.title = opts.label;
+  const r = rangeOf(path);
+  b.addEventListener('click', () => store.set(path, store.getNumber(path) === r.max ? r.min : r.max));
+  bindLifetime(
+    b,
+    store.watch(path, (v) => {
+      const on = Number(v) === r.max;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+    }),
+  );
+  return b;
+}
+
 // ------------------------------------------------------------- choice buttons
 
 export interface Choice {
@@ -394,16 +504,17 @@ export function choiceButtons(store: AmpStore, choices: Choice[], opts: { label:
 /** The four tone stacks: AMERICAN 1/2 and BRITISH 1/2 for a channel. */
 export function toneStack(store: AmpStore, ch: 'clean' | 'lead'): HTMLElement {
   const s = `temporary.ch_special.${ch}`;
-  const choices: Choice[] = [];
+  const root = el('div', 'tone-stack');
   for (const [type, name] of [[0, 'american'], [1, 'british']] as const) {
-    for (const variation of [0, 1]) {
-      choices.push({
-        label: `${name.toUpperCase()} ${variation + 1}`,
-        values: { [`${s}_eq_type`]: type, [`${s}_eq_type_${name}`]: variation },
-      });
-    }
+    const group = el('div', 'tone-stack-group');
+    const choices: Choice[] = [0, 1].map((variation) => ({
+      label: String(variation + 1),
+      values: { [`${s}_eq_type`]: type, [`${s}_eq_type_${name}`]: variation },
+    }));
+    group.append(el('span', 'tone-stack-label', name.toUpperCase()), choiceButtons(store, choices, { label: `${ch} ${name} tone stack` }));
+    root.append(group);
   }
-  return choiceButtons(store, choices, { label: `${ch} tone stack` });
+  return root;
 }
 
 // ------------------------------------------------------------- dropdown
