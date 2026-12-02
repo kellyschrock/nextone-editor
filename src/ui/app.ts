@@ -16,6 +16,7 @@ import { TUBE_NAMES } from '../lib/display';
 import { TUBES } from '../lib/params';
 import { openWebMidi } from '../lib/webmidi';
 import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, powerButton, select, selectorKnob, toggle, toneStack } from './controls';
+import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
 type Channel = 'clean' | 'lead';
@@ -397,7 +398,12 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     pageSeg.append(b);
     return [id, b] as const;
   });
-  patchbar.append(nameField(store, 'temporary.common.name'), chSeg, el('div', 'spacer'), pageSeg);
+  const writeBtn = el('button', 'btn write-btn', 'WRITE');
+  writeBtn.type = 'button';
+  writeBtn.title = 'Name the current sound and save it into a TONE SETTING slot';
+  writeBtn.addEventListener('click', () => void openWriteDialog(store));
+  store.onStatus((st) => (writeBtn.disabled = st.state !== 'connected'));
+  patchbar.append(nameField(store, 'temporary.common.name'), writeBtn, chSeg, el('div', 'spacer'), pageSeg);
 
   const body = el('main', 'body');
 
@@ -433,5 +439,9 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     }
   });
 
-  root.append(appbar, patchbar, body);
+  const workspace = el('div', 'workspace');
+  const main = el('div', 'main');
+  main.append(patchbar, body);
+  workspace.append(slotSidebar(store), main);
+  root.append(appbar, workspace);
 }

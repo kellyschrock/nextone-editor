@@ -22,8 +22,15 @@ export type Status =
 
 type Listener = (value: Value) => void;
 
-/** Blocks loaded on connect: the patch being edited and the system settings. */
-const LOAD_PREFIXES = ['temporary', 'system'];
+/** Blocks loaded on connect: the patch being edited, the system settings and the slot names. */
+const LOAD_PREFIXES = ['temporary', 'system', 'custom1.common', 'custom2.common', 'custom3.common', 'custom4.common'];
+/** TONE SETTING slots: 0 = PANEL, 1-3. Slot n is stored in the custom<n+1> block. */
+export const SLOTS = [0, 1, 2, 3] as const;
+export const SLOT_LABELS = ['PANEL', '1', '2', '3'];
+export const slotNamePath = (slot: number) => `custom${slot + 1}.common.name`;
+const TONE_SETTING = 'system.setup.tone_setting';
+/** Time for the amp to load a TONE SETTING before we read it back (ms). */
+const SLOT_LOAD_MS = 300;
 /** Ignore amp reports for a parameter this long after the user changed it (ms). */
 const LOCAL_HOLD_MS = 400;
 
@@ -37,6 +44,8 @@ export class AmpStore {
   private amp: Nextone | null = null;
   private unsubscribeAmp: (() => void) | null = null;
   private _status: Status = { state: 'offline' };
+  private _activeSlot: number | null = null;
+  private readonly slotListeners = new Set<(slot: number | null) => void>();
 
   constructor() {
     for (const [path, ref] of PARAMS) this.values.set(path, ref.param.init);
@@ -115,6 +124,65 @@ export class AmpStore {
   private setStatus(s: Status) {
     this._status = s;
     for (const cb of this.statusListeners) cb(s);
+  }
+
+  // ---- TONE SETTING slots
+
+  /**
+   * The slot last selected from this editor, or null if unknown. The amp
+   * doesn't report which TONE SETTING is active (the setting is write-only).
+   */
+  get activeSlot(): number | null {
+    return this._activeSlot;
+  }
+
+  onActiveSlot(cb: (slot: number | null) => void): () => void {
+    this.slotListeners.add(cb);
+    cb(this._activeSlot);
+    return () => this.slotListeners.delete(cb);
+  }
+
+  private setActiveSlot(slot: number | null) {
+    this._activeSlot = slot;
+    for (const cb of this.slotListeners) cb(slot);
+  }
+
+  private requireAmp(): Nextone {
+    if (!this.amp) throw new Error('Connect to the amp first.');
+    return this.amp;
+  }
+
+  /** Re-read `prefix` from the amp into the store. */
+  private async reload(prefix: string) {
+    const amp = this.requireAmp();
+    for (const leaf of findLeaves(prefix, true)) {
+      const vals = await amp.readLeaf(leaf);
+      for (const [k, v] of Object.entries(vals)) this.apply(`${leaf.path}.${k}`, v);
+    }
+  }
+
+  /**
+   * Load TONE SETTING `slot` on the amp. This replaces the patch being
+   * edited; unsaved changes to it are lost (ask the user first).
+   */
+  async selectSlot(slot: number): Promise<void> {
+    const amp = this.requireAmp();
+    await this.settled();
+    await amp.set(TONE_SETTING, slot);
+    this.values.set(TONE_SETTING, slot);
+    await new Promise((r) => setTimeout(r, SLOT_LOAD_MS));
+    await this.reload('temporary');
+    this.setActiveSlot(slot);
+  }
+
+  /** Name the patch being edited and save it into TONE SETTING `slot`. */
+  async writeToSlot(slot: number, name: string): Promise<void> {
+    const amp = this.requireAmp();
+    this.set('temporary.common.name', name.slice(0, 16).padEnd(16, ' '));
+    await this.settled();
+    await amp.writePatch(slot);
+    await this.reload(`custom${slot + 1}.common`);
+    this.setActiveSlot(slot);
   }
 
   // ---- connection

@@ -133,4 +133,20 @@ describe('Nextone', () => {
     await amp.get('system.main.input_level');
     expect(seen).toEqual([]);
   });
+
+  it('writes the current patch to a slot and waits for the acknowledgement', async () => {
+    const fake = new FakeAmp();
+    const amp = await Nextone.connect(fake);
+    await amp.set('temporary.common.name', 'SAVED');
+    await amp.writePatch(3);
+    expect(fake.value('custom4.common.name')).toBe('SAVED           ');
+    expect(() => amp.writePatch(4)).toThrow(RangeError);
+  });
+
+  it('times out if the amp never acknowledges a write', async () => {
+    const fake = new FakeAmp();
+    const amp = await Nextone.connect(fake, { timeout: 50 });
+    fake.emit = () => {}; // amp goes silent
+    await expect(amp.writePatch(1)).rejects.toThrow(/acknowledgement/);
+  });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeAmp } from '../lib/fake-amp';
-import { AmpStore } from './store';
+import { AmpStore, slotNamePath } from './store';
 
 const connected = async () => {
   const fake = new FakeAmp();
@@ -86,5 +86,43 @@ describe('AmpStore', () => {
     await store.disconnect();
     expect(fake.editorMode).toBe(false);
     expect(store.status.state).toBe('offline');
+  });
+
+  it('loads the TONE SETTING slot names on connect', async () => {
+    const fake = new FakeAmp();
+    fake.copyPatch('temporary', 'custom2');
+    const store = new AmpStore();
+    store.set(slotNamePath(1), 'stale');
+    await store.connect(async () => fake);
+    expect(store.get(slotNamePath(1))).toBe(fake.value('custom2.common.name'));
+  });
+
+  it('saves the current patch into a slot with a new name', async () => {
+    const { fake, store } = await connected();
+    store.set('temporary.ch_special.lead_bass', 91);
+    await store.writeToSlot(2, 'MY CRUNCH');
+    expect(fake.value('custom3.common.name')).toBe('MY CRUNCH       ');
+    expect(fake.value('custom3.ch_special.lead_bass')).toBe(91);
+    expect(store.get(slotNamePath(2))).toBe('MY CRUNCH       ');
+    expect(store.activeSlot).toBe(2);
+  });
+
+  it('loads a slot into the patch being edited', async () => {
+    const { fake, store } = await connected();
+    store.set('temporary.ch_special.lead_bass', 12);
+    await store.writeToSlot(1, 'SLOT ONE');
+    store.set('temporary.ch_special.lead_bass', 99);
+    store.set('temporary.common.name', 'SCRATCH');
+    await store.settled();
+    await store.selectSlot(1);
+    expect(store.get('temporary.ch_special.lead_bass')).toBe(12);
+    expect(store.get('temporary.common.name')).toBe('SLOT ONE        ');
+    expect(fake.value('system.setup.tone_setting')).toBe(1);
+  });
+
+  it('needs a connection for slot operations', async () => {
+    const store = new AmpStore();
+    await expect(store.writeToSlot(1, 'X')).rejects.toThrow(/Connect/);
+    await expect(store.selectSlot(1)).rejects.toThrow(/Connect/);
   });
 });

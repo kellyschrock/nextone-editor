@@ -3,6 +3,7 @@
 import {
   buildDt1,
   buildRq1,
+  CMD_PATCH_WRITE,
   decodeRaw,
   EDITOR_COMM_LEVEL,
   EDITOR_COMM_MODE,
@@ -244,6 +245,22 @@ export class Nextone {
         return Array.from({ length: size }, (_, i) => buf.get(addr + i)!);
       },
       `reading ${size} bytes at ${toWire(addr).toString(16).padStart(8, '0')}`,
+    );
+  }
+
+  /**
+   * Save the current patch into TONE SETTING slot `slot` (0 = PANEL, 1-3).
+   * Resolves once the amp acknowledges the write.
+   */
+  writePatch(slot: number): Promise<void> {
+    if (!Number.isInteger(slot) || slot < 0 || slot > 3) throw new RangeError(`slot ${slot} outside 0..3`);
+    const addr = toLinear(CMD_PATCH_WRITE);
+    return this.exclusive(() =>
+      this.request(
+        buildDt1(this.deviceId, addr, [0, slot]),
+        (msg) => (isDt1(msg) && parseDt1(msg, this.deviceId).addr === addr ? true : undefined),
+        `patch write acknowledgement for slot ${slot}`,
+      ).then(() => undefined),
     );
   }
 

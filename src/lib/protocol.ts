@@ -29,6 +29,13 @@ export const EDITOR_COMM_REVISION = 0x7f000003;
 /** Communication level this library was written against. */
 export const SUPPORTED_COMM_LEVEL = 2;
 
+/**
+ * Save the current (temporary) patch into a TONE SETTING slot: DT1 of
+ * [0, slot] here, slot 0 = PANEL, 1-3 = slots 1-3. The amp acknowledges by
+ * sending a DT1 for this address back.
+ */
+export const CMD_PATCH_WRITE = 0x7f000104;
+
 export type Kind = 'int1' | 'int2' | 'ascii16';
 
 export const KIND_BYTES: Record<Kind, number> = { int1: 1, int2: 2, ascii16: 16 };

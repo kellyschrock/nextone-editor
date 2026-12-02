@@ -19,6 +19,8 @@ export class FakeAmp implements MidiTransport {
   static readonly LEVEL = toLinear(0x7f000000);
   static readonly MODE = toLinear(0x7f000001);
   static readonly REVISION = toLinear(0x7f000003);
+  static readonly PATCH_WRITE = toLinear(0x7f000104);
+  static readonly TONE_SETTING = toLinear(0x00010000);
 
   constructor(readonly deviceId = 0x10, commLevel = 2) {
     this.mem.set(FakeAmp.LEVEL, commLevel);
@@ -89,7 +91,30 @@ export class FakeAmp implements MidiTransport {
         this.emit(buildDt1(this.deviceId, addr + off, bytes));
       }
     } else if (d[6] === CMD_DT1) {
-      d.slice(11, -1).forEach((b, i) => this.mem.set(addr + i, b));
+      const data = d.slice(11, -1);
+      if (addr === FakeAmp.PATCH_WRITE) {
+        // Save the temporary patch into slot data[1], then acknowledge.
+        this.copyPatch('temporary', `custom${data[1] + 1}`);
+        this.emit(buildDt1(this.deviceId, addr, data));
+        return;
+      }
+      data.forEach((b, i) => this.mem.set(addr + i, b));
+      if (addr === FakeAmp.TONE_SETTING && data.length === 2) {
+        // Selecting a TONE SETTING loads that slot into the temporary patch.
+        this.copyPatch(`custom${((data[0] << 7) | data[1]) + 1}`, 'temporary');
+      }
+    }
+  }
+
+  /** Copy every patch parameter byte from one patch block to another (e.g. temporary -> custom2). */
+  copyPatch(from: string, to: string) {
+    for (const leaf of iterLeafBlocks()) {
+      if (!leaf.path.startsWith(from + '.')) continue;
+      const dest = getParam(`${to}${leaf.path.slice(from.length)}.${leaf.params[0].key}`).addr - toLinear(leaf.params[0].offset);
+      for (let i = 0; i < leaf.size; i++) {
+        const b = this.mem.get(leaf.addr + i);
+        if (b !== undefined) this.mem.set(dest + i, b);
+      }
     }
   }
 }

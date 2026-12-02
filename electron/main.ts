@@ -44,7 +44,7 @@ function setUpPermissions() {
 
 async function createWindow() {
   const win = new BrowserWindow({
-    width: 1280,
+    width: 1500,
     height: 900,
     show: !headless,
     title: 'Nextone Editor',
@@ -110,6 +110,20 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
       })
     `);
     const file = path.join(dir, `${i + 1}-${name.split(' ')[0].toLowerCase()}.png`);
+    writeFileSync(file, (await win.webContents.capturePage()).toPNG());
+    console.log(`saved ${file}`);
+  }
+  // The WRITE dialog, opened but never submitted.
+  const opened: boolean = await win.webContents.executeJavaScript(`
+    new Promise((resolve) => {
+      const b = document.querySelector('.write-btn');
+      if (!b || b.disabled) return resolve(false);
+      b.click();
+      setTimeout(() => resolve(true), 250);
+    })
+  `);
+  if (opened) {
+    const file = path.join(dir, `${count + 1}-write-dialog.png`);
     writeFileSync(file, (await win.webContents.capturePage()).toPNG());
     console.log(`saved ${file}`);
   }
