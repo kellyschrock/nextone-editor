@@ -16,6 +16,7 @@ import { TUBE_NAMES } from '../lib/display';
 import { TUBES } from '../lib/params';
 import { openWebMidi } from '../lib/webmidi';
 import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, powerButton, select, selectorKnob, toggle, toneStack } from './controls';
+import { autoSnapshot, openBackupDialog, openRestoreDialog } from './backup';
 import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
@@ -369,7 +370,17 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     page = page === 'menu' ? 'preamp' : 'menu';
     render();
   });
-  appbar.append(title, connectBtn, status, el('div', 'spacer'), menuBtn);
+  const backupBtn = el('button', 'btn', 'Backup');
+  const restoreBtn = el('button', 'btn', 'Restore');
+  backupBtn.type = restoreBtn.type = 'button';
+  backupBtn.title = 'Save every setting on the amp to a file';
+  restoreBtn.title = 'Put settings back from a backup file or a recent snapshot';
+  backupBtn.addEventListener('click', () => void openBackupDialog(store));
+  restoreBtn.addEventListener('click', () => void openRestoreDialog(store));
+  store.onStatus((st) => (backupBtn.disabled = restoreBtn.disabled = st.state !== 'connected'));
+  const snapNote = el('span', 'snap-note');
+  autoSnapshot(store, (msg) => (snapNote.textContent = msg));
+  appbar.append(title, connectBtn, status, snapNote, el('div', 'spacer'), backupBtn, restoreBtn, menuBtn);
 
   // ---- patch bar: name · channel · pages
   const patchbar = el('div', 'patchbar');

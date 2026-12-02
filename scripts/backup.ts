@@ -7,9 +7,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { createBackup, describeBackup } from '../src/lib/backup';
 import { Nextone } from '../src/lib/device';
-import { findLeaves, type Value } from '../src/lib/params';
-import { hex } from '../src/lib/protocol';
 import { openNodeMidi } from './node-midi';
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -17,23 +16,13 @@ const file = process.argv[2] ?? path.join('backups', `nextone-${stamp}.json`);
 
 const amp = await Nextone.connect(openNodeMidi());
 try {
-  const values: Record<string, Value> = {};
-  for (const leaf of findLeaves('', true)) {
-    for (const [k, v] of Object.entries(await amp.readLeaf(leaf))) values[`${leaf.path}.${k}`] = v;
-  }
-  const backup = {
-    format: 'nextone-editor-backup',
-    version: 1,
-    created: new Date().toISOString(),
-    identity: amp.identity && { deviceId: amp.identity.deviceId, family: hex(amp.identity.family), revision: hex(amp.identity.revision) },
-    values,
-  };
+  const backup = await createBackup(amp);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(backup, null, 1) + '\n');
-  const names = [1, 2, 3, 4].map((i) => `custom${i}: ${JSON.stringify(String(values[`custom${i}.common.name`]).trimEnd())}`);
-  console.log(`saved ${Object.keys(values).length} values to ${file}`);
-  console.log(`current patch: ${JSON.stringify(String(values['temporary.common.name']).trimEnd())}`);
-  console.log(names.join('\n'));
+  const d = describeBackup(backup);
+  console.log(`saved ${Object.keys(backup.values).length} values to ${file}`);
+  console.log(`current sound: ${JSON.stringify(d.currentName)}`);
+  d.slotNames.forEach((n, i) => console.log(`${i === 0 ? 'PANEL' : `slot ${i}`}: ${JSON.stringify(n)}`));
 } finally {
   await amp.close();
 }

@@ -185,6 +185,20 @@ export class AmpStore {
     this.setActiveSlot(slot);
   }
 
+  /**
+   * Run `fn` with the amp once pending edits are sent, then reload everything
+   * the editor shows (the amp may have changed any of it).
+   */
+  async withAmp<T>(fn: (amp: Nextone) => Promise<T>): Promise<T> {
+    const amp = this.requireAmp();
+    await this.settled();
+    try {
+      return await fn(amp);
+    } finally {
+      if (this.amp === amp) for (const prefix of LOAD_PREFIXES) await this.reload(prefix);
+    }
+  }
+
   // ---- connection
 
   /** Connect to the amp and load its current settings. */

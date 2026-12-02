@@ -48,7 +48,7 @@ async function createWindow() {
     height: 900,
     show: !headless,
     title: 'Nextone Editor',
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: !headless },
   });
 
   // Keep the window on the app; never open other pages inside it.
@@ -57,6 +57,7 @@ async function createWindow() {
     if (!isAppUrl(url)) e.preventDefault();
   });
 
+  if (headless) win.webContents.on('console-message', (_e, _level, message) => console.log(`[page] ${message}`));
   if (devUrl) await win.loadURL(devUrl);
   else await win.loadFile(path.join(here, '..', 'dist', 'index.html'));
 
@@ -95,6 +96,13 @@ async function runSelftest(win: BrowserWindow): Promise<boolean> {
   return result.ok;
 }
 
+/** A hidden window may hand back an old frame; force a repaint and give it a moment first. */
+async function freshCapture(win: BrowserWindow) {
+  win.webContents.invalidate();
+  await new Promise((r) => setTimeout(r, 400));
+  return win.webContents.capturePage();
+}
+
 /** Save one PNG per tab. */
 async function saveScreenshots(win: BrowserWindow, dir: string) {
   mkdirSync(dir, { recursive: true });
@@ -110,7 +118,7 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
       })
     `);
     const file = path.join(dir, `${i + 1}-${name.split(' ')[0].toLowerCase()}.png`);
-    writeFileSync(file, (await win.webContents.capturePage()).toPNG());
+    writeFileSync(file, (await freshCapture(win)).toPNG());
     console.log(`saved ${file}`);
   }
   // The WRITE dialog, opened but never submitted.
@@ -124,7 +132,35 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
   `);
   if (opened) {
     const file = path.join(dir, `${count + 1}-write-dialog.png`);
-    writeFileSync(file, (await win.webContents.capturePage()).toPNG());
+    writeFileSync(file, (await freshCapture(win)).toPNG());
+    console.log(`saved ${file}`);
+  }
+  // The Restore dialog: it compares a snapshot with the amp (read-only). Nothing is ticked or restored.
+  const restoreOpened: boolean = await win.webContents.executeJavaScript(`
+    new Promise((resolve) => {
+      document.querySelector('dialog[open] .btn')?.click(); // close the WRITE dialog (Cancel)
+      const b = [...document.querySelectorAll('.appbar .btn')].find((x) => x.textContent === 'Restore');
+      if (!b || b.disabled) return resolve(false);
+      setTimeout(() => {
+        b.click();
+        const t0 = Date.now();
+        const poll = setInterval(() => {
+          if (document.querySelector('.restore-part') || Date.now() - t0 > 60000) {
+            // Hidden windows can capture a stale frame, so also report the dialog's content as text.
+            const rows = [...document.querySelectorAll('.restore-part')].map(
+              (r) => r.textContent.replace(/\\s+/g, ' ').trim() + (r.querySelector('input').disabled ? ' [greyed out]' : ' [tickable]'),
+            );
+            console.log('restore dialog after ' + (Date.now() - t0) + ' ms: ' + rows.join(' | '));
+            clearInterval(poll);
+            setTimeout(() => resolve(true), 200);
+          }
+        }, 200);
+      }, 6000); // let the automatic snapshot finish first
+    })
+  `);
+  if (restoreOpened) {
+    const file = path.join(dir, `${count + 2}-restore-dialog.png`);
+    writeFileSync(file, (await freshCapture(win)).toPNG());
     console.log(`saved ${file}`);
   }
 }

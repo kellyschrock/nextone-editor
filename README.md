@@ -15,6 +15,10 @@ Linux, Windows and macOS.
 | `npm test` | Offline tests: protocol, parameter table, and device logic against a simulated amp |
 | `npm run hw [-- <prefix>]` | Read-only check against a connected amp; optionally print values under a prefix |
 | `npx tsx scripts/listen.ts [seconds]` | Log front-panel changes, decoded to parameter names |
+| `npx tsx scripts/backup.ts [file]` | Save every setting (system, all four TONE SETTING slots, current sound) to `backups/` |
+| `npx tsx scripts/restore.ts <file> --dry-run` | Compare a backup with the amp; change nothing |
+| `npx tsx scripts/restore.ts <file> --slot N` | Restore TONE SETTING slot N (0 = PANEL); also `--system`, `--current`, `--all` |
+| `npx tsx scripts/slot-write-test.ts <file> [slot]` | Zero-risk check of WRITE: writes a slot back onto itself and verifies it |
 | `npx tsx scripts/write-test.ts` | Write one value of each encoding to the amp, read it back, then restore the original |
 
 Set `NEXTONE_SELFTEST=1` when starting Electron to run headless: it clicks Connect, prints the
@@ -22,6 +26,13 @@ result and exits.
 
 Only one program can use the amp's MIDI port at a time on Windows, so close the BOSS editor
 and any running scripts before connecting.
+
+## Backups
+
+The editor's **Backup** button saves everything to a file, and every connection takes an automatic snapshot (the
+last five are kept in the browser's storage). **Restore** compares a backup with the amp and puts back only the parts
+you tick. Each step is verified and stops on the first mismatch. Backup files hold your sounds, so keep copies
+somewhere safe; `backups/` is git-ignored.
 
 ## Layout
 
@@ -45,6 +56,8 @@ and any running scripts before connecting.
   Use `onParamChange` to receive them. Some knobs move several parameters: delay sets `ch_special.lead_delay`
   and `lead_v2.effect.delay_level`, reverb sets `lead_reverb` and `reverb_level`, boost sets `lead_boost` and
   `lead_ch.booster_gain`, and custom bottom/top also set the selected tube's power-amp low/high cut.
+- WRITE (save the current patch into a slot): DT1 `[0, slot]` to `7F000104`; the amp acknowledges with a DT1 for
+  that address. Loading a slot: write the slot number to `system.setup.tone_setting`.
 - The amp doesn't echo our writes, but it does report linked parameters it updates as a result. For example,
   writing `power_amp_6v6.bias` also updates `lead_tube_6v6.bias` to the same raw value.
 
