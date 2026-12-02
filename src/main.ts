@@ -30,7 +30,7 @@ button.addEventListener('click', async () => {
   } catch (e) {
     show(e instanceof Error ? e.message : String(e), true);
   } finally {
-    amp?.close();
+    await amp?.close();
     button.disabled = false;
   }
 });

@@ -12,7 +12,14 @@ class FakeAmp implements MidiTransport {
   private listeners = new Set<(d: number[]) => void>();
   private writeOnly: [number, number][] = [];
 
-  constructor(readonly deviceId = 0x10) {
+  static readonly LEVEL = toLinear(0x7f000000);
+  static readonly MODE = toLinear(0x7f000001);
+  static readonly REVISION = toLinear(0x7f000003);
+
+  constructor(readonly deviceId = 0x10, commLevel = 2) {
+    this.mem.set(FakeAmp.LEVEL, commLevel);
+    this.mem.set(FakeAmp.MODE, 0);
+    this.mem.set(FakeAmp.REVISION, 0);
     for (const leaf of iterLeafBlocks()) {
       if (!leaf.readable) {
         this.writeOnly.push([leaf.addr, leaf.addr + leaf.size]);
@@ -42,6 +49,18 @@ class FakeAmp implements MidiTransport {
     for (const cb of [...this.listeners]) cb(d);
   }
 
+  get editorMode() {
+    return this.mem.get(FakeAmp.MODE) === 1;
+  }
+
+  /** Someone turns a knob: update memory, and report it if editor mode is on. */
+  panel(path: string, value: number) {
+    const ref = getParam(path);
+    const bytes = encodeRaw(toRaw(ref.param, value), ref.param.kind);
+    bytes.forEach((b, i) => this.mem.set(ref.addr + i, b));
+    if (this.editorMode) this.emit(buildDt1(this.deviceId, ref.addr, bytes));
+  }
+
   private handle(d: number[]) {
     if (d[0] === 0x7e && d[2] === 0x06 && d[3] === 0x01) {
       this.emit([0x7e, this.deviceId, 0x06, 0x02, 0x41, 0x57, 0x03, 0, 0, 2, 0, 0, 0]);
@@ -52,6 +71,7 @@ class FakeAmp implements MidiTransport {
     if (d[6] === CMD_RQ1) {
       const size = fromSevenBitBytes(d.slice(11, 15));
       if (this.writeOnly.some(([a, b]) => addr >= a && addr < b)) return; // silence, like the real amp
+      if (addr === FakeAmp.REVISION && !this.editorMode) return; // only answers in editor mode
       for (let off = 0; off < size; off += this.chunk) {
         const n = Math.min(this.chunk, size - off);
         const bytes = Array.from({ length: n }, (_, i) => this.mem.get(addr + off + i) ?? 0);
@@ -140,6 +160,46 @@ describe('Nextone', () => {
     fake.emit(buildDt1(fake.deviceId, addr, [99]));
     expect(seen).toEqual([[addr, [99]]]);
     expect(isDt1(buildDt1(0, 0, [0])) && parseDt1(buildDt1(0, 0, [0])).data).toEqual([0]);
+  });
+
+  it('enters editor mode on connect and leaves it on close', async () => {
+    const fake = new FakeAmp();
+    const amp = await Nextone.connect(fake);
+    expect(amp.communication).toEqual({ level: 2, revision: 0 });
+    expect(fake.editorMode).toBe(true);
+    await amp.close();
+    expect(fake.editorMode).toBe(false);
+    await amp.close(); // second close is a no-op
+  });
+
+  it('can connect without editor mode', async () => {
+    const fake = new FakeAmp();
+    const amp = await Nextone.connect(fake, { editorMode: false });
+    expect(amp.communication).toBeNull();
+    expect(fake.editorMode).toBe(false);
+  });
+
+  it('refuses an unsupported communication level', async () => {
+    const fake = new FakeAmp(0x10, 3);
+    await expect(Nextone.connect(fake)).rejects.toThrow(/communication level 3/);
+    expect(fake.editorMode).toBe(false);
+  });
+
+  it('decodes front-panel changes into parameter values', async () => {
+    const fake = new FakeAmp();
+    const amp = await Nextone.connect(fake);
+    const seen: [string, unknown][] = [];
+    amp.onParamChange((path, value) => seen.push([path, value]));
+    fake.panel('temporary.ch_special.lead_bass', 73);
+    fake.panel('temporary.lead_ch.eq_low_gain', -4); // stored with +20 offset
+    fake.panel('temporary.lead_v2.effect.delay_time', 1500); // two bytes in one DT1
+    fake.panel('temporary.common.ch_select', 1);
+    expect(seen).toEqual([
+      ['temporary.ch_special.lead_bass', 73],
+      ['temporary.lead_ch.eq_low_gain', -4],
+      ['temporary.lead_v2.effect.delay_time', 1500],
+      ['temporary.common.ch_select', 1],
+    ]);
   });
 
   it('does not report replies to its own reads as changes', async () => {

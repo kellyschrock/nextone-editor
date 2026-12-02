@@ -4,8 +4,12 @@ import {
   buildDt1,
   buildRq1,
   decodeRaw,
+  EDITOR_COMM_LEVEL,
+  EDITOR_COMM_MODE,
+  EDITOR_COMM_REVISION,
   encodeRaw,
   IDENTITY_REQUEST,
+  SUPPORTED_COMM_LEVEL,
   type Identity,
   isDt1,
   KIND_BYTES,
@@ -14,7 +18,7 @@ import {
   toLinear,
   toWire,
 } from './protocol';
-import { findLeaves, fromRaw, getParam, type LeafBlock, toRaw, type Value } from './params';
+import { findLeaves, fromRaw, getParam, type LeafBlock, PARAMS_BY_ADDR, toRaw, type Value } from './params';
 
 /** Minimal MIDI connection. SysEx data is passed without the F0/F7 framing. */
 export interface MidiTransport {
@@ -33,6 +37,16 @@ export interface NextoneOptions {
   sendInterval?: number;
   /** How long to wait for a reply (ms). */
   timeout?: number;
+  /**
+   * Turn on editor communication mode while connected (default true). With it
+   * on, the amp reports every front-panel change as a DT1 (see onChange).
+   */
+  editorMode?: boolean;
+}
+
+export interface Communication {
+  level: number;
+  revision: number;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,9 +54,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export class Nextone {
   identity: Identity | null = null;
   deviceId = 0;
+  /** Set when editor communication mode was turned on. */
+  communication: Communication | null = null;
 
   private readonly sendInterval: number;
   private readonly timeout: number;
+  private readonly editorMode: boolean;
+  private closed = false;
   private lastSend = 0;
   private queue: Promise<unknown> = Promise.resolve();
   private readonly changeListeners = new Set<(addr: number, data: number[]) => void>();
@@ -53,7 +71,10 @@ export class Nextone {
   private constructor(readonly transport: MidiTransport, opts: NextoneOptions) {
     this.sendInterval = opts.sendInterval ?? 20;
     this.timeout = opts.timeout ?? 2000;
+    this.editorMode = opts.editorMode ?? true;
     // Forward DT1s we didn't ask for (e.g. someone turning a knob on the amp).
+    // A change that lands inside the range of a read in flight is treated as
+    // part of the reply; the read result then carries the new value.
     this.unsubscribe = transport.onSysex((msg) => {
       if (!isDt1(msg) || this.changeListeners.size === 0) return;
       try {
@@ -67,19 +88,32 @@ export class Nextone {
     });
   }
 
-  /** Connect over `transport` and identify the amp. */
+  /** Connect over `transport`, identify the amp and (by default) enter editor mode. */
   static async connect(transport: MidiTransport, opts: NextoneOptions = {}): Promise<Nextone> {
     const amp = new Nextone(transport, opts);
     try {
       await amp.identify();
+      if (amp.editorMode) await amp.enterEditorMode();
     } catch (e) {
-      amp.close();
+      await amp.close();
       throw e;
     }
     return amp;
   }
 
-  close(): void {
+  /** Leave editor mode (if on) and close the transport. Safe to call twice. */
+  async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    if (this.communication) {
+      try {
+        await this.write(toLinear(EDITOR_COMM_MODE), [0]);
+        await sleep(this.sendInterval); // let the message leave before closing the port
+      } catch {
+        /* closing anyway */
+      }
+      this.communication = null;
+    }
     this.unsubscribe();
     this.transport.close();
   }
@@ -88,6 +122,23 @@ export class Nextone {
   onChange(cb: (addr: number, data: number[]) => void): () => void {
     this.changeListeners.add(cb);
     return () => this.changeListeners.delete(cb);
+  }
+
+  /**
+   * Called with (parameter path, display value) for each parameter covered by
+   * a change the amp reports. One front-panel knob can move several
+   * parameters (e.g. the delay knob also sets the delay effect level).
+   */
+  onParamChange(cb: (path: string, value: Value) => void): () => void {
+    return this.onChange((addr, data) => {
+      for (let i = 0; i < data.length; i++) {
+        const ref = PARAMS_BY_ADDR.get(addr + i);
+        if (!ref) continue;
+        const n = KIND_BYTES[ref.param.kind];
+        if (i + n > data.length) continue;
+        cb(ref.path, fromRaw(ref.param, decodeRaw(data.slice(i, i + n), ref.param.kind)));
+      }
+    });
   }
 
   // ---- low level
@@ -149,6 +200,21 @@ export class Nextone {
       this.identity = id;
       this.deviceId = id.deviceId;
     });
+  }
+
+  /** The official editor's handshake. Order matters: the revision only answers once the mode is on. */
+  private async enterEditorMode(): Promise<void> {
+    const [level] = await this.read(toLinear(EDITOR_COMM_LEVEL), 1);
+    if (level !== SUPPORTED_COMM_LEVEL) {
+      throw new DeviceError(
+        `amp communication level ${level} is not supported (expected ${SUPPORTED_COMM_LEVEL}); ` +
+          (level > SUPPORTED_COMM_LEVEL ? 'this editor may be too old for the amp firmware' : 'the amp firmware may need an update'),
+      );
+    }
+    await this.write(toLinear(EDITOR_COMM_MODE), [1]);
+    this.communication = { level, revision: -1 };
+    const [revision] = await this.read(toLinear(EDITOR_COMM_REVISION), 1);
+    this.communication = { level, revision };
   }
 
   /** Read `size` bytes at linear `addr`. Handles replies split over several DT1s. */

@@ -35,5 +35,5 @@ try {
   }
   process.exitCode = bad ? 1 : 0;
 } finally {
-  amp.close();
+  await amp.close();
 }

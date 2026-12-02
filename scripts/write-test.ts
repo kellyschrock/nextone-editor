@@ -55,7 +55,7 @@ try {
     console.log(`${ok ? 'restored' : 'RESTORE FAILED'} ${path} = ${JSON.stringify(back)}`);
   }
   console.log(unsolicited.length ? `unsolicited DT1s from amp:\n  ${unsolicited.join('\n  ')}` : 'no unsolicited DT1s from amp');
-  amp.close();
+  await amp.close();
 }
 console.log(failures ? `${failures} failure(s)` : 'all writes verified and restored');
 process.exitCode = failures ? 1 : 0;

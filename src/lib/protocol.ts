@@ -17,6 +17,18 @@ export const CMD_DT1 = 0x12;
 /** Universal non-realtime identity request. */
 export const IDENTITY_REQUEST = [0x7e, 0x7f, 0x06, 0x01] as const;
 
+/**
+ * Editor handshake (wire addresses). Read the level, set mode = 1, then read
+ * the revision; the revision only answers once the mode is on. With the mode
+ * on, the amp sends a DT1 for every front-panel change. Set it back to 0 on
+ * disconnect.
+ */
+export const EDITOR_COMM_LEVEL = 0x7f000000;
+export const EDITOR_COMM_MODE = 0x7f000001;
+export const EDITOR_COMM_REVISION = 0x7f000003;
+/** Communication level this library was written against. */
+export const SUPPORTED_COMM_LEVEL = 2;
+
 export type Kind = 'int1' | 'int2' | 'ascii16';
 
 export const KIND_BYTES: Record<Kind, number> = { int1: 1, int2: 2, ascii16: 16 };

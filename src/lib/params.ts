@@ -366,6 +366,9 @@ export const PARAMS: ReadonlyMap<string, ParamRef> = new Map(
   ),
 );
 
+/** Parameters by their (linear) first byte address. */
+export const PARAMS_BY_ADDR: ReadonlyMap<number, ParamRef> = new Map(Array.from(PARAMS.values(), (r) => [r.addr, r]));
+
 /** Leaf blocks whose path equals or starts with `prefix.`. */
 export function findLeaves(prefix = '', readableOnly = false): LeafBlock[] {
   const out = Array.from(LEAVES.values()).filter(
