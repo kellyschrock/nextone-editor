@@ -6,15 +6,20 @@
  * Env:
  *   VITE_DEV_SERVER_URL  load from the Vite dev server instead of dist/
  *   NEXTONE_SELFTEST=1   headless: click Connect, print the result, exit
+ *   NEXTONE_SHOT_DIR=dir headless: save a PNG of each tab into dir, exit
+ *                        (after connecting, if NEXTONE_SELFTEST is also set)
  */
 
 import { app, BrowserWindow, session } from 'electron';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const devUrl = process.env.VITE_DEV_SERVER_URL;
 const selftest = process.env.NEXTONE_SELFTEST === '1';
+const shotDir = process.env.NEXTONE_SHOT_DIR;
+const headless = selftest || !!shotDir;
 const MIDI_PERMISSIONS = new Set(['midi', 'midiSysex']);
 
 /** True if `url` belongs to this app (the dev server or the bundled files). */
@@ -39,9 +44,9 @@ function setUpPermissions() {
 
 async function createWindow() {
   const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    show: !selftest,
+    width: 1280,
+    height: 900,
+    show: !headless,
     title: 'Nextone Editor',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
@@ -55,28 +60,51 @@ async function createWindow() {
   if (devUrl) await win.loadURL(devUrl);
   else await win.loadFile(path.join(here, '..', 'dist', 'index.html'));
 
-  if (selftest) await runSelftest(win);
+  if (headless) {
+    let ok = true;
+    if (selftest) ok = await runSelftest(win);
+    if (shotDir) await saveScreenshots(win, shotDir);
+    app.exit(ok ? 0 : 1);
+  }
 }
 
-/** Click "Connect to amp" in the test page and report what it shows. */
-async function runSelftest(win: BrowserWindow) {
+/** Click Connect and report the status the page shows. */
+async function runSelftest(win: BrowserWindow): Promise<boolean> {
   const result: { ok: boolean; text: string } = await win.webContents.executeJavaScript(`
     new Promise((resolve) => {
-      const status = document.querySelector('#status');
-      document.querySelector('#connect').click();
+      const status = document.querySelector('.status');
+      document.querySelector('.topbar .btn.primary').click();
       const t0 = Date.now();
       const poll = setInterval(() => {
-        const text = status.textContent || '';
-        const done = status.className === 'error' || /values read/.test(text);
-        if (done || Date.now() - t0 > 20000) {
+        const state = ['connected', 'error'].find((s) => status.classList.contains(s));
+        if (state || Date.now() - t0 > 20000) {
           clearInterval(poll);
-          resolve({ ok: done && status.className !== 'error', text: done ? text : 'timed out: ' + text });
+          resolve({ ok: state === 'connected', text: (state ? '' : 'timed out: ') + status.textContent });
         }
       }, 100);
     })
   `);
   console.log(`selftest ${result.ok ? 'PASSED' : 'FAILED'}: ${result.text}`);
-  app.exit(result.ok ? 0 : 1);
+  return result.ok;
+}
+
+/** Save one PNG per tab. */
+async function saveScreenshots(win: BrowserWindow, dir: string) {
+  mkdirSync(dir, { recursive: true });
+  const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('.tab').length`);
+  for (let i = 0; i < count; i++) {
+    const name: string = await win.webContents.executeJavaScript(`
+      new Promise((resolve) => {
+        const t = document.querySelectorAll('.tab')[${i}];
+        t.click();
+        const label = document.querySelectorAll('.tab')[${i}].textContent;
+        setTimeout(() => resolve(label), 250);
+      })
+    `);
+    const file = path.join(dir, `${i + 1}-${name.split(' ')[0].toLowerCase()}.png`);
+    writeFileSync(file, (await win.webContents.capturePage()).toPNG());
+    console.log(`saved ${file}`);
+  }
 }
 
 app.whenReady().then(async () => {

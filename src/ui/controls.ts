@@ -1,0 +1,447 @@
+/**
+ * Amp-style controls bound to AmpStore parameters. Every control:
+ * - shows the parameter's formatted value (display.ts)
+ * - works with mouse, wheel and keyboard, and exposes ARIA slider semantics
+ * - updates itself when the value changes elsewhere (e.g. a front-panel knob)
+ */
+
+import { displayFor, formatValue } from '../lib/display';
+import { getParam } from '../lib/params';
+import type { AmpStore } from './store';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  return e;
+}
+
+interface Range {
+  min: number;
+  max: number;
+}
+
+function rangeOf(path: string): Range {
+  const p = getParam(path).param;
+  return { min: p.min, max: p.max };
+}
+
+const clamp = (r: Range, v: number) => Math.min(r.max, Math.max(r.min, Math.round(v)));
+
+/** Unbind store watchers when the control leaves the DOM. */
+function bindLifetime(node: HTMLElement, unwatch: () => void) {
+  const obs = new MutationObserver(() => {
+    if (!node.isConnected) {
+      unwatch();
+      obs.disconnect();
+    }
+  });
+  queueMicrotask(() => obs.observe(document.body, { childList: true, subtree: true }));
+}
+
+/** Shared numeric interaction: keyboard, wheel and ARIA for a focusable element. */
+function numericInteraction(target: HTMLElement, store: AmpStore, path: string, label: string) {
+  const r = rangeOf(path);
+  const span = r.max - r.min;
+  const page = Math.max(1, Math.round(span / 10));
+  target.tabIndex = 0;
+  target.setAttribute('role', 'slider');
+  target.setAttribute('aria-label', label);
+  target.setAttribute('aria-valuemin', String(r.min));
+  target.setAttribute('aria-valuemax', String(r.max));
+
+  const step = (d: number) => store.set(path, clamp(r, store.getNumber(path) + d));
+  target.addEventListener('keydown', (e) => {
+    const k = e.key;
+    if (k === 'ArrowUp' || k === 'ArrowRight') step(1);
+    else if (k === 'ArrowDown' || k === 'ArrowLeft') step(-1);
+    else if (k === 'PageUp') step(page);
+    else if (k === 'PageDown') step(-page);
+    else if (k === 'Home') store.set(path, r.min);
+    else if (k === 'End') store.set(path, r.max);
+    else return;
+    e.preventDefault();
+  });
+  target.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      step((e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 1 : Math.max(1, Math.round(span / 100))));
+    },
+    { passive: false },
+  );
+  return {
+    r,
+    update(v: number) {
+      target.setAttribute('aria-valuenow', String(v));
+      target.setAttribute('aria-valuetext', formatValue(path, v));
+    },
+  };
+}
+
+/** Vertical drag on `target` changes the value; pixelsForRange = drag distance for the full range. */
+function dragInteraction(target: Element, store: AmpStore, path: string, r: Range, pixelsForRange = 200) {
+  let startY = 0;
+  let startV = 0;
+  target.addEventListener('pointerdown', (ev) => {
+    const e = ev as PointerEvent;
+    if (e.button !== 0) return;
+    (target as HTMLElement).focus?.();
+    target.setPointerCapture(e.pointerId);
+    startY = e.clientY;
+    startV = store.getNumber(path);
+    target.classList.add('dragging');
+    e.preventDefault();
+  });
+  target.addEventListener('pointermove', (ev) => {
+    const e = ev as PointerEvent;
+    if (!target.hasPointerCapture(e.pointerId)) return;
+    const perPx = (r.max - r.min) / (e.shiftKey ? pixelsForRange * 4 : pixelsForRange);
+    store.set(path, clamp(r, startV + (startY - e.clientY) * perPx));
+  });
+  const end = (ev: Event) => {
+    const e = ev as PointerEvent;
+    if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
+    target.classList.remove('dragging');
+  };
+  target.addEventListener('pointerup', end);
+  target.addEventListener('pointercancel', end);
+}
+
+/** Replace `readout` with a text input until Enter/Escape/blur. */
+function inlineEdit(readout: HTMLElement, store: AmpStore, path: string) {
+  const d = displayFor(path);
+  const input = el('input', 'inline-edit');
+  input.value = formatValue(path, store.get(path));
+  input.setAttribute('aria-label', `${getParam(path).param.label} value`);
+  readout.replaceWith(input);
+  input.select();
+  let done = false;
+  const finish = (commit: boolean) => {
+    if (done) return;
+    done = true;
+    if (commit) {
+      const v = d.parse(input.value);
+      if (v !== null) store.set(path, v);
+    }
+    input.replaceWith(readout);
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') finish(true);
+    else if (e.key === 'Escape') finish(false);
+    e.stopPropagation();
+  });
+  input.addEventListener('blur', () => finish(true));
+  input.focus();
+}
+
+// ------------------------------------------------------------- knob
+
+export interface KnobOptions {
+  label: string;
+  size?: number;
+  /** Show the value under the knob all the time (otherwise on hover/drag/focus). */
+  showValue?: boolean;
+}
+
+const KNOB_SWEEP = 300; // degrees from min to max
+const KNOB_START = -150;
+
+/** Amp-style rotary knob: cream knurled cap on a dark skirt with tick marks. */
+export function knob(store: AmpStore, path: string, opts: KnobOptions): HTMLElement {
+  const size = opts.size ?? 64;
+  const root = el('div', 'control knob' + (opts.showValue ? ' show-value' : ''));
+  root.style.setProperty('--size', `${size}px`);
+
+  const face = svg('svg', { viewBox: '-50 -50 100 100', width: size, height: size, class: 'knob-svg' });
+  // Tick marks around the knob (11 positions, like a 0-10 scale).
+  for (let i = 0; i <= 10; i++) {
+    const a = ((KNOB_START + (KNOB_SWEEP * i) / 10) * Math.PI) / 180;
+    const [s, c] = [Math.sin(a), -Math.cos(a)];
+    face.append(svg('line', { x1: s * 44, y1: c * 44, x2: s * 49, y2: c * 49, class: 'knob-tick' + (i % 5 === 0 ? ' major' : '') }));
+  }
+  const rotor = svg('g', { class: 'knob-rotor' });
+  // Knurled edge: a ring of small bumps around the cap.
+  const bumps = 28;
+  let d = '';
+  for (let i = 0; i < bumps; i++) {
+    const a0 = (i / bumps) * 2 * Math.PI;
+    const a1 = ((i + 0.5) / bumps) * 2 * Math.PI;
+    const [r0, r1] = [37, 39.5];
+    d += `${i ? 'L' : 'M'}${(Math.sin(a0) * r1).toFixed(2)},${(-Math.cos(a0) * r1).toFixed(2)} `;
+    d += `L${(Math.sin(a1) * r0).toFixed(2)},${(-Math.cos(a1) * r0).toFixed(2)} `;
+  }
+  rotor.append(
+    svg('circle', { r: 41, class: 'knob-skirt' }),
+    svg('path', { d: d + 'Z', class: 'knob-edge' }),
+    svg('circle', { r: 33, class: 'knob-cap' }),
+    svg('circle', { r: 33, class: 'knob-shine' }),
+    svg('line', { x1: 0, y1: -14, x2: 0, y2: -32, class: 'knob-pointer' }),
+  );
+  face.append(rotor);
+
+  const readout = el('div', 'knob-value');
+  const label = el('div', 'control-label', opts.label);
+  const dial = el('div', 'knob-dial');
+  dial.append(face);
+  root.append(dial, readout, label);
+
+  const n = numericInteraction(dial, store, path, opts.label);
+  dragInteraction(dial, store, path, n.r);
+  dial.addEventListener('dblclick', () => inlineEdit(readout, store, path));
+  readout.addEventListener('click', () => inlineEdit(readout, store, path));
+
+  bindLifetime(
+    root,
+    store.watch(path, (v) => {
+      const x = Number(v);
+      const t = (x - n.r.min) / (n.r.max - n.r.min || 1);
+      rotor.setAttribute('transform', `rotate(${KNOB_START + t * KNOB_SWEEP})`);
+      readout.textContent = formatValue(path, x);
+      n.update(x);
+    }),
+  );
+  return root;
+}
+
+// ------------------------------------------------------------- selector knob
+
+/** Pointer ("chicken head") knob for a few named positions, labels around it. */
+export function selectorKnob(store: AmpStore, path: string, opts: { label: string; size?: number }): HTMLElement {
+  const options = displayFor(path).options ?? [];
+  const size = opts.size ?? 72;
+  const root = el('div', 'control selector-knob');
+  root.style.setProperty('--size', `${size}px`);
+  const sweep = Math.min(270, 60 * (options.length - 1));
+  const start = -sweep / 2;
+  const angle = (i: number) => (options.length > 1 ? start + (sweep * i) / (options.length - 1) : 0);
+
+  const wrap = el('div', 'selector-wrap');
+  const face = svg('svg', { viewBox: '-50 -50 100 100', width: size, height: size, class: 'knob-svg' });
+  const rotor = svg('g', { class: 'knob-rotor' });
+  rotor.append(
+    svg('circle', { r: 30, class: 'knob-skirt' }),
+    svg('path', { d: 'M0,-44 C7,-30 12,-10 12,18 C12,30 -12,30 -12,18 C-12,-10 -7,-30 0,-44 Z', class: 'selector-head' }),
+    svg('line', { x1: 0, y1: -40, x2: 0, y2: -14, class: 'knob-pointer' }),
+  );
+  face.append(rotor);
+  wrap.append(face);
+  const marks: HTMLElement[] = options.map((text, i) => {
+    const m = el('button', 'selector-mark', text);
+    m.type = 'button';
+    m.tabIndex = -1;
+    const a = (angle(i) * Math.PI) / 180;
+    m.style.left = `calc(50% + ${Math.sin(a) * (size / 2 + 14)}px)`;
+    m.style.top = `calc(50% - ${Math.cos(a) * (size / 2 + 10)}px)`;
+    m.addEventListener('click', () => store.set(path, getParam(path).param.min + i));
+    wrap.append(m);
+    return m;
+  });
+  root.append(wrap, el('div', 'control-label', opts.label));
+
+  const n = numericInteraction(wrap, store, path, opts.label);
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap || face.contains(e.target as Node)) {
+      const v = store.getNumber(path);
+      store.set(path, v >= n.r.max ? n.r.min : v + 1);
+    }
+  });
+  bindLifetime(
+    root,
+    store.watch(path, (v) => {
+      const i = Number(v) - n.r.min;
+      rotor.setAttribute('transform', `rotate(${angle(i)})`);
+      marks.forEach((m, j) => m.classList.toggle('active', j === i));
+      n.update(Number(v));
+    }),
+  );
+  return root;
+}
+
+// ------------------------------------------------------------- fader
+
+/** Vertical fader, e.g. a graphic EQ band. */
+export function fader(store: AmpStore, path: string, opts: { label: string; height?: number }): HTMLElement {
+  const root = el('div', 'control fader');
+  root.style.setProperty('--height', `${opts.height ?? 140}px`);
+  const readout = el('div', 'fader-value');
+  const track = el('div', 'fader-track');
+  const center = el('div', 'fader-center');
+  const fill = el('div', 'fader-fill');
+  const cap = el('div', 'fader-cap');
+  track.append(center, fill, cap);
+  root.append(readout, track, el('div', 'control-label', opts.label));
+
+  const n = numericInteraction(track, store, path, opts.label);
+  const zero = Math.min(n.r.max, Math.max(n.r.min, 0));
+  const pos = (v: number) => (v - n.r.min) / (n.r.max - n.r.min || 1);
+  center.style.bottom = `${pos(zero) * 100}%`;
+  center.hidden = zero === n.r.min;
+  // Click/drag anywhere on the track sets the value directly.
+  const fromPointer = (e: PointerEvent) => {
+    const rect = track.getBoundingClientRect();
+    const t = 1 - (e.clientY - rect.top) / rect.height;
+    store.set(path, clamp(n.r, n.r.min + t * (n.r.max - n.r.min)));
+  };
+  track.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    track.focus();
+    track.setPointerCapture(e.pointerId);
+    fromPointer(e);
+    e.preventDefault();
+  });
+  track.addEventListener('pointermove', (e) => {
+    if (track.hasPointerCapture(e.pointerId)) fromPointer(e);
+  });
+  track.addEventListener('dblclick', () => store.set(path, zero));
+  readout.addEventListener('click', () => inlineEdit(readout, store, path));
+
+  bindLifetime(
+    root,
+    store.watch(path, (v) => {
+      const x = Number(v);
+      const [a, b] = [pos(Math.min(x, zero)), pos(Math.max(x, zero))];
+      fill.style.bottom = `${a * 100}%`;
+      fill.style.height = `${(b - a) * 100}%`;
+      cap.style.bottom = `${pos(x) * 100}%`;
+      readout.textContent = formatValue(path, x);
+      n.update(x);
+    }),
+  );
+  return root;
+}
+
+// ------------------------------------------------------------- switch
+
+/** On/off button with an LED. */
+export function toggle(store: AmpStore, path: string, opts: { label: string; color?: 'red' | 'green' | 'amber' }): HTMLElement {
+  const root = el('button', `control toggle led-${opts.color ?? 'red'}`);
+  root.type = 'button';
+  root.setAttribute('role', 'switch');
+  const led = el('span', 'led');
+  root.append(led, el('span', 'toggle-label', opts.label));
+  const r = rangeOf(path);
+  root.addEventListener('click', () => store.set(path, store.getNumber(path) === r.max ? r.min : r.max));
+  bindLifetime(
+    root,
+    store.watch(path, (v) => {
+      const on = Number(v) === r.max;
+      root.classList.toggle('on', on);
+      root.setAttribute('aria-checked', String(on));
+    }),
+  );
+  return root;
+}
+
+// ------------------------------------------------------------- dropdown
+
+/** Dropdown for named choices. */
+export function select(store: AmpStore, path: string, opts: { label: string }): HTMLElement {
+  const root = el('label', 'control select');
+  const options = displayFor(path).options ?? [];
+  const min = getParam(path).param.min;
+  const sel = el('select');
+  options.forEach((text, i) => {
+    const o = el('option', undefined, text);
+    o.value = String(min + i);
+    sel.append(o);
+  });
+  sel.addEventListener('change', () => store.set(path, Number(sel.value)));
+  root.append(el('span', 'control-label', opts.label), sel);
+  bindLifetime(root, store.watch(path, (v) => (sel.value = String(v))));
+  return root;
+}
+
+// ------------------------------------------------------------- value field
+
+/** Editable value field with step buttons, for EQ and effect parameters. */
+export function field(store: AmpStore, path: string, opts: { label: string }): HTMLElement {
+  const root = el('div', 'control field');
+  const d = displayFor(path);
+  const box = el('div', 'field-box');
+  const dec = el('button', 'field-step', '−');
+  const inc = el('button', 'field-step', '+');
+  const input = el('input', 'field-input');
+  for (const b of [dec, inc]) {
+    b.type = 'button';
+    b.tabIndex = -1;
+  }
+  dec.setAttribute('aria-label', `Decrease ${opts.label}`);
+  inc.setAttribute('aria-label', `Increase ${opts.label}`);
+  box.append(dec, input, inc);
+  root.append(el('span', 'control-label', opts.label), box);
+
+  const r = rangeOf(path);
+  const step = (delta: number) => store.set(path, clamp(r, store.getNumber(path) + delta));
+  dec.addEventListener('click', () => step(-1));
+  inc.addEventListener('click', () => step(1));
+  input.setAttribute('aria-label', opts.label);
+  const commit = () => {
+    const v = d.parse(input.value);
+    if (v !== null) store.set(path, v);
+    input.value = formatValue(path, store.get(path)); // reformat (or revert bad input)
+  };
+  input.addEventListener('change', commit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      commit();
+      input.select();
+    } else if (e.key === 'ArrowUp') step(e.shiftKey ? 10 : 1);
+    else if (e.key === 'ArrowDown') step(e.shiftKey ? -10 : -1);
+    else if (e.key === 'Escape') input.value = formatValue(path, store.get(path));
+    else return;
+    e.preventDefault();
+  });
+  input.addEventListener(
+    'wheel',
+    (e) => {
+      if (document.activeElement !== input) return;
+      e.preventDefault();
+      step(e.deltaY < 0 ? 1 : -1);
+    },
+    { passive: false },
+  );
+  input.addEventListener('focus', () => input.select());
+  bindLifetime(
+    root,
+    store.watch(path, (v) => {
+      if (document.activeElement !== input) input.value = formatValue(path, v);
+      dec.disabled = Number(v) <= r.min;
+      inc.disabled = Number(v) >= r.max;
+    }),
+  );
+  return root;
+}
+
+// ------------------------------------------------------------- patch name
+
+/** Patch name: 16 ASCII characters. */
+export function nameField(store: AmpStore, path: string): HTMLElement {
+  const input = el('input', 'name-field');
+  input.maxLength = 16;
+  input.spellcheck = false;
+  input.setAttribute('aria-label', 'Patch name');
+  const commit = () => {
+    const clean = input.value.replace(/[^\x20-\x7d]/g, '').slice(0, 16);
+    store.set(path, clean.padEnd(16, ' '));
+  };
+  input.addEventListener('change', commit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') input.blur();
+  });
+  bindLifetime(
+    input,
+    store.watch(path, (v) => {
+      if (document.activeElement !== input) input.value = String(v).trimEnd();
+    }),
+  );
+  return input;
+}
