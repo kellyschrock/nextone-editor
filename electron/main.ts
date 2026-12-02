@@ -91,6 +91,7 @@ async function runSelftest(win: BrowserWindow): Promise<boolean> {
 /** Save one PNG per tab. */
 async function saveScreenshots(win: BrowserWindow, dir: string) {
   mkdirSync(dir, { recursive: true });
+  await new Promise((r) => setTimeout(r, 500)); // let the hidden window repaint after connecting
   const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('.tab').length`);
   for (let i = 0; i < count; i++) {
     const name: string = await win.webContents.executeJavaScript(`

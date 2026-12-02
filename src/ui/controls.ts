@@ -341,6 +341,71 @@ export function toggle(store: AmpStore, path: string, opts: { label: string; col
   return root;
 }
 
+// ------------------------------------------------------------- choice buttons
+
+export interface Choice {
+  label: string;
+  /** Parameter values this choice sets; it shows as active when all of them match. */
+  values: Record<string, number>;
+}
+
+/**
+ * Row of buttons where each choice may set several parameters, e.g. a tone
+ * stack that is a type plus a per-type variation. Arrow keys move the choice.
+ */
+export function choiceButtons(store: AmpStore, choices: Choice[], opts: { label: string }): HTMLElement {
+  const root = el('div', 'control choices');
+  root.setAttribute('role', 'radiogroup');
+  root.setAttribute('aria-label', opts.label);
+  const buttons = choices.map((c) => {
+    const b = el('button', 'choice', c.label);
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.addEventListener('click', () => pick(c));
+    root.append(b);
+    return b;
+  });
+  const pick = (c: Choice) => {
+    for (const [path, v] of Object.entries(c.values)) store.set(path, v);
+  };
+  const activeIndex = () => choices.findIndex((c) => Object.entries(c.values).every(([p, v]) => store.getNumber(p) === v));
+  root.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const i = (Math.max(0, activeIndex()) + d + choices.length) % choices.length;
+    pick(choices[i]);
+    buttons[i].focus();
+  });
+  const refresh = () => {
+    const a = activeIndex();
+    buttons.forEach((b, i) => {
+      b.classList.toggle('active', i === a);
+      b.setAttribute('aria-checked', String(i === a));
+      b.tabIndex = i === Math.max(0, a) ? 0 : -1;
+    });
+  };
+  const paths = [...new Set(choices.flatMap((c) => Object.keys(c.values)))];
+  const unwatch = paths.map((p) => store.watch(p, refresh));
+  bindLifetime(root, () => unwatch.forEach((u) => u()));
+  return root;
+}
+
+/** The four tone stacks: AMERICAN 1/2 and BRITISH 1/2 for a channel. */
+export function toneStack(store: AmpStore, ch: 'clean' | 'lead'): HTMLElement {
+  const s = `temporary.ch_special.${ch}`;
+  const choices: Choice[] = [];
+  for (const [type, name] of [[0, 'american'], [1, 'british']] as const) {
+    for (const variation of [0, 1]) {
+      choices.push({
+        label: `${name.toUpperCase()} ${variation + 1}`,
+        values: { [`${s}_eq_type`]: type, [`${s}_eq_type_${name}`]: variation },
+      });
+    }
+  }
+  return choiceButtons(store, choices, { label: `${ch} tone stack` });
+}
+
 // ------------------------------------------------------------- dropdown
 
 /** Dropdown for named choices. */

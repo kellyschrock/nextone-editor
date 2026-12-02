@@ -12,7 +12,7 @@
 import { TUBE_NAMES } from '../lib/display';
 import { TUBES } from '../lib/params';
 import { openWebMidi } from '../lib/webmidi';
-import { fader, field, knob, nameField, select, selectorKnob, toggle } from './controls';
+import { fader, field, knob, nameField, select, selectorKnob, toggle, toneStack } from './controls';
 import type { AmpStore } from './store';
 
 type Channel = 'clean' | 'lead';
@@ -65,7 +65,7 @@ function ampPanel(store: AmpStore, ch: Channel): HTMLElement {
   const amp = el('div', 'amp');
   const row = el('div', 'amp-row');
 
-  const section = (title: string, knobs: HTMLElement[], extra?: HTMLElement) => {
+  const section = (title: string, knobs: HTMLElement[], extra?: HTMLElement, footer?: HTMLElement) => {
     const sec = el('div', 'amp-section');
     const head = el('div', 'amp-section-head');
     head.append(el('div', 'amp-section-title', title));
@@ -73,6 +73,7 @@ function ampPanel(store: AmpStore, ch: Channel): HTMLElement {
     const k = el('div', 'knobs');
     k.append(...knobs);
     sec.append(head, k);
+    if (footer) sec.append(footer);
     return sec;
   };
   const K = 54;
@@ -108,7 +109,8 @@ function ampPanel(store: AmpStore, ch: Channel): HTMLElement {
       knob(store, `${s}.${ch}_treble`, { label: 'Treble', size: K }),
       knob(store, `${s}.${ch}_presence`, { label: 'Presence', size: K }),
     ],
-    select(store, `${s}.${ch}_eq_type`, { label: 'EQ type' }),
+    undefined,
+    toneStack(store, ch),
   );
   const fx = section(`EFFECTS · ${ch.toUpperCase()}`, [
     knob(store, `${s}.${ch}_boost`, { label: 'Boost', size: K }),
