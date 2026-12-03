@@ -1,23 +1,85 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="cap" cx="0.42" cy="0.38" r="0.7">
+    <linearGradient id="tolex" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c2c30"/>
+      <stop offset="1" stop-color="#111113"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1a1d"/>
+      <stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+    <radialGradient id="cap" cx="0.4" cy="0.35" r="0.75">
       <stop offset="0" stop-color="#fbf4e2"/>
       <stop offset="0.7" stop-color="#e9dcbc"/>
-      <stop offset="1" stop-color="#c9b88f"/>
+      <stop offset="1" stop-color="#c2b088"/>
     </radialGradient>
-    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#26262a"/>
-      <stop offset="1" stop-color="#0e0e10"/>
+    <radialGradient id="lamp" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffe2a0"/>
+      <stop offset="0.5" stop-color="#f0a020"/>
+      <stop offset="1" stop-color="#a85e00"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f0a020" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f0a020" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#22211e"/>
+      <rect width="5" height="10" fill="#2d2b27"/>
+    </pattern>
+    <radialGradient id="cone" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.55"/>
+      <stop offset="0.25" stop-color="#000" stop-opacity="0.15"/>
+      <stop offset="0.85" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#panel)"/>
-  <!-- scale arc: 7 o'clock to 5 o'clock, lit up to about 2 o'clock -->
-  <path d="M 128.7 383.3 A 180 180 0 1 1 383.3 383.3" fill="none" stroke="#3a3326" stroke-width="22" stroke-linecap="round"/>
-  <path d="M 128.7 383.3 A 180 180 0 1 1 411.9 166" fill="none" stroke="#f0a020" stroke-width="22" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="128" fill="#000" opacity="0.45" transform="translate(0 8)"/>
-  <circle cx="256" cy="256" r="124" fill="url(#cap)"/>
-  <circle cx="256" cy="256" r="124" fill="none" stroke="#a8986f" stroke-width="4"/>
-  <!-- pointer aimed at 2 o'clock -->
-  <line x1="256" y1="256" x2="344" y2="205" stroke="#1a1a1a" stroke-width="16" stroke-linecap="round" transform="translate(0 0)"/>
-  <circle cx="256" cy="256" r="10" fill="#1a1a1a"/>
+
+  <!-- handle -->
+  <rect x="186" y="40" width="140" height="40" rx="16" fill="#0c0c0d"/>
+  <rect x="200" y="50" width="112" height="14" rx="7" fill="#2a2a2e"/>
+
+  <!-- cabinet -->
+  <rect x="32" y="68" width="448" height="408" rx="40" fill="#000" opacity="0.35" transform="translate(0 6)"/>
+  <rect x="32" y="68" width="448" height="408" rx="40" fill="url(#tolex)"/>
+  <rect x="34" y="70" width="444" height="404" rx="38" fill="none" stroke="#55555c" stroke-width="4"/>
+
+  <!-- control panel -->
+  <rect x="60" y="96" width="392" height="104" rx="16" fill="url(#panel)"/>
+  <rect x="60" y="96" width="392" height="104" rx="16" fill="none" stroke="#c9b88f" stroke-opacity="0.55" stroke-width="3"/>
+
+  <!-- pilot lamp -->
+  <circle cx="102" cy="148" r="30" fill="url(#glow)"/>
+  <circle cx="102" cy="148" r="15" fill="url(#lamp)"/>
+
+  <!-- knobs -->
+  <g>
+    <circle cx="170" cy="151" r="25" fill="#000" opacity="0.5"/>
+    <circle cx="170" cy="148" r="24" fill="url(#cap)"/>
+    <line x1="170" y1="148" x2="155" y2="134" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+
+    <circle cx="240" cy="151" r="25" fill="#000" opacity="0.5"/>
+    <circle cx="240" cy="148" r="24" fill="url(#cap)"/>
+    <line x1="240" y1="148" x2="240" y2="128" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+
+    <circle cx="310" cy="151" r="25" fill="#000" opacity="0.5"/>
+    <circle cx="310" cy="148" r="24" fill="url(#cap)"/>
+    <line x1="310" y1="148" x2="325" y2="134" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+
+    <circle cx="380" cy="151" r="25" fill="#000" opacity="0.5"/>
+    <circle cx="380" cy="148" r="24" fill="url(#cap)"/>
+    <line x1="380" y1="148" x2="398" y2="154" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- grille -->
+  <rect x="60" y="220" width="392" height="228" rx="18" fill="url(#weave)"/>
+  <circle cx="256" cy="334" r="104" fill="url(#cone)"/>
+  <rect x="60" y="220" width="392" height="228" rx="18" fill="none" stroke="#c9b88f" stroke-opacity="0.55" stroke-width="3"/>
+  <rect x="64" y="224" width="384" height="40" rx="14" fill="url(#sheen)"/>
+
+  <!-- top sheen on tolex -->
+  <rect x="40" y="74" width="432" height="18" rx="9" fill="#fff" opacity="0.05"/>
 </svg>
