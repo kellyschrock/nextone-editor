@@ -13,6 +13,8 @@ Linux, Windows and macOS.
 | `npm run electron:dev` | Electron app with hot reload |
 | `npm run electron` | Build, then run the Electron app from `dist/` |
 | `npm run dist:linux` | Build the Linux installers (AppImage and .deb) into `release/` |
+| `npm run dist:win` | Build the Windows installer (`release/Nextone-Editor-Setup-<version>.exe`, unsigned) |
+| `npx electron scripts/render-icon.cjs` | Re-render `build/icon.png` from `build/icon.svg` (the app icon) |
 | `npm test` | Offline tests: protocol, parameter table, and device logic against a simulated amp |
 | `npm run hw [-- <prefix>]` | Read-only check against a connected amp; optionally print values under a prefix |
 | `npx tsx scripts/listen.ts [seconds]` | Log front-panel changes, decoded to parameter names |

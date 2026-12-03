@@ -55,7 +55,9 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
   `FakeAmp`, a simulated amp. Pass `{ sendInterval: 0 }` when connecting to it in tests.
 - `npm run typecheck`, `npm run build`, `npx tsc -p electron`
 - `npm run dist:linux`: AppImage + .deb into `release/` (gitignored) via electron-builder (config in package.json
-  `build`; icon is our own `build/icon.svg`, rendered to `build/icon.png`).
+  `build`; icon is our own `build/icon.svg`, rendered to `build/icon.png` with
+  `npx electron scripts/render-icon.cjs`).
+- `npm run dist:win`: unsigned NSIS installer into `release/` (same config).
 - `npm run electron` / `npm run electron:dev`: these go through `scripts/electron-run.ts`, which adds
   `--no-sandbox` only where Linux blocks Chromium's sandbox (Ubuntu 23.10+ AppArmor), with a printed note.
 - Hardware scripts: `npm run hw`, `scripts/listen.ts`, `scripts/write-test.ts`, `scripts/backup.ts`,

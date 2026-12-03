@@ -14,7 +14,8 @@
     "build:electron": "tsc -p electron",
     "electron": "npm run build && npm run build:electron && tsx scripts/electron-run.ts",
     "electron:dev": "tsx scripts/electron-dev.ts",
-    "dist:linux": "npm run build && npm run build:electron && electron-builder --linux AppImage deb"
+    "dist:linux": "npm run build && npm run build:electron && electron-builder --linux AppImage deb",
+    "dist:win": "npm run build && npm run build:electron && electron-builder --win nsis"
   },
   "devDependencies": {
     "@julusian/midi": "^3.9.0",
@@ -79,6 +80,21 @@
     "publish": null,
     "toolsets": {
       "appimage": "1.0.3"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Nextone-Editor-Setup-${version}.${ext}",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nextone Editor"
     }
   },
   "desktopName": "nextone-editor.desktop"
