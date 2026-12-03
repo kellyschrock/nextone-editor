@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { FakeAmp } from './fake-amp';
+import { LIBRARY_KEYS } from './library';
+import { getParam, type Value } from './params';
+import { isChannelKey, parseRecipe, parseSetting, RECIPE_FORMAT, RECIPE_KEYS, recipeChanges, recipeFromSound, RecipeError, settingText, toRecipeFile } from './recipe';
+
+const file = (settings: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+  JSON.stringify({ format: RECIPE_FORMAT, version: 1, name: 'Test', settings, ...extra });
+
+describe('recipes', () => {
+  it('reads settings written as shown text or as numbers', () => {
+    const r = parseRecipe(
+      file({
+        'common.ch_select': 'LEAD',
+        'ch_special.lead_gain': 65,
+        'lead_ch.eq_low_gain': '+3 dB',
+        'lead_ch.eq_lowmid_freq': '800Hz',
+        'lead_v2.effect.reverb_type': 'spring',
+        'lead_v2.effect.reverb_time': '2.5 s',
+        'lead_v2.effect.delay_type': 'tape', // unambiguous prefix
+        'lead_ch.boost_sw': 'ON',
+      }, { notes: 'Fingers.', tags: ['clean', 7] }),
+    );
+    expect(r.name).toBe('Test');
+    expect(r.notes).toBe('Fingers.');
+    expect(r.tags).toEqual(['clean']);
+    expect(r.settings).toEqual({
+      'common.ch_select': 1,
+      'ch_special.lead_gain': 65,
+      'lead_ch.eq_low_gain': 3,
+      'lead_ch.eq_lowmid_freq': 16,
+      'lead_v2.effect.reverb_type': 1,
+      'lead_v2.effect.reverb_time': 24,
+      'lead_v2.effect.delay_type': 2,
+      'lead_ch.boost_sw': 1,
+    });
+  });
+
+  it('rejects unknown settings, bad values and out-of-range values with a reason', () => {
+    const err = (settings: Record<string, unknown>) => {
+      try {
+        parseRecipe(file(settings));
+      } catch (e) {
+        expect(e).toBeInstanceOf(RecipeError);
+        return (e as Error).message;
+      }
+      throw new Error('expected a RecipeError');
+    };
+    expect(err({ 'ch_special.lead_wah': 3 })).toMatch(/Unknown setting/);
+    expect(err({ 'common.name': 'X' })).toMatch(/Unknown setting/); // a recipe never renames the patch
+    expect(err({ 'lead_v2.effect.reverb_type': 'CAVE' })).toMatch(/can't read/);
+    expect(err({ 'ch_special.lead_gain': 101 })).toMatch(/out of range/);
+    expect(err({ 'lead_ch.eq_low_gain': '+30 dB' })).toMatch(/out of range/); // not quietly clamped to +20
+    expect(err({ 'ch_special.lead_gain': 2.5 })).toMatch(/can't read/);
+    expect(err({})).toMatch(/no settings/);
+    expect(() => parseRecipe('{')).toThrow(/not valid JSON/);
+    expect(() => parseRecipe(JSON.stringify({ format: 'x' }))).toThrow(/not a Nextone Editor recipe/);
+    expect(() => parseRecipe(file({ 'ch_special.lead_gain': 5 }, { name: ' ' }))).toThrow(/no name/);
+  });
+
+  it('writes every value so it reads back the same (text where unambiguous)', () => {
+    for (const k of RECIPE_KEYS) {
+      const p = getParam(`temporary.${k}`).param;
+      for (let v = p.min; v <= p.max; v++) expect(parseSetting(k, settingText(k, v)), `${k} = ${v}`).toBe(v);
+    }
+    expect(settingText('lead_v2.effect.reverb_type', 2)).toBe('HALL');
+    expect(settingText('lead_ch.boost_type', 15)).toBe(15); // a second “DISTORTION”: kept as a number
+  });
+
+  it('round-trips through a file', () => {
+    const r = parseRecipe(file({ 'common.ch_select': 'CLEAN', 'clean_ch.eq_high_gain': '-4 dB', 'clean_v2.effect.delay_time': '380 ms' }, { notes: 'n', tags: ['a'] }));
+    const again = parseRecipe(toRecipeFile(r));
+    expect(again.settings).toEqual(r.settings);
+    expect([again.name, again.notes, again.tags]).toEqual([r.name, r.notes, r.tags]);
+    expect(JSON.parse(toRecipeFile(r)).settings['clean_ch.eq_high_gain']).toBe('-4 dB');
+  });
+
+  it('makes a recipe from one channel of the current sound', () => {
+    const fake = new FakeAmp();
+    const values: Record<string, Value> = {};
+    for (const k of LIBRARY_KEYS) values[k] = fake.value(`temporary.${k}`);
+    values['common.ch_select'] = 0;
+    const r = recipeFromSound(values, 'lead', '  Lead tone ', 'notes');
+    expect(r.name).toBe('Lead tone');
+    expect(r.settings['common.ch_select']).toBe(1); // selects the recipe's channel
+    expect('common.name' in r.settings).toBe(false);
+    expect(Object.keys(r.settings).some((k) => k.includes('clean'))).toBe(false);
+    for (const k of ['ch_special.lead_gain', 'lead_ch.eq_low_gain', 'lead_v2.effect.reverb_time', 'lead_tube_el34.sag', 'lead_v2.pre_eq.type']) {
+      expect(RECIPE_KEYS.has(k), k).toBe(true);
+      expect(k in r.settings, k).toBe(true);
+    }
+    expect(Object.keys(r.settings).every((k) => isChannelKey(k, 'lead'))).toBe(true);
+  });
+
+  it('lists what a recipe would change', () => {
+    const r = parseRecipe(file({ 'ch_special.lead_gain': 70, 'ch_special.lead_bass': 50 }));
+    expect(recipeChanges({ 'ch_special.lead_gain': 40, 'ch_special.lead_bass': 50 }, r)).toEqual(['ch_special.lead_gain']);
+  });
+});

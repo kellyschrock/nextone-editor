@@ -19,6 +19,7 @@ import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, pow
 import { autoSnapshot, openBackupDialog, openRestoreDialog } from './backup';
 import { openCompareDialog } from './compare';
 import { librarySection, PatchLibrary } from './library';
+import { openRecipesDialog, RecipeBook } from './recipes';
 import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
@@ -421,6 +422,11 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   compareBtn.type = 'button';
   compareBtn.title = 'See how the current sound differs from its saved version';
   compareBtn.addEventListener('click', () => void openCompareDialog(store, library));
+  const recipes = new RecipeBook();
+  const recipesBtn = el('button', 'btn recipes-btn', 'RECIPES');
+  recipesBtn.type = 'button';
+  recipesBtn.title = 'Apply a tone recipe: only the settings that make a tone change';
+  recipesBtn.addEventListener('click', () => void openRecipesDialog(store, recipes));
   const abBtn = el('button', 'btn ab-btn', 'A/B');
   abBtn.type = 'button';
   abBtn.title = 'Hear the saved version, then switch back to your edits';
@@ -437,7 +443,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   edited.title = 'The current sound has changes not saved to a TONE SETTING or the library';
   store.onDirty((d) => (edited.hidden = !d));
   const nameInput = nameField(store, 'temporary.common.name');
-  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, abMsg, chSeg, el('div', 'spacer'), pageSeg);
+  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, recipesBtn, abMsg, chSeg, el('div', 'spacer'), pageSeg);
 
   const body = el('main', 'body');
 

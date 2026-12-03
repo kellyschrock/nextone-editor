@@ -12,8 +12,10 @@ with WRITE. It never touches master volume, system settings or a slot.
 
 Steps, in order:
 
-1. **Recipe format and apply.** Small readable JSON files using the setting names Compare shows. Apply through
-   `applyValues`. "Save as recipe" from the current sound.
+1. ~~**Recipe format and apply.**~~ Done in the Nextone editor (`src/lib/recipe.ts`, RECIPES dialog): readable
+   JSON keyed by setting path with the values the editor shows ("SPRING", "+3 dB"), apply through
+   `applyValues` as edits, Undo, "Save current as recipe" (one channel), import/export, 4 draft built-ins.
+   Still to check on the amp.
 2. **Recipe library with search.** A few hundred "in the style of" artist/song recipes, drafted with AI during
    development and the important ones tuned by ear on the amp. A search box ("knopfler sultans") finds the
    closest. Free, offline, no account. Our own content only: no BOSS presets; label them "in the style of"

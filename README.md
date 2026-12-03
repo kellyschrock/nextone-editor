@@ -63,6 +63,14 @@ renames, duplicates, exports or deletes it. **Import** and **Export** use BOSS T
 patches move between this editor and the official one; a re-export of an official `.tsl` file is byte-identical.
 Offline, loading a patch just sets up the editor, so you can work on sounds without the amp.
 
+## Tone recipes
+
+**RECIPES** applies a tone recipe: a partial patch that sets only the settings that make a tone (channel, gain, EQ,
+tubes, effects), with notes on the guitar and playing. The rest of your sound stays, and the changes go in as unsaved
+edits: COMPARE shows them, A/B plays the saved version, and **Undo** takes the recipe back. **Save current as
+recipe** makes one from a channel of the sound you're editing; recipes export and import as readable `.json` files
+(format in `src/lib/recipe.ts`). The built-in ones live in `src/recipes/` and are drafts until tuned by ear.
+
 ## Layout
 
 - `src/lib/protocol.ts`: SysEx framing, addresses, checksums, value encoding

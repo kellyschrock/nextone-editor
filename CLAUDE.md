@@ -34,7 +34,8 @@ The user's sounds took hours to make. Treat the amp's four TONE SETTING slots as
   slot to use. `restore.ts --current` puts the current sound back from a backup.
 5. Read-only checks (connect, read, compare) are always fine.
 
-Headless Electron runs (`NEXTONE_SELFTEST=1`, `NEXTONE_SHOT_DIR=…`, `NEXTONE_UI_*_TEST=1`) use a throwaway
+Headless Electron runs (`NEXTONE_SELFTEST=1`, `NEXTONE_SHOT_DIR=…`, `NEXTONE_UI_*_TEST=1`, `NEXTONE_UI_RECIPES=1`,
+which runs offline) use a throwaway
 profile, so they never touch the real app's library or snapshots. Screenshots of a hidden window can be stale, so
 the UI checks also log the page's content as text.
 
@@ -77,10 +78,13 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
 - `src/lib/library.ts`: library patches = the 18 blocks the official editor uses; BOSS Tone Studio `.tsl`
   import/export (byte-identical round trip).
 - `src/lib/describe.ts`: readable setting names for Compare.
+- `src/lib/recipe.ts`: tone recipes (partial patches, readable JSON with shown-text values), `recipeFromSound`.
+  Built-in recipes are `src/recipes/*.json` (all must parse; names say "in the style of").
 - `src/ui/store.ts`: `AmpStore`, the UI state synced with the amp: coalesced writes, dirty tracking, active-slot
   detection on connect, saved-version baseline, A/B, slots, library.
 - `src/ui/app.ts` (layout), `controls.ts` (knob, dial, fader, switches), `slots.ts` (TONE SETTING sidebar, WRITE),
-  `library.ts` (librarian), `backup.ts` (Backup/Restore, automatic snapshots), `compare.ts`, `dialog.ts`
+  `library.ts` (librarian), `backup.ts` (Backup/Restore, automatic snapshots), `compare.ts`, `recipes.ts`
+  (RECIPES dialog, the user's recipe book), `dialog.ts`
 - `electron/main.ts`: grants MIDI only to the app's own page; headless self-test and screenshot helpers.
 
 Amp behaviours worth knowing: it doesn't echo writes, but it reports linked parameters it changes itself; some
@@ -104,5 +108,7 @@ Not yet verified or open:
   installed and tried.
 - Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.
-- Planned: tone recipes and an optional "describe the tone" AI box, shared in design with the Katana
-  editor (`../katana-tone-studio`). See `TODO.md`.
+- Tone recipes (step 1 of `TODO.md`) are built and tested offline, not yet on the amp: applying one there uses
+  the verified `applyValues`, but front-panel knobs that move other settings (delay/reverb) could make a recipe
+  "not take". The four built-in recipes are untuned drafts. Next: the recipe library with search, then the
+  optional AI box, shared in design with the Katana editor (`../katana-tone-studio`).

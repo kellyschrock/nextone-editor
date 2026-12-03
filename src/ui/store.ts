@@ -15,6 +15,7 @@ import { type MidiTransport, Nextone, type NextoneOptions } from '../lib/device'
 import { applyValues, readBlock } from '../lib/backup';
 import { LIBRARY_KEYS, type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
 import { findLeaves, PARAMS, type Value } from '../lib/params';
+import type { Recipe } from '../lib/recipe';
 
 export type Status =
   | { state: 'offline' }
@@ -70,6 +71,9 @@ export class AmpStore {
   private readonly noticeListeners = new Set<(message: string) => void>();
   private readonly dirtyListeners = new Set<(dirty: boolean) => void>();
   private readonly slotListeners = new Set<(slot: number | null) => void>();
+  /** How to take back the last recipe: the settings it changed, as they were before. */
+  private recipeUndo: { name: string; values: Record<string, Value>; dirty: boolean; baseline: Baseline | null } | null = null;
+  private readonly recipeListeners = new Set<() => void>();
 
   constructor() {
     for (const [path, ref] of PARAMS) this.values.set(path, ref.param.init);
@@ -452,6 +456,63 @@ export class AmpStore {
     this.setActiveSlot(slot);
     this.setDirty(false);
     this._baseline = { label: this.slotLabel(slot), values: { ...patch.values } };
+  }
+
+  // ---- recipes
+
+  /**
+   * Apply a recipe to the current sound: only its settings change, as unsaved
+   * edits. The saved version stays as it was, so Compare and A/B show what the
+   * recipe did, and undoRecipe() takes it back. Returns how many settings changed.
+   */
+  async applyRecipe(recipe: Recipe, progress?: (m: string) => void): Promise<number> {
+    await this.leaveAb();
+    await this.settled();
+    const keys = Object.keys(recipe.settings);
+    const before = this.temporarySnapshot();
+    const undo = { name: recipe.name, values: Object.fromEntries(keys.map((k) => [k, before[k]])), dirty: this._dirty, baseline: this._baseline };
+    let changed: number;
+    if (this.amp) {
+      changed = await this.withAmp((amp) => applyValues(amp, 'temporary', recipe.settings, `Applying “${recipe.name}”`, progress));
+    } else {
+      changed = keys.filter((k) => before[k] !== recipe.settings[k]).length;
+      for (const k of keys) this.apply(`temporary.${k}`, recipe.settings[k]);
+    }
+    if (changed) {
+      this.setDirty(true);
+      this.recipeUndo = undo;
+      for (const cb of this.recipeListeners) cb();
+    }
+    return changed;
+  }
+
+  /** Name of the recipe undoRecipe() would take back, or null. Only while the saved version is unchanged. */
+  get undoableRecipe(): string | null {
+    return this.recipeUndo && this.recipeUndo.baseline === this._baseline ? this.recipeUndo.name : null;
+  }
+
+  onRecipe(cb: () => void): () => void {
+    this.recipeListeners.add(cb);
+    return () => this.recipeListeners.delete(cb);
+  }
+
+  /** Put back the settings the last recipe changed, as they were before it. */
+  async undoRecipe(progress?: (m: string) => void): Promise<void> {
+    const undo = this.recipeUndo;
+    if (!undo || this.undoableRecipe === null) throw new Error('There is no recipe to undo.');
+    await this.leaveAb();
+    await this.settled();
+    if (this.amp) {
+      await this.withAmp((amp) => applyValues(amp, 'temporary', undo.values, `Undoing “${undo.name}”`, progress));
+    } else {
+      for (const [k, v] of Object.entries(undo.values)) this.apply(`temporary.${k}`, v);
+    }
+    this.recipeUndo = null;
+    // Other edits may have followed the recipe: compare with the saved version when there is one.
+    const base = this._baseline;
+    const now = this.temporarySnapshot();
+    this.setDirty(base ? LIBRARY_KEYS.some((k) => k in base.values && now[k] !== base.values[k]) : undo.dirty);
+    for (const cb of this.recipeListeners) cb();
   }
 
   // ---- connection

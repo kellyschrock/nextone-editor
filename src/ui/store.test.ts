@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeAmp } from '../lib/fake-amp';
 import { makePatch } from '../lib/library';
+import { parseRecipe, RECIPE_FORMAT } from '../lib/recipe';
 import { AmpStore, slotNamePath } from './store';
 
 /** The fake amp doesn't need the real amp's 20 ms message pacing. */
@@ -228,5 +229,77 @@ describe('AmpStore', () => {
     await store.connect(async () => new FakeAmp(), FAST); // all slots identical by default
     expect(store.activeSlot).toBeNull();
     expect(store.dirty).toBe(false);
+  });
+
+  describe('recipes', () => {
+    const recipe = (settings: Record<string, unknown>, name = 'Bright clean') =>
+      parseRecipe(JSON.stringify({ format: RECIPE_FORMAT, version: 1, name, settings }));
+
+    it('applies only the recipe settings, as edits on top of the saved version', async () => {
+      const fake = new FakeAmp();
+      fake.panel('custom2.ch_special.lead_bass', 20);
+      fake.copyPatch('custom2', 'temporary');
+      const store = new AmpStore();
+      await store.connect(async () => fake, FAST);
+      expect(store.activeSlot).toBe(1);
+      const before = store.baseline;
+
+      const changed = await store.applyRecipe(recipe({ 'common.ch_select': 'CLEAN', 'ch_special.clean_treble': 80, 'clean_v2.effect.reverb_type': 'SPRING' }));
+      expect(changed).toBe(2); // ch_select was already CLEAN
+      expect(fake.value('temporary.ch_special.clean_treble')).toBe(80);
+      expect(fake.value('temporary.clean_v2.effect.reverb_type')).toBe(1);
+      expect(fake.value('temporary.ch_special.lead_bass')).toBe(20); // untouched
+      expect(store.get('temporary.ch_special.clean_treble')).toBe(80);
+      expect(store.dirty).toBe(true);
+      expect(store.activeSlot).toBe(1);
+      expect(store.baseline).toBe(before); // Compare and A/B still go against the slot
+      expect(store.undoableRecipe).toBe('Bright clean');
+    });
+
+    it('undo puts back what the recipe changed', async () => {
+      const { fake, store } = await connected();
+      store.set('temporary.ch_special.clean_treble', 30);
+      await store.settled();
+      await store.applyRecipe(recipe({ 'ch_special.clean_treble': 80, 'ch_special.clean_bass': 10 }));
+      await store.undoRecipe();
+      expect(fake.value('temporary.ch_special.clean_treble')).toBe(30);
+      expect(fake.value('temporary.ch_special.clean_bass')).toBe(50);
+      expect(store.dirty).toBe(true); // the earlier treble edit is still unsaved
+      expect(store.undoableRecipe).toBeNull();
+      await expect(store.undoRecipe()).rejects.toThrow(/no recipe/);
+    });
+
+    it('undo after applying to a saved sound leaves it clean again', async () => {
+      const fake = new FakeAmp();
+      fake.copyPatch('custom1', 'temporary');
+      const store = new AmpStore();
+      await store.connect(async () => fake, FAST);
+      expect(store.dirty).toBe(false);
+      await store.applyRecipe(recipe({ 'ch_special.clean_treble': 81 }));
+      await store.undoRecipe();
+      expect(store.dirty).toBe(false);
+    });
+
+    it('can no longer be undone once another sound is loaded', async () => {
+      const { store } = await connected();
+      await store.applyRecipe(recipe({ 'ch_special.clean_treble': 80 }));
+      await store.loadLibraryPatch(makePatch(store.temporarySnapshot(), 'Other'));
+      expect(store.undoableRecipe).toBeNull();
+    });
+
+    it('a recipe that changes nothing is not an edit', async () => {
+      const { store } = await connected();
+      expect(await store.applyRecipe(recipe({ 'ch_special.clean_treble': store.getNumber('temporary.ch_special.clean_treble') }))).toBe(0);
+      expect(store.undoableRecipe).toBeNull();
+    });
+
+    it('works offline', async () => {
+      const store = new AmpStore();
+      await store.applyRecipe(recipe({ 'ch_special.lead_gain': 90 }));
+      expect(store.get('temporary.ch_special.lead_gain')).toBe(90);
+      expect(store.dirty).toBe(true);
+      await store.undoRecipe();
+      expect(store.get('temporary.ch_special.lead_gain')).not.toBe(90);
+    });
   });
 });
