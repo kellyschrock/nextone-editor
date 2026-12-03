@@ -67,6 +67,25 @@ export class FakeAmp implements MidiTransport {
     if (this.editorMode) this.emit(buildDt1(this.deviceId, ref.addr, bytes));
   }
 
+  /**
+   * Someone presses a TONE SETTING button: load the slot and, in editor mode,
+   * report it the way the real amp does (the slot, then the whole patch).
+   */
+  pressSlot(slot: number) {
+    this.copyPatch(`custom${slot + 1}`, 'temporary');
+    this.mem.set(FakeAmp.TONE_SETTING, 0);
+    this.mem.set(FakeAmp.TONE_SETTING + 1, slot);
+    if (!this.editorMode) return;
+    this.emit(buildDt1(this.deviceId, FakeAmp.TONE_SETTING, [0, slot]));
+    const leaves = Array.from(iterLeafBlocks()).filter((l) => l.path.startsWith('temporary.'));
+    const start = Math.min(...leaves.map((l) => l.addr));
+    const end = Math.max(...leaves.map((l) => l.addr + l.size));
+    for (let a = start; a < end; a += 241) {
+      const n = Math.min(241, end - a);
+      this.emit(buildDt1(this.deviceId, a, Array.from({ length: n }, (_, i) => this.mem.get(a + i) ?? 0)));
+    }
+  }
+
   /** Current display value of `path` in the fake amp's memory. */
   value(path: string): Value {
     const ref = getParam(path);

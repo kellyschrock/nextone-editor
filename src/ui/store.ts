@@ -39,6 +39,11 @@ export const slotNamePath = (slot: number) => `custom${slot + 1}.common.name`;
 const TONE_SETTING = 'system.setup.tone_setting';
 /** Time for the amp to load a TONE SETTING before we read it back (ms). */
 const SLOT_LOAD_MS = 300;
+/**
+ * After a TONE SETTING button on the amp, it reports the new slot and then the
+ * whole patch (about 130 ms). Once its reports pause this long, the patch is in (ms).
+ */
+const PANEL_SLOT_SETTLE_MS = 250;
 /** Ignore amp reports for a parameter this long after the user changed it (ms). */
 const LOCAL_HOLD_MS = 400;
 
@@ -55,6 +60,8 @@ export class AmpStore {
   private unsubscribeAmp: (() => void) | null = null;
   private _status: Status = { state: 'offline' };
   private _activeSlot: number | null = null;
+  /** While the amp sends the patch of a TONE SETTING chosen on its panel. */
+  private panelSlotTimer: ReturnType<typeof setTimeout> | null = null;
   private _dirty = false;
   private _baseline: Baseline | null = null;
   /** While A/B is on the saved version: the user's edits, to put back. */
@@ -155,8 +162,9 @@ export class AmpStore {
   // ---- TONE SETTING slots
 
   /**
-   * The slot last selected from this editor, or null if unknown. The amp
-   * doesn't report which TONE SETTING is active (the setting is write-only).
+   * The slot the current sound came from, or null if unknown: selected here or
+   * on the amp's panel, or recognised on connect. TONE SETTING can't be read,
+   * but the amp reports it when its buttons are pressed.
    */
   get activeSlot(): number | null {
     return this._activeSlot;
@@ -171,6 +179,31 @@ export class AmpStore {
   private setActiveSlot(slot: number | null) {
     this._activeSlot = slot;
     for (const cb of this.slotListeners) cb(slot);
+  }
+
+  /**
+   * A TONE SETTING button was pressed on the amp. The amp reports the slot,
+   * then sends the slot's whole patch; that patch is the saved version, not an
+   * edit. Edits the amp held (including any kept for A/B) are gone on the amp too.
+   */
+  private panelSelectedSlot(slot: number) {
+    this.setAbStash(null);
+    this.setActiveSlot(slot);
+    this.setDirty(false);
+    this._baseline = null;
+    this.panelSlotLoading();
+  }
+
+  /** (Re)start the wait for the panel-selected patch; when it ends, that patch becomes the baseline. */
+  private panelSlotLoading() {
+    if (this.panelSlotTimer !== null) clearTimeout(this.panelSlotTimer);
+    this.panelSlotTimer = setTimeout(() => {
+      this.panelSlotTimer = null;
+      const slot = this._activeSlot;
+      if (slot === null || !this.amp) return;
+      this._baseline = { label: this.slotLabel(slot), values: this.temporarySnapshot() };
+      this.setDirty(false);
+    }, PANEL_SLOT_SETTLE_MS);
   }
 
   private leavingAb: Promise<void> | null = null;
@@ -432,6 +465,18 @@ export class AmpStore {
       // Apply amp reports, except for parameters the user is moving right now.
       this.unsubscribeAmp = amp.onParamChange((path, value) => {
         if (!this.values.has(path)) return;
+        if (path === TONE_SETTING) {
+          // A TONE SETTING button on the amp (our own selects and restores don't echo).
+          this.values.set(path, value);
+          if (!this.busy && typeof value === 'number') this.panelSelectedSlot(value);
+          return;
+        }
+        if (this.panelSlotTimer !== null && path.startsWith('temporary.')) {
+          // Part of the patch the amp sends after a TONE SETTING button: take it as is.
+          this.apply(path, value);
+          this.panelSlotLoading();
+          return;
+        }
         const t = this.lastLocal.get(path);
         if (t !== undefined && performance.now() - t < LOCAL_HOLD_MS) return;
         if (this.pending.has(path)) return;
@@ -477,6 +522,8 @@ export class AmpStore {
     }
     await this.settled();
     this.amp = null;
+    if (this.panelSlotTimer !== null) clearTimeout(this.panelSlotTimer);
+    this.panelSlotTimer = null;
     this.unsubscribeAmp?.();
     this.unsubscribeAmp = null;
     await amp.close();

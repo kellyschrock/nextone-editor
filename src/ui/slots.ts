@@ -27,7 +27,7 @@ export function openWriteDialog(store: AmpStore): Promise<void> {
       name.value = String(store.get('temporary.common.name')).trimEnd();
       nameLabel.append(el('span', undefined, 'Patch name'), name);
 
-      // No default target unless a slot was loaded/written from here: never pick one for the user.
+      // Default to the slot the current sound came from (chosen here or on the amp), if known; never guess one.
       let target: number | null = store.activeSlot;
       const list = el('div', 'slot-choices');
       list.setAttribute('role', 'radiogroup');

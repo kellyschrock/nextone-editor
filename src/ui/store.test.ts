@@ -175,6 +175,35 @@ describe('AmpStore', () => {
     expect(store.activeSlot).toBe(3);
   });
 
+  it('follows a TONE SETTING chosen on the amp panel', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const fake = new FakeAmp();
+      for (const slot of [1, 2, 3, 4]) fake.panel(`custom${slot}.ch_special.lead_bass`, slot * 10);
+      fake.copyPatch('custom1', 'temporary');
+      const store = new AmpStore();
+      await store.connect(async () => fake, FAST);
+      expect(store.activeSlot).toBe(0);
+      store.set('temporary.ch_special.lead_middle', 33); // an edit, lost when the slot changes
+      await store.settled();
+      expect(store.dirty).toBe(true);
+
+      fake.pressSlot(2);
+      expect(store.activeSlot).toBe(2);
+      expect(store.dirty).toBe(false);
+      expect(store.get('temporary.ch_special.lead_bass')).toBe(30);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(store.dirty).toBe(false);
+      expect(store.baseline?.label).toMatch(/TONE SETTING 2/);
+      expect(store.baseline?.values['ch_special.lead_bass']).toBe(30);
+
+      fake.panel('temporary.ch_special.lead_treble', 5); // a knob afterwards is an edit again
+      expect(store.dirty).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('on connect, recognises which slot the current sound came from', async () => {
     const fake = new FakeAmp();
     for (const slot of [1, 2, 3, 4]) fake.panel(`custom${slot}.ch_special.lead_bass`, slot * 10); // make slots distinct
