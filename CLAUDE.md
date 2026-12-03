@@ -104,3 +104,5 @@ Not yet verified or open:
   installed and tried.
 - Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.
+- Planned: tone recipes and an optional "describe the tone" AI box, shared in design with the Katana
+  editor (`../katana-tone-studio`). See `TODO.md`.

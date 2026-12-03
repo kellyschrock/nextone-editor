@@ -1,0 +1,29 @@
+# TODO
+
+## Tone recipes and "describe the tone you want"
+
+Planned for this app and the Katana editor (`../katana-tone-studio`); keep the recipe format and the AI part
+shared in design so both apps work the same way.
+
+**Recipe** = a partial patch: only the settings that make the tone (channel/amp type, gain, EQ, presence,
+effects and their main settings), plus notes for the player (guitar, pickup position, picking). Applying one
+changes only the current sound, as normal unsaved edits: visible in Compare, reversible with A/B, kept only
+with WRITE. It never touches master volume, system settings or a slot.
+
+Steps, in order:
+
+1. **Recipe format and apply.** Small readable JSON files using the setting names Compare shows. Apply through
+   `applyValues`. "Save as recipe" from the current sound.
+2. **Recipe library with search.** A few hundred "in the style of" artist/song recipes, drafted with AI during
+   development and the important ones tuned by ear on the amp. A search box ("knopfler sultans") finds the
+   closest. Free, offline, no account. Our own content only: no BOSS presets; label them "in the style of"
+   so nothing suggests an artist's endorsement.
+3. **Optional "Ask AI" for anything the library lacks.** Send the text plus a compact description of the
+   tone settings (names, ranges, labels from the parameter table); the model must answer in a fixed recipe
+   format (structured output); validate every value before applying. Off by default. Ways to run it:
+   - the user's own API key (pay per use, no subscription; a Claude Pro/ChatGPT plan doesn't include API
+     access). Estimated 2-5 cents a request on a top model (not measured); try a smaller model for cost.
+     In Electron, call it from the main process and keep the key in `safeStorage`.
+   - a local model (Ollama etc.): free and private, but a large download and weaker knowledge of rigs.
+   - a hosted proxy with our key: seamless for users, but we pay and must run and protect it. Avoid unless
+     funded.
