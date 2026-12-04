@@ -398,7 +398,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     chSeg.append(b);
     return b;
   });
-  const pageSeg = el('nav', 'segmented');
+  const pageSeg = el('nav', 'segmented page-tabs');
   pageSeg.setAttribute('role', 'tablist');
   const pageDefs: [Page, string][] = [['preamp', 'PRE AMP'], ['eq', 'EQUALIZER'], ['effect', 'EFFECT'], ['poweramp', 'POWER AMP']];
   const pageButtons = pageDefs.map(([id, label]) => {
@@ -443,7 +443,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   edited.title = 'The current sound has changes not saved to a TONE SETTING or the library';
   store.onDirty((d) => (edited.hidden = !d));
   const nameInput = nameField(store, 'temporary.common.name');
-  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, recipesBtn, abMsg, chSeg, el('div', 'spacer'), pageSeg);
+  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, recipesBtn, abMsg, chSeg, pageSeg);
 
   const body = el('main', 'body');
 
