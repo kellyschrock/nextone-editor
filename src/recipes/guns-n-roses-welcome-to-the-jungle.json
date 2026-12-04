@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Welcome to the Jungle (in the style of Guns N' Roses)",
+  "notes": "Aggressive hot-rodded British crunch. Les Paul, bridge pickup. Draft: not yet tuned by ear.",
+  "tags": [
+    "hard rock",
+    "80s",
+    "guns n roses",
+    "gnr",
+    "slash",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "2",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 15,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

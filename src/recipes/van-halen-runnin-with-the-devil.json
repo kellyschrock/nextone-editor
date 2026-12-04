@@ -1,0 +1,38 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Runnin' with the Devil (in the style of Van Halen)",
+  "notes": "The early \"brown sound\": a cranked Plexi-style amp run at lowered voltage, so it sags and feels spongy rather than tight. Humbucker in the bridge, guitar volume full. Not as much gain as it sounds: the saturation comes from picking hard. A little echo and a room behind it. Back the guitar volume off to 7 for the clean-ish parts. Draft: not yet tuned by ear.",
+  "tags": [
+    "hard rock",
+    "70s",
+    "van halen",
+    "evh",
+    "eddie",
+    "brown sound",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 68,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 45,
+    "ch_special.lead_middle": 65,
+    "ch_special.lead_treble": 68,
+    "ch_special.lead_presence": 65,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "TAPE ECHO",
+    "ch_special.lead_delay": 25,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 40,
+    "lead_ch.ns_sw": "OFF",
+    "lead_tube_el34.sag": 20
+  }
+}

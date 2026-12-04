@@ -67,7 +67,7 @@ export class PatchLibrary {
   }
 }
 
-function downloadText(text: string, filename: string) {
+export function downloadText(text: string, filename: string) {
   const a = el('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   a.download = filename;

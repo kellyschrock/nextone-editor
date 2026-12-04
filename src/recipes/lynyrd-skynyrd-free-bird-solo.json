@@ -1,0 +1,32 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Free Bird solo (in the style of Lynyrd Skynyrd)",
+  "notes": "Cranked British amp, Les Paul bridge pickup (or an Explorer). Lots of sustain for the long runs. Draft: not yet tuned by ear.",
+  "tags": [
+    "southern rock",
+    "70s",
+    "skynyrd",
+    "solo",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 65,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 20,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

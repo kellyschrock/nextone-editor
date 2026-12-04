@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Smells Like Teen Spirit (in the style of Nirvana)",
+  "notes": "Chorus parts: a distortion pedal into a loud amp, bridge humbucker. For the quiet verses, switch to the clean channel (a chorus pedal makes it). Draft: not yet tuned by ear.",
+  "tags": [
+    "grunge",
+    "90s",
+    "nirvana",
+    "kurt cobain",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 55,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "2",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 45,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "DISTORTION",
+    "lead_ch.booster_gain": 70,
+    "lead_ch.booster_level": 50,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Albatross (in the style of Fleetwood Mac)",
+  "notes": "Clean and dreamy, with lots of reverb. Les Paul, neck pickup, gentle picking with lots of vibrato. Draft: not yet tuned by ear.",
+  "tags": [
+    "blues",
+    "60s",
+    "clean",
+    "peter green",
+    "fleetwood mac",
+    "instrumental",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "ch_special.clean_eq_type": "BRITISH",
+    "ch_special.clean_eq_type_british": "1",
+    "ch_special.clean_bass": 55,
+    "ch_special.clean_middle": 55,
+    "ch_special.clean_treble": 50,
+    "ch_special.clean_presence": 45,
+    "ch_special.clean_solo_sw": "OFF",
+    "clean_ch.tube_select": "EL34",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.boost_sw": "OFF",
+    "clean_v2.effect.effect_sw": "OFF",
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "HALL",
+    "ch_special.clean_reverb": 60,
+    "clean_ch.ns_sw": "OFF"
+  }
+}

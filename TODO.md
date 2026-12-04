@@ -12,9 +12,13 @@ with WRITE. It never touches master volume, system settings or a slot.
 
 Steps, in order:
 
-1. **Recipe format and apply.** Small readable JSON files using the setting names Compare shows. Apply through
-   `applyValues`. "Save as recipe" from the current sound.
-2. **Recipe library with search.** A few hundred "in the style of" artist/song recipes, drafted with AI during
+1. ~~**Recipe format and apply.**~~ Done in the Nextone editor (`src/lib/recipe.ts`, RECIPES dialog): readable
+   JSON keyed by setting path with the values the editor shows ("SPRING", "+3 dB"), apply through
+   `applyValues` as edits, Undo, "Save current as recipe" (one channel, without channel volume), import/export.
+   Applied on the amp by the user: tones sound close.
+2. **Recipe library with search.** Started: 67 drafts (artist/song, incl. early Van Halen), search ignores case
+   and punctuation and ranks name/tag matches first. To do: grow toward a few hundred, tune favourites by ear and
+   drop their "draft" tag. Originally: a few hundred "in the style of" artist/song recipes, drafted with AI during
    development and the important ones tuned by ear on the amp. A search box ("knopfler sultans") finds the
    closest. Free, offline, no account. Our own content only: no BOSS presets; label them "in the style of"
    so nothing suggests an artist's endorsement.
@@ -27,3 +31,13 @@ Steps, in order:
    - a local model (Ollama etc.): free and private, but a large download and weaker knowledge of rigs.
    - a hosted proxy with our key: seamless for users, but we pay and must run and protect it. Avoid unless
      funded.
+
+## ~~Front panel labels jump to their page~~ (done)
+
+On the front panel (always on screen), clicking a section or control name should open the page where it's edited
+in detail. E.g. clicking "Delay" under EFFECT opens the EFFECT page with the DELAY block in view (scrolled to and
+briefly highlighted); "Reverb" likewise; "Boost" opens the BOOST block (also on the EFFECT page); the section titles
+(PRE AMP, EQUALIZER, EFFECT, POWER AMP) open their pages. The knobs themselves keep working as knobs: only the
+labels are links (pointer cursor, underline on hover). Front panel: `src/ui/app.ts` `section(...)`/`panelKnob`;
+pages and their blocks are built further down in the same file.
+

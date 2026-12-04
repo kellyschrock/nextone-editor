@@ -1,0 +1,30 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Everlong (in the style of Foo Fighters)",
+  "notes": "Big, thick high-gain rhythm. Drop D tuning, bridge humbucker, let the open strings drone. Draft: not yet tuned by ear.",
+  "tags": [
+    "alternative",
+    "90s",
+    "foo fighters",
+    "dave grohl",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "2",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 58,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

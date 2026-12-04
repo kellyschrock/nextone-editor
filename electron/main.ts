@@ -7,6 +7,8 @@
  *   VITE_DEV_SERVER_URL  load from the Vite dev server instead of dist/
  *   NEXTONE_SELFTEST=1   headless: click Connect, print the result, exit
  *   NEXTONE_SHOT_DIR=dir headless: save a PNG of each tab into dir, exit
+ *   NEXTONE_UI_RECIPES=1 headless: apply and undo a recipe through the RECIPES dialog (works offline;
+ *                        with NEXTONE_SHOT_DIR it also saves PNGs of the dialogs)
  *                        (after connecting, if NEXTONE_SELFTEST is also set)
  */
 
@@ -20,7 +22,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const devUrl = process.env.VITE_DEV_SERVER_URL;
 const selftest = process.env.NEXTONE_SELFTEST === '1';
 const shotDir = process.env.NEXTONE_SHOT_DIR;
-const headless = selftest || !!shotDir;
+const headless = selftest || !!shotDir || process.env.NEXTONE_UI_RECIPES === '1';
 // Headless test runs get a throwaway profile so they never touch the real
 // app's library, snapshots or settings.
 if (headless) app.setPath('userData', path.join(os.tmpdir(), `nextone-editor-test-${process.pid}`));
@@ -75,6 +77,7 @@ async function createWindow() {
     if (ok && process.env.NEXTONE_UI_LIBRARY_TEST === '1') ok = await runLibraryFlow(win);
     if (ok && process.env.NEXTONE_UI_COMPARE === '1') ok = await runCompareCheck(win);
     if (ok && process.env.NEXTONE_UI_AB_TEST === '1') ok = await runAbFlow(win);
+    if (ok && process.env.NEXTONE_UI_RECIPES === '1') ok = await runRecipesFlow(win);
       if (shotDir) await saveScreenshots(win, shotDir);
     } catch (e) {
       console.error(`headless run failed: ${(e as Error).message}`);
@@ -245,6 +248,100 @@ async function runCompareCheck(win: BrowserWindow): Promise<boolean> {
   return true;
 }
 
+/**
+ * Recipes flow through the real UI: open RECIPES, search, apply the first
+ * match, check the knobs and EDITED, nudge a knob and save the tweaks, look at its details, undo. Offline it
+ * only changes the editor; connected, it changes the current sound (back it up first).
+ */
+async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
+  const step = (js: string) => win.webContents.executeJavaScript(`(async () => { ${js} })()`);
+  const shot = async (name: string) => {
+    if (!shotDir) return;
+    mkdirSync(shotDir, { recursive: true });
+    const file = path.join(shotDir, name);
+    // A hidden window sometimes never delivers a frame; the steps log the page as text anyway.
+    const img = await Promise.race([freshCapture(win), new Promise<null>((r) => setTimeout(() => r(null), 5000))]);
+    if (img) {
+      writeFileSync(file, img.toPNG());
+      console.log(`saved ${file}`);
+    } else console.log(`no frame for ${name} (hidden window); skipped`);
+  };
+  const helpers = `
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = async (fn, ms = 20000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await wait(100); } return true; };
+    const edited = () => !document.querySelector('.edited-badge').hidden;
+    const knob = (label) => [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === label)?.getAttribute('aria-valuenow');
+    const text = (sel) => document.querySelector(sel)?.textContent.replace(/\\s+/g, ' ').trim() ?? '';
+  `;
+  const log: string[] = [];
+  const push = log.push.bind(log);
+  log.push = (...lines: string[]) => {
+    lines.forEach((l) => console.log(l));
+    return push(...lines);
+  };
+  log.push(
+    await step(`${helpers}
+      document.querySelector('.recipes-btn').click();
+      await until(() => document.querySelector('.recipe-row'));
+      const names = [...document.querySelectorAll('.recipe-name')].map((n) => n.textContent);
+      return '1. RECIPES lists ' + names.length + ': ' + names.join(' | ') + '; EDITED ' + (edited() ? 'shown' : 'hidden');
+    `),
+  );
+  await shot('recipes-1-list.png');
+  log.push(
+    await step(`${helpers}
+      const s = document.querySelector('.recipe-search');
+      s.value = 'knopfler sultans';
+      s.dispatchEvent(new Event('input'));
+      const names = [...document.querySelectorAll('.recipe-name')].map((n) => n.textContent);
+      const before = 'Treble ' + knob('Treble');
+      document.querySelector('.recipe-apply').click();
+      await until(() => /Applied|already|Couldn/.test(text('.recipe-status')));
+      return '2. search "knopfler sultans": ' + names.join(' | ') + '; applied: "' + text('.recipe-status') + '"; ' + before + ' -> ' + knob('Treble') + '; EDITED ' + (edited() ? 'shown' : 'hidden') + '; undo button "' + text('.modal-actions .btn:not([hidden]):nth-last-child(2)') + '"';
+    `),
+  );
+  await shot('recipes-2-applied.png');
+  log.push(
+    await step(`${helpers}
+      const tweakBtn = () => [...document.querySelectorAll('dialog[open] .modal-actions .btn')].find((b) => b.textContent === 'Save my tweaks');
+      const hiddenBefore = tweakBtn().hidden;
+      const treble = [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Treble');
+      treble.focus();
+      treble.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      await until(() => !tweakBtn().hidden, 5000);
+      const shownAfter = !tweakBtn().hidden;
+      tweakBtn().click();
+      await until(() => /tweaks|Couldn/.test(text('.recipe-status')));
+      const mine = [...document.querySelectorAll('.recipe-row')].filter((r) => r.querySelector('.recipe-mine')).map((r) => r.querySelector('.recipe-name').firstChild.textContent);
+      return '2b. tweak: button ' + (hiddenBefore ? 'hidden' : 'SHOWN') + ' before, ' + (shownAfter ? 'shown' : 'HIDDEN') + ' after nudging Treble to ' + knob('Treble') + '; "' + text('.recipe-status') + '"; MINE: ' + mine.join(' | ') + '; button now ' + (tweakBtn().hidden ? 'hidden' : 'SHOWN');
+    `),
+  );
+  log.push(
+    await step(`${helpers}
+      document.querySelector('.recipe-info').click();
+      await until(() => document.querySelector('.recipe-setting'));
+      const dlgs = document.querySelectorAll('dialog[open]');
+      const top = dlgs[dlgs.length - 1];
+      const rows = [...top.querySelectorAll('.recipe-setting')].map((r) => r.textContent.replace(/\\s+/g, ' ').trim() + (r.classList.contains('same') ? ' (same)' : ''));
+      return '3. details "' + top.querySelector('.modal-title').textContent + '": ' + top.querySelector('.modal-text:not(.recipe-notes)').textContent + ' ' + rows.slice(0, 6).join(' | ');
+    `),
+  );
+  await shot('recipes-3-details.png');
+  log.push(
+    await step(`${helpers}
+      const dlgs = document.querySelectorAll('dialog[open]');
+      dlgs[dlgs.length - 1].querySelector('.btn.primary').click();
+      await wait(200);
+      const undo = [...document.querySelectorAll('dialog[open] .modal-actions .btn')].find((b) => b.textContent.startsWith('Undo'));
+      if (!undo) return '4. no Undo button';
+      undo.click();
+      await until(() => /Took back|Couldn/.test(text('.recipe-status')));
+      return '4. undo: "' + text('.recipe-status') + '"; Treble ' + knob('Treble') + '; EDITED ' + (edited() ? 'shown' : 'hidden');
+    `),
+  );
+  return !log.some((l) => /Couldn|no Undo|SHOWN|HIDDEN/.test(l));
+}
+
 /** A hidden window may hand back an old frame; force a repaint and give it a moment first. */
 async function freshCapture(win: BrowserWindow) {
   win.webContents.invalidate();
@@ -335,7 +432,24 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
   }
 }
 
+// One copy at a time: a second one would wait seconds on the first one's profile (a blank window) and two
+// editors would talk to the amp at once. Launching again brings the open window to the front instead.
+// Headless test runs have their own profile and skip this.
+if (!headless && !app.requestSingleInstanceLock()) {
+  console.log('Nextone Editor is already running; switching to that window.');
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  });
+}
+
 app.whenReady().then(async () => {
+  if (!headless && !app.hasSingleInstanceLock()) return;
   setUpPermissions();
   await createWindow();
   app.on('activate', () => {

@@ -34,7 +34,8 @@ The user's sounds took hours to make. Treat the amp's four TONE SETTING slots as
   slot to use. `restore.ts --current` puts the current sound back from a backup.
 5. Read-only checks (connect, read, compare) are always fine.
 
-Headless Electron runs (`NEXTONE_SELFTEST=1`, `NEXTONE_SHOT_DIR=…`, `NEXTONE_UI_*_TEST=1`) use a throwaway
+Headless Electron runs (`NEXTONE_SELFTEST=1`, `NEXTONE_SHOT_DIR=…`, `NEXTONE_UI_*_TEST=1`, `NEXTONE_UI_RECIPES=1`,
+which runs offline) use a throwaway
 profile, so they never touch the real app's library or snapshots. Screenshots of a hidden window can be stale, so
 the UI checks also log the page's content as text.
 
@@ -77,14 +78,21 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
 - `src/lib/library.ts`: library patches = the 18 blocks the official editor uses; BOSS Tone Studio `.tsl`
   import/export (byte-identical round trip).
 - `src/lib/describe.ts`: readable setting names for Compare.
+- `src/lib/recipe.ts`: tone recipes (partial patches, readable JSON with shown-text values), `recipeFromSound`.
+  Built-in recipes are `src/recipes/*.json` (all must parse; names say "in the style of").
 - `src/ui/store.ts`: `AmpStore`, the UI state synced with the amp: coalesced writes, dirty tracking, active-slot
   detection on connect, saved-version baseline, A/B, slots, library.
 - `src/ui/app.ts` (layout), `controls.ts` (knob, dial, fader, switches), `slots.ts` (TONE SETTING sidebar, WRITE),
-  `library.ts` (librarian), `backup.ts` (Backup/Restore, automatic snapshots), `compare.ts`, `dialog.ts`
+  `library.ts` (librarian), `backup.ts` (Backup/Restore, automatic snapshots), `compare.ts`, `recipes.ts`
+  (RECIPES dialog, the user's recipe book, Save my tweaks), `dialog.ts`
 - `electron/main.ts`: grants MIDI only to the app's own page; headless self-test and screenshot helpers.
 
 Amp behaviours worth knowing: it doesn't echo writes, but it reports linked parameters it changes itself; some
-knobs move several parameters; only the 18 "editor" blocks matter (`power_amp_*`, `power_amp_eq_*`, the old
+knobs move several parameters (the front-panel BOOST knob, `ch_special.*_boost`, also sets the boost type and
+gain: writing it together with `*_ch.boost_type` makes them override each other, so recipes never write both; in the
+user's backup a high REVERB knob also went with HALL, unconfirmed); of the 21 boost types in the table the amp
+has only 11 and silently drops writes of the others (`BOOST_TYPES_IGNORED` in display.ts, tested on the amp; the
+first DISTORTION, 11, is ignored, 15 is the real one; no fuzz); only the 18 "editor" blocks matter (`power_amp_*`, `power_amp_eq_*`, the old
 channel EQ and `knob` are legacy duplicates the amp maintains).
 
 ## Status
@@ -104,5 +112,13 @@ Not yet verified or open:
   installed and tried.
 - Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.
-- Planned: tone recipes and an optional "describe the tone" AI box, shared in design with the Katana
-  editor (`../katana-tone-studio`). See `TODO.md`.
+- Tone recipes (`TODO.md`): steps 1 and 2 (format/apply, a library of 67 searchable built-ins) are built. The user
+  has applied recipes on the amp and found them close to the artists. "Did not take" on `lead_ch.boost_type` had
+  two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp doesn't have.
+  The user has also tried the delay-time, tremolo and reverb-heavy recipes: no errors. Still to check: boost type
+  names against the official editor's menu.
+  Tuned built-ins: the user tunes a recipe, saves it with Save my tweaks, exports it, and the file replaces the
+  built-in in `src/recipes/` (drop the "draft" tag). Cliffs of Dover and Master of Puppets are tuned so far. Recipes with an exact delay
+  time or tremolo set those settings directly and leave the DELAY knob alone. All built-ins are untuned drafts
+  (tag "draft"). Next: grow the library toward a few hundred, then the optional AI box, shared in design with the
+  Katana editor (`../katana-tone-studio`).

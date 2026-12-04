@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Smoke on the Water (in the style of Deep Purple)",
+  "notes": "Strat into a loud Marshall-style amp. Play the riff as fourths with your fingers, not a pick. Draft: not yet tuned by ear.",
+  "tags": [
+    "hard rock",
+    "70s",
+    "deep purple",
+    "blackmore",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 60,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "TREBLE BOOST",
+    "lead_ch.booster_gain": 50,
+    "lead_ch.booster_level": 50,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

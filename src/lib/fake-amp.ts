@@ -5,6 +5,7 @@
  */
 
 import type { MidiTransport } from './device';
+import { BOOST_TYPES_IGNORED } from './display';
 import { fromRaw, getParam, iterLeafBlocks, toRaw, type Value } from './params';
 import { buildDt1, CMD_DT1, CMD_RQ1, decodeRaw, encodeRaw, fromSevenBitBytes, KIND_BYTES, toLinear } from './protocol';
 
@@ -15,6 +16,10 @@ export class FakeAmp implements MidiTransport {
   chunk = Infinity;
   private listeners = new Set<(d: number[]) => void>();
   private writeOnly: [number, number][] = [];
+  /** Addresses of every boost_type: like the real amp, writes of types it doesn't have are dropped. */
+  private boostTypeAddrs = new Set(
+    [...iterLeafBlocks()].flatMap((leaf) => leaf.params.filter((p) => p.key === 'boost_type').map((p) => leaf.addr + toLinear(p.offset))),
+  );
 
   static readonly LEVEL = toLinear(0x7f000000);
   static readonly MODE = toLinear(0x7f000001);
@@ -117,7 +122,10 @@ export class FakeAmp implements MidiTransport {
         this.emit(buildDt1(this.deviceId, addr, data));
         return;
       }
-      data.forEach((b, i) => this.mem.set(addr + i, b));
+      data.forEach((b, i) => {
+        if (this.boostTypeAddrs.has(addr + i) && BOOST_TYPES_IGNORED.has(b)) return;
+        this.mem.set(addr + i, b);
+      });
       if (addr === FakeAmp.TONE_SETTING && data.length === 2) {
         // Selecting a TONE SETTING loads that slot into the temporary patch.
         this.copyPatch(`custom${((data[0] << 7) | data[1]) + 1}`, 'temporary');

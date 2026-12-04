@@ -19,6 +19,7 @@ import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, pow
 import { autoSnapshot, openBackupDialog, openRestoreDialog } from './backup';
 import { openCompareDialog } from './compare';
 import { librarySection, PatchLibrary } from './library';
+import { openRecipesDialog, RecipeBook } from './recipes';
 import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
@@ -42,6 +43,7 @@ function row(...children: HTMLElement[]): HTMLElement {
 /** Page block: colored header bar (optional power switch), then a body. */
 function block(store: AmpStore, title: string, tint: Tint, body: HTMLElement[], opts: { sw?: string; grow?: number } = {}): HTMLElement {
   const b = el('section', `block tint-${tint}`);
+  b.dataset.block = title.toLowerCase();
   if (opts.grow) b.style.flexGrow = String(opts.grow);
   const head = el('header', 'block-head');
   if (opts.sw) head.append(powerButton(store, opts.sw, { label: title }));
@@ -83,16 +85,39 @@ const GEQ_BANDS = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k
 
 // ------------------------------------------------------------- front panel
 
-function frontPanel(store: AmpStore, ch: Channel): HTMLElement {
+/** Open a page, optionally scrolled to one of its blocks (by title, e.g. "delay"). */
+type Go = (page: Page, block?: string) => void;
+
+/** A front-panel name that opens the page where it's edited in detail. */
+function panelLink(text: string, title: string, onClick: () => void): HTMLButtonElement {
+  const b = el('button', 'panel-link', text);
+  b.type = 'button';
+  b.title = title;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function frontPanel(store: AmpStore, ch: Channel, go: Go): HTMLElement {
   const s = `temporary.ch_special.${ch}`;
   const K = 50;
   const panel = el('div', 'amp');
   const sections = el('div', 'amp-row');
 
+  const PAGE_OF: Record<string, Page> = { 'PRE AMP': 'preamp', EQUALIZER: 'eq', EFFECT: 'effect', 'POWER AMP': 'poweramp' };
   const section = (title: string, ...content: HTMLElement[]) => {
     const sec = el('div', 'amp-section');
-    sec.append(el('div', 'amp-section-title', title), ...content);
+    const target = PAGE_OF[title];
+    const head = el('div', 'amp-section-title');
+    head.append(target ? panelLink(title, `Open the ${title} page`, () => go(target)) : title);
+    sec.append(head, ...content);
     return sec;
+  };
+  /** Make a knob's name open its block on the EFFECT page (the knob itself keeps working as a knob). */
+  const linkToBlock = (k: HTMLElement, name: string) => {
+    const label = k.querySelector('.control-label');
+    const text = [...(label?.childNodes ?? [])].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+    text?.replaceWith(panelLink(text.textContent ?? '', `Open ${name.toUpperCase()} on the EFFECT page`, () => go('effect', name)));
+    return k;
   };
   const knobs = (...k: HTMLElement[]) => {
     const r = el('div', 'knobs');
@@ -129,9 +154,9 @@ function frontPanel(store: AmpStore, ch: Channel): HTMLElement {
     section(
       'EFFECT',
       knobs(
-        withLed(panelKnob(`${s}_boost`, 'Boost'), ledButton(store, `temporary.${ch}_ch.boost_sw`, { label: 'Boost on/off' })),
-        withLed(panelKnob(`${s}_delay`, 'Delay'), ledButton(store, `temporary.${ch}_v2.effect.effect_sw`, { label: 'Delay on/off' })),
-        withLed(panelKnob(`${s}_reverb`, 'Reverb'), ledButton(store, `temporary.${ch}_v2.effect.reverb_sw`, { label: 'Reverb on/off' })),
+        linkToBlock(withLed(panelKnob(`${s}_boost`, 'Boost'), ledButton(store, `temporary.${ch}_ch.boost_sw`, { label: 'Boost on/off' })), 'boost'),
+        linkToBlock(withLed(panelKnob(`${s}_delay`, 'Delay'), ledButton(store, `temporary.${ch}_v2.effect.effect_sw`, { label: 'Delay on/off' })), 'delay'),
+        linkToBlock(withLed(panelKnob(`${s}_reverb`, 'Reverb'), ledButton(store, `temporary.${ch}_v2.effect.reverb_sw`, { label: 'Reverb on/off' })), 'reverb'),
       ),
     ),
     section(
@@ -397,7 +422,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     chSeg.append(b);
     return b;
   });
-  const pageSeg = el('nav', 'segmented');
+  const pageSeg = el('nav', 'segmented page-tabs');
   pageSeg.setAttribute('role', 'tablist');
   const pageDefs: [Page, string][] = [['preamp', 'PRE AMP'], ['eq', 'EQUALIZER'], ['effect', 'EFFECT'], ['poweramp', 'POWER AMP']];
   const pageButtons = pageDefs.map(([id, label]) => {
@@ -421,6 +446,11 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   compareBtn.type = 'button';
   compareBtn.title = 'See how the current sound differs from its saved version';
   compareBtn.addEventListener('click', () => void openCompareDialog(store, library));
+  const recipes = new RecipeBook();
+  const recipesBtn = el('button', 'btn recipes-btn', 'RECIPES');
+  recipesBtn.type = 'button';
+  recipesBtn.title = 'Apply a tone recipe: only the settings that make a tone change';
+  recipesBtn.addEventListener('click', () => void openRecipesDialog(store, recipes));
   const abBtn = el('button', 'btn ab-btn', 'A/B');
   abBtn.type = 'button';
   abBtn.title = 'Hear the saved version, then switch back to your edits';
@@ -437,9 +467,23 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   edited.title = 'The current sound has changes not saved to a TONE SETTING or the library';
   store.onDirty((d) => (edited.hidden = !d));
   const nameInput = nameField(store, 'temporary.common.name');
-  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, abMsg, chSeg, el('div', 'spacer'), pageSeg);
+  patchbar.append(nameInput, edited, writeBtn, compareBtn, abBtn, recipesBtn, abMsg, chSeg, pageSeg);
 
   const body = el('main', 'body');
+
+  /** Front-panel links: open the page and bring the block into view, briefly highlighted. */
+  const go: Go = (target, blockName) => {
+    page = target;
+    render();
+    if (!blockName) return;
+    const b = body.querySelector<HTMLElement>(`.page [data-block="${blockName}"]`);
+    if (!b) return;
+    b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    b.classList.remove('flash');
+    void b.offsetWidth; // restart the animation if it's already running
+    b.classList.add('flash');
+    b.addEventListener('animationend', () => b.classList.remove('flash'), { once: true });
+  };
 
   const render = () => {
     chButtons.forEach((b, i) => {
@@ -462,7 +506,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
         : menuPage(store)),
     );
     if (page === 'menu') body.replaceChildren(el('h1', 'menu-title', 'SYSTEM SETTINGS'), pageEl);
-    else body.replaceChildren(frontPanel(store, ch), pageEl);
+    else body.replaceChildren(frontPanel(store, ch, go), pageEl);
   };
 
   store.watch('temporary.common.ch_select', (v) => {

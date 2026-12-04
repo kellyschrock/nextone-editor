@@ -12,6 +12,8 @@ export interface Display {
   parse(text: string): number | null;
   /** Labels for selector parameters, indexed by (value - min). */
   options?: readonly string[];
+  /** Selector values the amp ignores when written: still labelled, never offered or parsed. */
+  unsupported?: ReadonlySet<number>;
 }
 
 // ------------------------------------------------------------- label lists
@@ -28,11 +30,15 @@ const BOOST_TYPES = [
   'CLEAN BOOST', 'MID BOOST', 'TREBLE BOOST', 'COMP', 'CRUNCH', 'BLUES DRIVE', 'OVER DRIVE', 'NATURAL OD', 'WARM OD', 'TURBO OD', 'CLASSIC DRIVE',
   'DISTORTION', 'FAT DS', 'DST+', 'GUV DS', 'DISTORTION', 'METAL ZONE', 'METAL DRIVE', "'60S FUZZ", 'VINTAGE BOOST', 'OCT BOOST',
 ];
+/**
+ * Boost types this amp ignores (the write is dropped and the old type stays; tested on the amp). The table is
+ * shared with other models; only 11 types exist here. The first DISTORTION (11) is one of them, the real one is 15.
+ */
+export const BOOST_TYPES_IGNORED: ReadonlySet<number> = new Set([4, 7, 8, 9, 11, 12, 13, 14, 16, 18]);
 export const TUBE_NAMES = ['6V6', '6L6', 'EL84', 'EL34'];
 
 /** Selector labels by parameter key; a function gets the full path for keys whose labels depend on the block. */
 const OPTIONS: Record<string, readonly string[] | ((path: string) => readonly string[])> = {
-  boost_type: BOOST_TYPES,
   tone_type: (path) => (path.includes('.clean_') ? ['BRIGHT 1', 'BRIGHT 2'] : ['FAT1', 'FAT2']),
   tube_select: TUBE_NAMES,
   ch_select: ['CLEAN', 'LEAD'],
@@ -70,17 +76,19 @@ const num = (text: string) => {
   return m ? Number(m[0]) : null;
 };
 
-function optionsDisplay(p: Param, options: readonly string[]): Display {
+function optionsDisplay(p: Param, options: readonly string[], unsupported?: ReadonlySet<number>): Display {
+  const offered = options.map((o, j) => [o.toUpperCase(), p.min + j] as const).filter(([, v]) => !unsupported?.has(v));
   return {
     options,
+    ...(unsupported ? { unsupported } : {}),
     format: (v) => options[v - p.min] ?? String(v),
     parse: (text) => {
       const t = text.trim().toUpperCase();
-      const i = options.findIndex((o) => o.toUpperCase() === t);
-      if (i >= 0) return p.min + i;
+      const exact = offered.find(([o]) => o === t);
+      if (exact) return exact[1];
       // Unambiguous prefix, e.g. "tape" -> TAPE ECHO
-      const hits = options.map((o, j) => [o.toUpperCase(), j] as const).filter(([o]) => o.startsWith(t));
-      return t && hits.length === 1 ? p.min + hits[0][1] : null;
+      const hits = offered.filter(([o]) => o.startsWith(t));
+      return t && hits.length === 1 ? hits[0][1] : null;
     },
   };
 }
@@ -98,6 +106,7 @@ function numberDisplay(p: Param, format: (v: number) => string, toValue: (n: num
 function build(path: string, p: Param): Display {
   const key = path.slice(path.lastIndexOf('.') + 1);
 
+  if (key === 'boost_type') return optionsDisplay(p, BOOST_TYPES, BOOST_TYPES_IGNORED);
   const opt = OPTIONS[key];
   if (opt) return optionsDisplay(p, typeof opt === 'function' ? opt(path) : opt);
   if (p.min === 0 && p.max === 1 && (key.endsWith('_sw') || OFF_ON_KEYS.has(key))) return optionsDisplay(p, OFF_ON);

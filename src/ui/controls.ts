@@ -522,10 +522,12 @@ export function toneStack(store: AmpStore, ch: 'clean' | 'lead'): HTMLElement {
 /** Dropdown for named choices. */
 export function select(store: AmpStore, path: string, opts: { label: string }): HTMLElement {
   const root = el('label', 'control select');
-  const options = displayFor(path).options ?? [];
+  const d = displayFor(path);
+  const options = d.options ?? [];
   const min = getParam(path).param.min;
   const sel = el('select');
   options.forEach((text, i) => {
+    if (d.unsupported?.has(min + i)) return; // the amp ignores these
     const o = el('option', undefined, text);
     o.value = String(min + i);
     sel.append(o);

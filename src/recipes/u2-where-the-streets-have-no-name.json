@@ -1,0 +1,38 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Where the Streets Have No Name (in the style of U2)",
+  "notes": "Chimey EL84 tone with a dotted-eighth delay. Strat-type, bridge pickup, play straight eighths and let the delay fill in. Set the delay time to your tempo (dotted eighth: 45000 ÷ BPM ms). Draft: not yet tuned by ear.",
+  "tags": [
+    "rock",
+    "80s",
+    "u2",
+    "the edge",
+    "delay",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 25,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 40,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 65,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL84",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "SDE-3000",
+    "lead_v2.effect.delay_time": "357 ms",
+    "lead_v2.effect.delay_feedback": 35,
+    "lead_v2.effect.delay_level": 75,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 30,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

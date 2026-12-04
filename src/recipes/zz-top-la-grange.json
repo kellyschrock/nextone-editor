@@ -1,0 +1,31 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "La Grange (in the style of ZZ Top)",
+  "notes": "Fat, gritty Texas boogie. Humbucker on the bridge, pinch harmonics, and play with a thick pick or a coin. Draft: not yet tuned by ear.",
+  "tags": [
+    "blues rock",
+    "70s",
+    "zz top",
+    "billy gibbons",
+    "boogie",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 55,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 65,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}
