@@ -121,5 +121,5 @@ Not yet verified or open:
   ~12 ms, feedback 0, modulation on with high depth (tag "chorus").
   The JSON files in `src/recipes/` are the source of truth; edit them directly. When the user tunes one, they save
   it with Save my tweaks and export it, and the file replaces the built-in (notes end "Tuned by ear on the amp.").
-  Tuned so far: Cliffs of Dover, Master of Puppets. Next: grow the library toward a few hundred, then the optional
-  AI box, shared in design with the Katana editor (`../katana-tone-studio`).
+  Tuned so far: Cliffs of Dover, Master of Puppets. Next: grow the library toward a few hundred. The "Ask AI" box is
+  tabled (design in `TODO.md`). Recipes for the Katana editor (`../katana-tone-studio`) should share the design.

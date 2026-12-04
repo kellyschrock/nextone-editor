@@ -21,15 +21,25 @@ Steps, in order:
    sound right on the amp as drafted (user, 2026-12-04), so none are marked draft; the user updates ones they
    tune (Save my tweaks, export). Next: grow toward a few hundred. Our own content only: no BOSS presets; label
    them "in the style of" so nothing suggests an artist's endorsement.
-3. **Optional "Ask AI" for anything the library lacks.** Send the text plus a compact description of the
-   tone settings (names, ranges, labels from the parameter table); the model must answer in a fixed recipe
-   format (structured output); validate every value before applying. Off by default. Ways to run it:
-   - the user's own API key (pay per use, no subscription; a Claude Pro/ChatGPT plan doesn't include API
-     access). Estimated 2-5 cents a request on a top model (not measured); try a smaller model for cost.
-     In Electron, call it from the main process and keep the key in `safeStorage`.
-   - a local model (Ollama etc.): free and private, but a large download and weaker knowledge of rigs.
-   - a hosted proxy with our key: seamless for users, but we pay and must run and protect it. Avoid unless
-     funded.
+3. **Optional "Ask AI" for anything the library lacks.** *Tabled (2026-12-04): a later feature if the app gains
+   traction.* Off by default. Worked out so far:
+   - **How users pay:** their own Claude API key (Claude Console, prepaid credit, pay per request; a claude.ai
+     subscription doesn't include API access). Desktop app only at first: call the API from Electron's main
+     process, keep the key encrypted with `safeStorage`, never in the page. Settings: key, model, test button.
+   - **Prompt:** generated from the parameter table so it always matches the code: every recipe setting with its
+     labels or range (the 11 real boost types only), plus the amp's quirks (no BOOST knob with a type, no fuzz,
+     DELAY knob or exact delay time but not both, chorus from the SDE-3000 delay) and a few tuned recipes as
+     examples. About 9,000 tokens; cache it (it's the same every request).
+   - **Answer format:** structured output (`output_config.format`) as `{name, notes, tags, settings: [{key, value}]}`
+     with `key` an enum of the recipe keys (a settings array, because strict schemas can't have open-ended object
+     keys). Then the normal `parseRecipe` checks; on failure send the errors back once, then give up with a message.
+   - **UI:** a "Describe a tone" box in RECIPES, after the library search; the result is a recipe marked AI with
+     Apply, details, Undo and Save my tweaks like any other.
+   - **Cost** (estimated from list prices, not measured): Sonnet 5.5 ~2-4 cents a request, Opus 5.5 ~5-8 cents,
+     Haiku 5.5 well under a cent (may know less about rigs). Before building, run ~12 real prompts on Sonnet and
+     Haiku (well under $1), import the answers and listen, then pick the default model.
+   - Alternatives: a local model (Ollama: free and private, but a large download and weaker knowledge of rigs)
+     could sit behind the same box later; a hosted proxy with our key (we pay, must run a server): avoid.
 
 ## ~~Front panel labels jump to their page~~ (done)
 
