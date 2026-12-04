@@ -117,7 +117,8 @@ Not yet verified or open:
   `lead_ch.boost_type` had two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp
   doesn't have. Delay-time, tremolo and reverb-heavy recipes work on the amp. Still to check: boost type names
   against the official editor's menu. Recipes with an exact delay time or tremolo set those settings directly and
-  leave the DELAY knob alone.
+  leave the DELAY knob alone. Chorus (the amp has none) is the delay set up as one, the user's trick: SDE-3000,
+  ~12 ms, feedback 0, modulation on with high depth (tag "chorus").
   The JSON files in `src/recipes/` are the source of truth; edit them directly. When the user tunes one, they save
   it with Save my tweaks and export it, and the file replaces the built-in (notes end "Tuned by ear on the amp.").
   Tuned so far: Cliffs of Dover, Master of Puppets. Next: grow the library toward a few hundred, then the optional

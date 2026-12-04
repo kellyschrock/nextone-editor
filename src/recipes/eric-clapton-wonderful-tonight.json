@@ -2,12 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Wonderful Tonight (in the style of Eric Clapton)",
-  "notes": "Soft, round lead with a little room. Strat, neck pickup; a touch of chorus adds the shimmer.",
+  "notes": "Soft, round lead with a little room. Strat, neck pickup, with a touch of chorus. The delay is set up as a chorus: SDE-3000 with a very short time and lots of modulation.",
   "tags": [
     "rock",
     "ballad",
     "70s",
-    "clapton"
+    "clapton",
+    "chorus"
   ],
   "settings": {
     "common.ch_select": "LEAD",
@@ -22,7 +23,15 @@
     "lead_ch.tube_select": "6L6",
     "lead_ch.tone_sw": "OFF",
     "lead_ch.boost_sw": "OFF",
-    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "SDE-3000",
+    "lead_v2.effect.delay_time": "12 ms",
+    "lead_v2.effect.delay_feedback": 0,
+    "lead_v2.effect.delay_level": 60,
+    "lead_v2.effect.delay_mod_sw": "ON",
+    "lead_v2.effect.delay_mod_rate": 30,
+    "lead_v2.effect.delay_mod_depth": 50,
     "lead_v2.effect.reverb_sw": "ON",
     "lead_v2.effect.reverb_type": "PLATE",
     "ch_special.lead_reverb": 35,

@@ -2,12 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Tom Sawyer (in the style of Rush)",
-  "notes": "Wide, bright crunch with a little delay. Strat-type or ES-335, bridge pickup. A chorus pedal gets the rest.",
+  "notes": "Wide, bright crunch with chorus. Strat-type or ES-335, bridge pickup. The delay is set up as a chorus: SDE-3000 with a very short time and lots of modulation.",
   "tags": [
     "progressive rock",
     "80s",
     "rush",
-    "alex lifeson"
+    "alex lifeson",
+    "chorus"
   ],
   "settings": {
     "common.ch_select": "LEAD",
@@ -24,8 +25,13 @@
     "lead_ch.boost_sw": "OFF",
     "lead_v2.effect.effect_sw": "ON",
     "lead_v2.effect.effect_type": "DELAY",
-    "lead_v2.effect.delay_type": "ANALOG",
-    "ch_special.lead_delay": 25,
+    "lead_v2.effect.delay_type": "SDE-3000",
+    "lead_v2.effect.delay_time": "12 ms",
+    "lead_v2.effect.delay_feedback": 0,
+    "lead_v2.effect.delay_level": 80,
+    "lead_v2.effect.delay_mod_sw": "ON",
+    "lead_v2.effect.delay_mod_rate": 25,
+    "lead_v2.effect.delay_mod_depth": 60,
     "lead_v2.effect.reverb_sw": "ON",
     "lead_v2.effect.reverb_type": "HALL",
     "ch_special.lead_reverb": 30,
