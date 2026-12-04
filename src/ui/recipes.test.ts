@@ -25,6 +25,8 @@ describe('built-in recipes', () => {
     const r = parseRecipe(readFileSync(new URL(f, dir), 'utf8'), true);
     expect(r.notes, 'every recipe tells the player how to play it').not.toBe('');
     expect(r.name).toMatch(/in the style of/); // never suggests it is the artist's own
+    // The BOOST knob picks the boost type on the amp: built-ins set the type, gain and level instead.
+    expect(Object.keys(r.settings).filter((k) => /^ch_special\.(clean|lead)_boost$/.test(k))).toEqual([]);
   });
 
   it('all ship with the app', () => {

@@ -127,11 +127,12 @@ export function isChannelKey(key: string, ch: Channel): boolean {
  * A recipe from the current sound: every setting of channel `ch` (and the
  * channel selector set to it). The other channel, the patch name and the
  * channel volume are left out, so applying a recipe never jumps in loudness.
+ * So is the BOOST knob: the boost type, gain and level already say what it does.
  */
 export function recipeFromSound(values: Record<string, Value>, ch: Channel, name: string, notes = '', tags: string[] = []): Recipe {
   const settings: Record<string, Value> = {};
   for (const k of RECIPE_KEYS) {
-    if (!isChannelKey(k, ch) || k === `ch_special.${ch}_vol`) continue;
+    if (!isChannelKey(k, ch) || k === `ch_special.${ch}_vol` || k === `ch_special.${ch}_boost`) continue;
     if (!(k in values)) throw new RecipeError(`missing setting ${k}`);
     settings[k] = values[k];
   }
@@ -139,7 +140,20 @@ export function recipeFromSound(values: Record<string, Value>, ch: Channel, name
   return { id: newId(), name: name.trim(), notes, tags, settings };
 }
 
+/**
+ * The settings to write. The front-panel BOOST knob also picks the boost type
+ * (and gain) on the amp, so writing both the knob and a type makes them
+ * override each other ("did not take"). When a type is given, the knob is left
+ * out: the type with its gain and level settings says it all.
+ */
+export function settingsToApply(settings: Record<string, Value>): Record<string, Value> {
+  const out = { ...settings };
+  for (const ch of ['clean', 'lead'] as const) if (`${ch}_ch.boost_type` in out) delete out[`ch_special.${ch}_boost`];
+  return out;
+}
+
 /** Settings the recipe would change in `current`, in editor order. */
 export function recipeChanges(current: Record<string, Value>, recipe: Recipe): string[] {
-  return LIBRARY_KEYS.filter((k) => k in recipe.settings && current[k] !== recipe.settings[k]);
+  const settings = settingsToApply(recipe.settings);
+  return LIBRARY_KEYS.filter((k) => k in settings && current[k] !== settings[k]);
 }

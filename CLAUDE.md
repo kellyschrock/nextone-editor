@@ -88,7 +88,9 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
 - `electron/main.ts`: grants MIDI only to the app's own page; headless self-test and screenshot helpers.
 
 Amp behaviours worth knowing: it doesn't echo writes, but it reports linked parameters it changes itself; some
-knobs move several parameters; only the 18 "editor" blocks matter (`power_amp_*`, `power_amp_eq_*`, the old
+knobs move several parameters (the front-panel BOOST knob, `ch_special.*_boost`, also sets the boost type and
+gain: writing it together with `*_ch.boost_type` makes them override each other, so recipes never write both; in the
+user's backup a high REVERB knob also went with HALL, unconfirmed); only the 18 "editor" blocks matter (`power_amp_*`, `power_amp_eq_*`, the old
 channel EQ and `knob` are legacy duplicates the amp maintains).
 
 ## Status
@@ -109,8 +111,8 @@ Not yet verified or open:
 - Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.
 - Tone recipes (`TODO.md`): steps 1 and 2 (format/apply, a library of 67 searchable built-ins) are built. The user
-  has applied recipes on the amp and found them close to the artists; not yet confirmed whether any reported
-  settings that "did not take" (front-panel delay/reverb knobs move linked settings). Recipes with an exact delay
+  has applied recipes on the amp and found them close to the artists. "Did not take" on `lead_ch.boost_type`
+  (BOOST knob vs type) is fixed in code but not yet re-checked on the amp. Recipes with an exact delay
   time or tremolo set those settings directly and leave the DELAY knob alone. All built-ins are untuned drafts
   (tag "draft"). Next: grow the library toward a few hundred, then the optional AI box, shared in design with the
   Katana editor (`../katana-tone-studio`).

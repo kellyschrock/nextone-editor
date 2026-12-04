@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FakeAmp } from './fake-amp';
 import { LIBRARY_KEYS } from './library';
 import { getParam, type Value } from './params';
-import { isChannelKey, parseRecipe, parseSetting, RECIPE_FORMAT, RECIPE_KEYS, recipeChanges, recipeFromSound, RecipeError, settingText, toRecipeFile } from './recipe';
+import { isChannelKey, parseRecipe, parseSetting, RECIPE_FORMAT, RECIPE_KEYS, recipeChanges, recipeFromSound, RecipeError, settingsToApply, settingText, toRecipeFile } from './recipe';
 
 const file = (settings: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
   JSON.stringify({ format: RECIPE_FORMAT, version: 1, name: 'Test', settings, ...extra });
@@ -85,6 +85,8 @@ describe('recipes', () => {
     expect(r.settings['common.ch_select']).toBe(1); // selects the recipe's channel
     expect('common.name' in r.settings).toBe(false);
     expect('ch_special.lead_vol' in r.settings).toBe(false); // loudness stays where the player set it
+    expect('ch_special.lead_boost' in r.settings).toBe(false); // the knob would fight the boost type
+    expect('lead_ch.boost_type' in r.settings).toBe(true);
     expect(Object.keys(r.settings).some((k) => k.includes('clean'))).toBe(false);
     for (const k of ['ch_special.lead_gain', 'lead_ch.eq_low_gain', 'lead_v2.effect.reverb_time', 'lead_tube_el34.sag', 'lead_v2.pre_eq.type']) {
       expect(RECIPE_KEYS.has(k), k).toBe(true);
@@ -96,5 +98,13 @@ describe('recipes', () => {
   it('lists what a recipe would change', () => {
     const r = parseRecipe(file({ 'ch_special.lead_gain': 70, 'ch_special.lead_bass': 50 }));
     expect(recipeChanges({ 'ch_special.lead_gain': 40, 'ch_special.lead_bass': 50 }, r)).toEqual(['ch_special.lead_gain']);
+  });
+
+  it('leaves out the BOOST knob when a boost type is given (on the amp the knob picks the type)', () => {
+    const both = { 'lead_ch.boost_type': 6, 'ch_special.lead_boost': 70, 'ch_special.clean_boost': 40 };
+    expect(settingsToApply(both)).toEqual({ 'lead_ch.boost_type': 6, 'ch_special.clean_boost': 40 });
+    expect(both['ch_special.lead_boost']).toBe(70); // the recipe itself is unchanged
+    const r = parseRecipe(file({ 'lead_ch.boost_type': 'OVER DRIVE', 'ch_special.lead_boost': 70 }));
+    expect(recipeChanges({ 'lead_ch.boost_type': 0, 'ch_special.lead_boost': 10 }, r)).toEqual(['lead_ch.boost_type']);
   });
 });

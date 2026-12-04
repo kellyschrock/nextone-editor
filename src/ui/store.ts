@@ -15,7 +15,7 @@ import { type MidiTransport, Nextone, type NextoneOptions } from '../lib/device'
 import { applyValues, readBlock } from '../lib/backup';
 import { LIBRARY_KEYS, type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
 import { findLeaves, PARAMS, type Value } from '../lib/params';
-import type { Recipe } from '../lib/recipe';
+import { type Recipe, settingsToApply } from '../lib/recipe';
 
 export type Status =
   | { state: 'offline' }
@@ -468,7 +468,8 @@ export class AmpStore {
   async applyRecipe(recipe: Recipe, progress?: (m: string) => void): Promise<number> {
     await this.leaveAb();
     await this.settled();
-    const keys = Object.keys(recipe.settings);
+    const settings = settingsToApply(recipe.settings);
+    const keys = Object.keys(settings);
     const before = this.temporarySnapshot();
     const undo = { name: recipe.name, values: Object.fromEntries(keys.map((k) => [k, before[k]])), dirty: this._dirty, baseline: this._baseline };
     const remember = () => {
@@ -479,7 +480,7 @@ export class AmpStore {
     let changed: number;
     if (this.amp) {
       try {
-        changed = await this.withAmp((amp) => applyValues(amp, 'temporary', recipe.settings, `Applying “${recipe.name}”`, progress));
+        changed = await this.withAmp((amp) => applyValues(amp, 'temporary', settings, `Applying “${recipe.name}”`, progress));
       } catch (e) {
         // Partly applied (some settings didn't take): still an edit, and still undoable.
         const now = this.temporarySnapshot();
@@ -487,8 +488,8 @@ export class AmpStore {
         throw e;
       }
     } else {
-      changed = keys.filter((k) => before[k] !== recipe.settings[k]).length;
-      for (const k of keys) this.apply(`temporary.${k}`, recipe.settings[k]);
+      changed = keys.filter((k) => before[k] !== settings[k]).length;
+      for (const k of keys) this.apply(`temporary.${k}`, settings[k]);
     }
     if (changed) remember();
     return changed;
