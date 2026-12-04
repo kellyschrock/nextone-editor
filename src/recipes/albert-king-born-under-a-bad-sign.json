@@ -1,0 +1,30 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Born Under a Bad Sign (in the style of Albert King)",
+  "notes": "Biting, clean-ish blues with big bends. Any guitar, bridge pickup; bend hard and let the notes hang.",
+  "tags": [
+    "blues",
+    "60s",
+    "albert king"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 30,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 48,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 20,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

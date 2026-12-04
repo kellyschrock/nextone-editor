@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "You Really Got Me (in the style of The Kinks)",
-  "notes": "Torn, fuzzy power chords: a small British amp with the speaker cone slashed. Bridge pickup, power chords only. All amp, no pedal. Draft: not yet tuned by ear.",
+  "notes": "Torn, fuzzy power chords: a small British amp with the speaker cone slashed. Bridge pickup, power chords only. All amp, no pedal.",
   "tags": [
     "british invasion",
     "60s",
     "fuzz",
-    "garage",
-    "draft"
+    "garage"
   ],
   "settings": {
     "common.ch_select": "LEAD",

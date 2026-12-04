@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Layla (in the style of Derek and the Dominos)",
-  "notes": "Raw, overdriven small-amp tone. Strat or Les Paul, bridge pickup. Push the riff. Draft: not yet tuned by ear.",
+  "notes": "Raw, overdriven small-amp tone. Strat or Les Paul, bridge pickup. Push the riff.",
   "tags": [
     "blues rock",
     "70s",
     "clapton",
-    "duane allman",
-    "draft"
+    "duane allman"
   ],
   "settings": {
     "common.ch_select": "LEAD",

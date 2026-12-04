@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Purple Haze (in the style of Jimi Hendrix)",
-  "notes": "Fuzz into a loud Marshall-style amp. Strat, neck or bridge pickup. Roll the guitar volume back to clean the fuzz up; full up for the solo. This amp has no fuzz: OCT BOOST (an octave fuzz, as on the solo) stands in. Draft: not yet tuned by ear.",
+  "notes": "Fuzz into a loud Marshall-style amp. Strat, neck or bridge pickup. Roll the guitar volume back to clean the fuzz up; full up for the solo. This amp has no fuzz: OCT BOOST (an octave fuzz, as on the solo) stands in.",
   "tags": [
     "psychedelic",
     "60s",
     "fuzz",
-    "hendrix",
-    "draft"
+    "hendrix"
   ],
   "settings": {
     "common.ch_select": "LEAD",

@@ -2,14 +2,14 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Message in a Bottle (in the style of The Police)",
-  "notes": "Clean and bright with some repeats. Tele or Strat, bridge or middle pickup, arpeggiate the stretched chords. A chorus pedal in front completes it. Draft: not yet tuned by ear.",
+  "notes": "Clean and bright with chorus. Tele or Strat, bridge or middle pickup, arpeggiate the stretched chords. The delay is set up as a chorus: SDE-3000 with a very short time and lots of modulation.",
   "tags": [
     "new wave",
     "70s",
     "clean",
     "police",
     "andy summers",
-    "draft"
+    "chorus"
   ],
   "settings": {
     "common.ch_select": "CLEAN",
@@ -25,8 +25,13 @@
     "clean_ch.boost_sw": "OFF",
     "clean_v2.effect.effect_sw": "ON",
     "clean_v2.effect.effect_type": "DELAY",
-    "clean_v2.effect.delay_type": "ANALOG",
-    "ch_special.clean_delay": 35,
+    "clean_v2.effect.delay_type": "SDE-3000",
+    "clean_v2.effect.delay_time": "12 ms",
+    "clean_v2.effect.delay_feedback": 0,
+    "clean_v2.effect.delay_level": 90,
+    "clean_v2.effect.delay_mod_sw": "ON",
+    "clean_v2.effect.delay_mod_rate": 30,
+    "clean_v2.effect.delay_mod_depth": 70,
     "clean_v2.effect.reverb_sw": "ON",
     "clean_v2.effect.reverb_type": "PLATE",
     "ch_special.clean_reverb": 30,

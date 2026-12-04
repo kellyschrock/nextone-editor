@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Iron Man (in the style of Black Sabbath)",
-  "notes": "Thick, dark and loud: a treble booster into a cranked British amp. SG-style humbucker, bridge pickup. Let the chords ring. Draft: not yet tuned by ear.",
+  "notes": "Thick, dark and loud: a treble booster into a cranked British amp. SG-style humbucker, bridge pickup. Let the chords ring.",
   "tags": [
     "heavy metal",
     "70s",
     "sabbath",
     "iommi",
-    "doom",
-    "draft"
+    "doom"
   ],
   "settings": {
     "common.ch_select": "LEAD",

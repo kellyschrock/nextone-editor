@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Panama (in the style of Van Halen)",
-  "notes": "The mid-80s Van Halen tone: tighter and more gain than the early records, still Marshall-flavoured. Bridge humbucker. Dig in on the open-string chords. Draft: not yet tuned by ear.",
+  "notes": "The mid-80s Van Halen tone: tighter and more gain than the early records, still Marshall-flavoured. Bridge humbucker. Dig in on the open-string chords.",
   "tags": [
     "hard rock",
     "80s",
     "van halen",
     "evh",
-    "eddie",
-    "draft"
+    "eddie"
   ],
   "settings": {
     "common.ch_select": "LEAD",

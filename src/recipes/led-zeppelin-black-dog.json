@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Black Dog (in the style of Led Zeppelin)",
-  "notes": "Thick, compressed crunch. Les Paul, bridge pickup. The riff is staccato: mute between the notes. Draft: not yet tuned by ear.",
+  "notes": "Thick, compressed crunch. Les Paul, bridge pickup. The riff is staccato: mute between the notes.",
   "tags": [
     "hard rock",
     "70s",
     "zeppelin",
-    "jimmy page",
-    "draft"
+    "jimmy page"
   ],
   "settings": {
     "common.ch_select": "LEAD",

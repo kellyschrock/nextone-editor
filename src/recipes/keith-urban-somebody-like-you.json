@@ -1,0 +1,36 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Somebody Like You (in the style of Keith Urban)",
+  "notes": "Modern country: shimmering, lightly driven, with delay. Tele or Strat, middle or bridge pickup.",
+  "tags": [
+    "country",
+    "00s",
+    "keith urban"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 28,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 48,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 58,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "COMP",
+    "lead_ch.comp_sustain": 30,
+    "lead_ch.comp_level": 50,
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "ANALOG",
+    "ch_special.lead_delay": 25,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 25,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Hotel California solo (in the style of Eagles)",
-  "notes": "Smooth, mid-rich lead with a little delay. Les Paul or Strat, bridge pickup. Draft: not yet tuned by ear.",
+  "notes": "Smooth, mid-rich lead with a little delay. Les Paul or Strat, bridge pickup.",
   "tags": [
     "rock",
     "70s",
     "eagles",
-    "solo",
-    "draft"
+    "solo"
   ],
   "settings": {
     "common.ch_select": "LEAD",

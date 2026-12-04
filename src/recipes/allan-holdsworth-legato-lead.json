@@ -1,0 +1,37 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Legato lead (in the style of Allan Holdsworth)",
+  "notes": "Liquid, compressed, horn-like lead with delay and room. Humbucker, neck pickup, legato instead of picking.",
+  "tags": [
+    "fusion",
+    "80s",
+    "allan holdsworth",
+    "instrumental"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 52,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 52,
+    "ch_special.lead_presence": 50,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "OVER DRIVE",
+    "lead_ch.booster_gain": 30,
+    "lead_ch.booster_level": 50,
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "ANALOG",
+    "ch_special.lead_delay": 30,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 40,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

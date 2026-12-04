@@ -1,0 +1,30 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "House of the Rising Sun (in the style of The Animals)",
+  "notes": "Arpeggiated chords on a lightly broken-up EL84 amp. Bridge or neck pickup, let every note ring.",
+  "tags": [
+    "british invasion",
+    "60s",
+    "the animals"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 30,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 58,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL84",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 25,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

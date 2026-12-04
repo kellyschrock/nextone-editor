@@ -1,0 +1,29 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Barracuda (in the style of Heart)",
+  "notes": "Galloping hard-rock crunch. Bridge pickup, palm-muted gallop; a phaser pedal finishes it.",
+  "tags": [
+    "hard rock",
+    "70s",
+    "heart",
+    "nancy wilson"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 65,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 58,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

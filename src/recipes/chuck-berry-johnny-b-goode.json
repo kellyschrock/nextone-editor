@@ -2,12 +2,11 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Johnny B. Goode (in the style of Chuck Berry)",
-  "notes": "A small amp just breaking up. Hollow-body humbuckers on the bridge pickup, double-stops with a pick, plenty of attack. Draft: not yet tuned by ear.",
+  "notes": "A small amp just breaking up. Hollow-body humbuckers on the bridge pickup, double-stops with a pick, plenty of attack.",
   "tags": [
     "rock and roll",
     "50s",
-    "crunch",
-    "draft"
+    "crunch"
   ],
   "settings": {
     "common.ch_select": "LEAD",

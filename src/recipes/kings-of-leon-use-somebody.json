@@ -1,0 +1,36 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Use Somebody (in the style of Kings of Leon)",
+  "notes": "Atmospheric, lightly driven, with a dotted-eighth delay. Bridge pickup, let the notes ring. Set the delay to your tempo (dotted eighth: 45000 ÷ BPM ms).",
+  "tags": [
+    "indie",
+    "00s",
+    "kings of leon",
+    "delay"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 30,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 48,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 58,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "SDE-3000",
+    "lead_v2.effect.delay_time": "450 ms",
+    "lead_v2.effect.delay_feedback": 35,
+    "lead_v2.effect.delay_level": 60,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 40,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

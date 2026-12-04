@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Welcome to the Jungle (in the style of Guns N' Roses)",
-  "notes": "Aggressive hot-rodded British crunch. Les Paul, bridge pickup. Draft: not yet tuned by ear.",
+  "notes": "Aggressive hot-rodded British crunch. Les Paul, bridge pickup.",
   "tags": [
     "hard rock",
     "80s",
     "guns n roses",
     "gnr",
-    "slash",
-    "draft"
+    "slash"
   ],
   "settings": {
     "common.ch_select": "LEAD",

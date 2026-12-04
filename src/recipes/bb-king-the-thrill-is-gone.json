@@ -2,12 +2,11 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "The Thrill Is Gone (in the style of B.B. King)",
-  "notes": "Clean-ish, round, with a touch of hair. Semi-hollow humbucker guitar, neck or both pickups. Fast, narrow vibrato; fewer notes. Draft: not yet tuned by ear.",
+  "notes": "Clean-ish, round, with a touch of hair. Semi-hollow humbucker guitar, neck or both pickups. Fast, narrow vibrato; fewer notes.",
   "tags": [
     "blues",
     "60s",
-    "bb king",
-    "draft"
+    "bb king"
   ],
   "settings": {
     "common.ch_select": "LEAD",

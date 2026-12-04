@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Bo Diddley (in the style of Bo Diddley)",
-  "notes": "Deep, choppy amp tremolo with reverb. Bridge pickup, strummed hard in the Bo Diddley rhythm. Draft: not yet tuned by ear.",
+  "notes": "Deep, choppy amp tremolo with reverb. Bridge pickup, strummed hard in the Bo Diddley rhythm.",
   "tags": [
     "rock and roll",
     "50s",
     "clean",
-    "tremolo",
-    "draft"
+    "tremolo"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

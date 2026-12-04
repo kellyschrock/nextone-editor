@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Comfortably Numb solo (in the style of Pink Floyd)",
-  "notes": "Strat, bridge pickup (or bridge + neck). Smooth, singing sustain with a long delay and a big hall behind it. Turn SOLO on for the solo if you need more level. Draft: not yet tuned by ear.",
+  "notes": "Strat, bridge pickup (or bridge + neck). Smooth, singing sustain with a long delay and a big hall behind it. Turn SOLO on for the solo if you need more level.",
   "tags": [
     "lead",
     "70s",
     "solo",
-    "gilmour",
-    "draft"
+    "gilmour"
   ],
   "settings": {
     "common.ch_select": "LEAD",

@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Paranoid (in the style of Black Sabbath)",
-  "notes": "Fast and gritty: treble booster into a loud amp, a bit brighter than Iron Man. Bridge humbucker, all downstrokes. Draft: not yet tuned by ear.",
+  "notes": "Fast and gritty: treble booster into a loud amp, a bit brighter than Iron Man. Bridge humbucker, all downstrokes.",
   "tags": [
     "heavy metal",
     "70s",
     "sabbath",
-    "iommi",
-    "draft"
+    "iommi"
   ],
   "settings": {
     "common.ch_select": "LEAD",

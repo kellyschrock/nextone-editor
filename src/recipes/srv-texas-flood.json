@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Texas Flood (in the style of Stevie Ray Vaughan)",
-  "notes": "Slow blues: a loud American amp pushed by an overdrive. Strat, neck pickup, heavy strings, hard attack. Draft: not yet tuned by ear.",
+  "notes": "Slow blues: a loud American amp pushed by an overdrive. Strat, neck pickup, heavy strings, hard attack.",
   "tags": [
     "blues",
     "80s",
     "srv",
     "texas",
-    "slow blues",
-    "draft"
+    "slow blues"
   ],
   "settings": {
     "common.ch_select": "LEAD",

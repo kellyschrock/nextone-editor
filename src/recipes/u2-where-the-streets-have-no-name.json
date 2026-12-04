@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Where the Streets Have No Name (in the style of U2)",
-  "notes": "Chimey EL84 tone with a dotted-eighth delay. Strat-type, bridge pickup, play straight eighths and let the delay fill in. Set the delay time to your tempo (dotted eighth: 45000 ÷ BPM ms). Draft: not yet tuned by ear.",
+  "notes": "Chimey EL84 tone with a dotted-eighth delay. Strat-type, bridge pickup, play straight eighths and let the delay fill in. Set the delay time to your tempo (dotted eighth: 45000 ÷ BPM ms).",
   "tags": [
     "rock",
     "80s",
     "u2",
     "the edge",
-    "delay",
-    "draft"
+    "delay"
   ],
   "settings": {
     "common.ch_select": "LEAD",

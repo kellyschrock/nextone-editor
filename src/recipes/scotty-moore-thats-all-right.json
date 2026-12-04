@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "That's All Right (in the style of Scotty Moore)",
-  "notes": "Rockabilly slapback: one quick repeat, no feedback, on a small clean amp. Hollow body or Tele, bridge pickup. Thumbpick and fingers, alternating bass and chords. Draft: not yet tuned by ear.",
+  "notes": "Rockabilly slapback: one quick repeat, no feedback, on a small clean amp. Hollow body or Tele, bridge pickup. Thumbpick and fingers, alternating bass and chords.",
   "tags": [
     "rockabilly",
     "50s",
     "clean",
     "slapback",
-    "elvis",
-    "draft"
+    "elvis"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

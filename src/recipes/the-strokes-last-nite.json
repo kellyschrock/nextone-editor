@@ -1,0 +1,28 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Last Nite (in the style of The Strokes)",
+  "notes": "Thin, bright, gritty and dry. Strat, bridge pickup, tight downstrokes. Cut the bass, keep the bite.",
+  "tags": [
+    "indie",
+    "00s",
+    "the strokes"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 40,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 40,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 62,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

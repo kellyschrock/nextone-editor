@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Misirlou (in the style of Dick Dale)",
-  "notes": "Surf: a loud, very clean amp with lots of spring reverb. Strat, bridge pickup, heavy strings, fast tremolo picking close to the bridge. Draft: not yet tuned by ear.",
+  "notes": "Surf: a loud, very clean amp with lots of spring reverb. Strat, bridge pickup, heavy strings, fast tremolo picking close to the bridge.",
   "tags": [
     "surf",
     "60s",
     "clean",
-    "spring",
-    "draft"
+    "spring"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

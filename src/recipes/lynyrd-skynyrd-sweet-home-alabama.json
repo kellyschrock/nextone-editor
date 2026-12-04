@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Sweet Home Alabama (in the style of Lynyrd Skynyrd)",
-  "notes": "Light crunch with plenty of sparkle. Strat or Les Paul, middle or neck pickup, let the open strings ring. Draft: not yet tuned by ear.",
+  "notes": "Light crunch with plenty of sparkle. Strat or Les Paul, middle or neck pickup, let the open strings ring.",
   "tags": [
     "southern rock",
     "70s",
     "skynyrd",
-    "crunch",
-    "draft"
+    "crunch"
   ],
   "settings": {
     "common.ch_select": "LEAD",

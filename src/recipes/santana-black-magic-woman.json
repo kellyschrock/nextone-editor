@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Black Magic Woman (in the style of Santana)",
-  "notes": "Singing, sustaining lead: a hot American amp with lots of mids. Humbucker, neck pickup, guitar tone slightly rolled back. Hold the notes and let them bloom. Draft: not yet tuned by ear.",
+  "notes": "Singing, sustaining lead: a hot American amp with lots of mids. Humbucker, neck pickup, guitar tone slightly rolled back. Hold the notes and let them bloom.",
   "tags": [
     "latin rock",
     "70s",
     "santana",
-    "solo",
-    "draft"
+    "solo"
   ],
   "settings": {
     "common.ch_select": "LEAD",

@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Everlong (in the style of Foo Fighters)",
-  "notes": "Big, thick high-gain rhythm. Drop D tuning, bridge humbucker, let the open strings drone. Draft: not yet tuned by ear.",
+  "notes": "Big, thick high-gain rhythm. Drop D tuning, bridge humbucker, let the open strings drone.",
   "tags": [
     "alternative",
     "90s",
     "foo fighters",
-    "dave grohl",
-    "draft"
+    "dave grohl"
   ],
   "settings": {
     "common.ch_select": "LEAD",

@@ -1,0 +1,35 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Sunday Bloody Sunday (in the style of U2)",
+  "notes": "Chimey EL84 crunch with echo. Bridge pickup, fast strummed and arpeggiated parts.",
+  "tags": [
+    "rock",
+    "80s",
+    "u2",
+    "the edge",
+    "delay"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 30,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 42,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 62,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL84",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "SDE-3000",
+    "ch_special.lead_delay": 40,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 25,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

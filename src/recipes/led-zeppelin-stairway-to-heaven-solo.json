@@ -2,15 +2,14 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Stairway to Heaven solo (in the style of Led Zeppelin)",
-  "notes": "A Tele through a small American amp cranked to the edge. Bridge pickup, singing but not saturated. Draft: not yet tuned by ear.",
+  "notes": "A Tele through a small American amp cranked to the edge. Bridge pickup, singing but not saturated.",
   "tags": [
     "hard rock",
     "70s",
     "zeppelin",
     "jimmy page",
     "solo",
-    "tele",
-    "draft"
+    "tele"
   ],
   "settings": {
     "common.ch_select": "LEAD",

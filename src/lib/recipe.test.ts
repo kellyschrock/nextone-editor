@@ -118,7 +118,7 @@ describe('recipes', () => {
     const fake = new FakeAmp();
     const after: Record<string, Value> = {};
     for (const k of LIBRARY_KEYS) after[k] = fake.value(`temporary.${k}`);
-    const r = { ...parseRecipe(file({ 'common.ch_select': 'LEAD', 'ch_special.lead_gain': 60 }, { notes: 'Bridge pickup. Draft: not yet tuned by ear.', tags: ['metal', 'draft'] }), true) };
+    const r = { ...parseRecipe(file({ 'common.ch_select': 'LEAD', 'ch_special.lead_gain': 60 }, { notes: 'Bridge pickup.', tags: ['metal'] }), true) };
 
     it('adds what changed since applying, on the recipe’s channel only', () => {
       const now = { ...after, 'ch_special.lead_bass': 70, 'ch_special.clean_bass': 10, 'ch_special.lead_vol': 99, 'ch_special.lead_gain': 66 };
@@ -136,7 +136,7 @@ describe('recipes', () => {
       expect(Object.keys(s).some((k) => k.startsWith('lead_v2.pre_eq.'))).toBe(false);
     });
 
-    it('makes the user’s own copy of a built-in, no longer a draft', () => {
+    it('makes the user’s own copy of a built-in', () => {
       const t = tweakedRecipe(r, { 'ch_special.lead_gain': 66 });
       expect([t.name, t.notes, t.tags, t.builtin]).toEqual([r.name, 'Bridge pickup.', ['metal'], undefined]);
       expect(t.id).not.toBe(r.id);

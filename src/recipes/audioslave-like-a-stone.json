@@ -1,0 +1,31 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Like a Stone (in the style of Audioslave)",
+  "notes": "Smooth, thick crunch. Tele-style guitar with a humbucker, bridge pickup. The solo wants a pitch-shifter pedal.",
+  "tags": [
+    "alternative",
+    "00s",
+    "audioslave",
+    "tom morello"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 62,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "2",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 20,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

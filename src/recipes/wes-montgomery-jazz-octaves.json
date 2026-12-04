@@ -2,12 +2,11 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Jazz octaves (in the style of Wes Montgomery)",
-  "notes": "Warm, dark jazz clean. Archtop or any humbucker guitar on the neck pickup with the tone knob down a bit. Play with your thumb, octaves for the melody. Draft: not yet tuned by ear.",
+  "notes": "Warm, dark jazz clean. Archtop or any humbucker guitar on the neck pickup with the tone knob down a bit. Play with your thumb, octaves for the melody.",
   "tags": [
     "jazz",
     "60s",
-    "clean",
-    "draft"
+    "clean"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

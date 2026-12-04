@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Basket Case (in the style of Green Day)",
-  "notes": "Hot-rodded British crunch for pop-punk. Bridge humbucker, fast palm-muted downstrokes, then open up for the chorus. Draft: not yet tuned by ear.",
+  "notes": "Hot-rodded British crunch for pop-punk. Bridge humbucker, fast palm-muted downstrokes, then open up for the chorus.",
   "tags": [
     "punk",
     "90s",
     "green day",
-    "pop punk",
-    "draft"
+    "pop punk"
   ],
   "settings": {
     "common.ch_select": "LEAD",

@@ -1,0 +1,29 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "All Right Now (in the style of Free)",
+  "notes": "Open, crunchy Les Paul into a loud Marshall. The space between the chords is the point.",
+  "tags": [
+    "rock",
+    "70s",
+    "free",
+    "paul kossoff"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 50,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 58,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

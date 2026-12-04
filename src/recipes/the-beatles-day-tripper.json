@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Day Tripper (in the style of The Beatles)",
-  "notes": "Chimey EL84 crunch, as from a small British combo pushed hard. Bridge pickup, firm picking on the riff. Draft: not yet tuned by ear.",
+  "notes": "Chimey EL84 crunch, as from a small British combo pushed hard. Bridge pickup, firm picking on the riff.",
   "tags": [
     "british invasion",
     "60s",
     "crunch",
-    "beatles",
-    "draft"
+    "beatles"
   ],
   "settings": {
     "common.ch_select": "LEAD",

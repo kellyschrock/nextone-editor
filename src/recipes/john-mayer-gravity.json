@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Gravity (in the style of John Mayer)",
-  "notes": "Clean with a bit of grit and lots of feel. Strat, neck pickup or position 4. Play softly to stay clean, dig in for the bluesy bits. Draft: not yet tuned by ear.",
+  "notes": "Clean with a bit of grit and lots of feel. Strat, neck pickup or position 4. Play softly to stay clean, dig in for the bluesy bits.",
   "tags": [
     "blues",
     "00s",
     "john mayer",
-    "edge of breakup",
-    "draft"
+    "edge of breakup"
   ],
   "settings": {
     "common.ch_select": "LEAD",

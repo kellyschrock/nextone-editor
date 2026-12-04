@@ -1,0 +1,29 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Crossroads (in the style of Cream)",
+  "notes": "Live, cranked Marshall blues-rock. Les Paul or SG, bridge pickup, tone up full (unlike the woman tone).",
+  "tags": [
+    "blues rock",
+    "60s",
+    "cream",
+    "clapton"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 68,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 52,
+    "ch_special.lead_middle": 65,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 58,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

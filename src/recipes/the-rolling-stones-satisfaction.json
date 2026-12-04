@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Satisfaction (in the style of The Rolling Stones)",
-  "notes": "The fuzz riff: a buzzy '60s fuzz into a clean-ish amp. Bridge pickup, let the fuzz do the work. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer. Draft: not yet tuned by ear.",
+  "notes": "The fuzz riff: a buzzy '60s fuzz into a clean-ish amp. Bridge pickup, let the fuzz do the work. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer.",
   "tags": [
     "british invasion",
     "60s",
     "fuzz",
     "stones",
-    "keith richards",
-    "draft"
+    "keith richards"
   ],
   "settings": {
     "common.ch_select": "LEAD",

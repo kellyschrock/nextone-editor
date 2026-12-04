@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Free Bird solo (in the style of Lynyrd Skynyrd)",
-  "notes": "Cranked British amp, Les Paul bridge pickup (or an Explorer). Lots of sustain for the long runs. Draft: not yet tuned by ear.",
+  "notes": "Cranked British amp, Les Paul bridge pickup (or an Explorer). Lots of sustain for the long runs.",
   "tags": [
     "southern rock",
     "70s",
     "skynyrd",
-    "solo",
-    "draft"
+    "solo"
   ],
   "settings": {
     "common.ch_select": "LEAD",

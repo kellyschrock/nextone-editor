@@ -1,0 +1,36 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Rebel Rouser (in the style of Duane Eddy)",
+  "notes": "Twang: low-string melodies, clean, with echo. Hollow body, bridge pickup, use the vibrato bar.",
+  "tags": [
+    "instrumental",
+    "50s",
+    "duane eddy",
+    "twang",
+    "clean"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 58,
+    "ch_special.clean_middle": 50,
+    "ch_special.clean_treble": 62,
+    "ch_special.clean_presence": 55,
+    "ch_special.clean_solo_sw": "OFF",
+    "clean_ch.tube_select": "6L6",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.boost_sw": "OFF",
+    "clean_v2.effect.effect_sw": "ON",
+    "clean_v2.effect.effect_type": "DELAY",
+    "clean_v2.effect.delay_type": "TAPE ECHO",
+    "clean_v2.effect.delay_time": "150 ms",
+    "clean_v2.effect.delay_feedback": 10,
+    "clean_v2.effect.delay_level": 50,
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "SPRING",
+    "ch_special.clean_reverb": 40,
+    "clean_ch.ns_sw": "OFF"
+  }
+}
