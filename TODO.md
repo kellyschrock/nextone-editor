@@ -36,7 +36,7 @@ Steps, in order:
 
 On the front panel (always on screen), clicking a section or control name should open the page where it's edited
 in detail. E.g. clicking "Delay" under EFFECT opens the EFFECT page with the DELAY block in view (scrolled to and
-briefly highlighted); "Reverb" likewise; "Boost" opens the page with the BOOST block (PRE AMP); the section titles
+briefly highlighted); "Reverb" likewise; "Boost" opens the BOOST block (also on the EFFECT page); the section titles
 (PRE AMP, EQUALIZER, EFFECT, POWER AMP) open their pages. The knobs themselves keep working as knobs: only the
 labels are links (pointer cursor, underline on hover). Front panel: `src/ui/app.ts` `section(...)`/`panelKnob`;
 pages and their blocks are built further down in the same file.
