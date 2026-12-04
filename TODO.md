@@ -32,7 +32,7 @@ Steps, in order:
    - a hosted proxy with our key: seamless for users, but we pay and must run and protect it. Avoid unless
      funded.
 
-## Front panel labels jump to their page
+## ~~Front panel labels jump to their page~~ (done)
 
 On the front panel (always on screen), clicking a section or control name should open the page where it's edited
 in detail. E.g. clicking "Delay" under EFFECT opens the EFFECT page with the DELAY block in view (scrolled to and
