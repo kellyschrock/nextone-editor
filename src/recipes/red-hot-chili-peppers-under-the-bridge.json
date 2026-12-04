@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Under the Bridge (in the style of Red Hot Chili Peppers)",
-  "notes": "Clean Strat, neck pickup or position 4, with a little room. Play the chord embellishments lightly with your fingers or a light pick. Draft: not yet tuned by ear.",
+  "notes": "Clean Strat, neck pickup or position 4, with a little room. Play the chord embellishments lightly with your fingers or a light pick.",
   "tags": [
     "alternative",
     "90s",
     "clean",
     "rhcp",
-    "frusciante",
-    "draft"
+    "frusciante"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Time solo (in the style of Pink Floyd)",
-  "notes": "Fuzzy, singing lead with a long delay. Strat, bridge pickup. Bends with plenty of vibrato. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer. Draft: not yet tuned by ear.",
+  "notes": "Fuzzy, singing lead with a long delay. Strat, bridge pickup. Bends with plenty of vibrato. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer.",
   "tags": [
     "progressive rock",
     "70s",
     "pink floyd",
     "gilmour",
-    "solo",
-    "draft"
+    "solo"
   ],
   "settings": {
     "common.ch_select": "LEAD",

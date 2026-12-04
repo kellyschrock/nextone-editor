@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Smoke on the Water (in the style of Deep Purple)",
-  "notes": "Strat into a loud Marshall-style amp. Play the riff as fourths with your fingers, not a pick. Draft: not yet tuned by ear.",
+  "notes": "Strat into a loud Marshall-style amp. Play the riff as fourths with your fingers, not a pick.",
   "tags": [
     "hard rock",
     "70s",
     "deep purple",
-    "blackmore",
-    "draft"
+    "blackmore"
   ],
   "settings": {
     "common.ch_select": "LEAD",

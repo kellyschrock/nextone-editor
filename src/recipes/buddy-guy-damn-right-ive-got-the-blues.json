@@ -1,0 +1,30 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Damn Right, I've Got the Blues (in the style of Buddy Guy)",
+  "notes": "Wild, bright Strat blues pushed into breakup. Bridge or middle pickup, aggressive attack.",
+  "tags": [
+    "blues",
+    "90s",
+    "buddy guy"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 45,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 48,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 62,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "SPRING",
+    "ch_special.lead_reverb": 25,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

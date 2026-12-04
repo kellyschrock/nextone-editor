@@ -1,0 +1,30 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Schism (in the style of Tool)",
+  "notes": "Heavy and thick with a dry, punchy low end. Drop D, bridge humbucker; the odd-time riffs want tight muting.",
+  "tags": [
+    "metal",
+    "progressive",
+    "00s",
+    "tool",
+    "adam jones"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "2",
+    "ch_special.lead_bass": 60,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "ON"
+  }
+}

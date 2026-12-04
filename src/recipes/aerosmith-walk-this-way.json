@@ -1,0 +1,29 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Walk This Way (in the style of Aerosmith)",
+  "notes": "Funky, crunchy riff: a cranked amp with bite but not much saturation. Les Paul or Strat, bridge pickup, staccato.",
+  "tags": [
+    "hard rock",
+    "70s",
+    "aerosmith",
+    "joe perry"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 52,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

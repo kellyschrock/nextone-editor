@@ -2,8 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Back in Black (in the style of AC/DC)",
-  "notes": "Humbucker in the bridge position, guitar volume up full. Less gain than you'd think: the crunch should clean up when you play softly. Dry, no effects. Draft: not yet tuned by ear.",
-  "tags": ["crunch", "80s", "hard rock", "draft"],
+  "notes": "Humbucker in the bridge position, guitar volume up full. Less gain than you'd think: the crunch should clean up when you play softly. Dry, no effects.",
+  "tags": [
+    "crunch",
+    "80s",
+    "hard rock"
+  ],
   "settings": {
     "common.ch_select": "LEAD",
     "ch_special.lead_gain": 45,

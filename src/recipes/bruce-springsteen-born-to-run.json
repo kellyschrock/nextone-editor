@@ -1,0 +1,30 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Born to Run (in the style of Bruce Springsteen)",
+  "notes": "Bright crunch with a big room. Tele or Esquire, bridge pickup, strummed.",
+  "tags": [
+    "rock",
+    "70s",
+    "springsteen"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 40,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 35,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

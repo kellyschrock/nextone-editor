@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "La Grange (in the style of ZZ Top)",
-  "notes": "Fat, gritty Texas boogie. Humbucker on the bridge, pinch harmonics, and play with a thick pick or a coin. Draft: not yet tuned by ear.",
+  "notes": "Fat, gritty Texas boogie. Humbucker on the bridge, pinch harmonics, and play with a thick pick or a coin.",
   "tags": [
     "blues rock",
     "70s",
     "zz top",
     "billy gibbons",
-    "boogie",
-    "draft"
+    "boogie"
   ],
   "settings": {
     "common.ch_select": "LEAD",

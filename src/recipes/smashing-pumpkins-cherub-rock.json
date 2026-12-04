@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Cherub Rock (in the style of The Smashing Pumpkins)",
+  "notes": "A wall of fuzz over a clean-ish amp. Bridge humbucker, big sustained chords. DISTORTION stands in for the fuzz.",
+  "tags": [
+    "alternative",
+    "90s",
+    "smashing pumpkins",
+    "billy corgan",
+    "fuzz"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 45,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 58,
+    "ch_special.lead_middle": 50,
+    "ch_special.lead_treble": 58,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "DISTORTION",
+    "lead_ch.booster_gain": 70,
+    "lead_ch.booster_level": 50,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

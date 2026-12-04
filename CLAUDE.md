@@ -112,13 +112,13 @@ Not yet verified or open:
   installed and tried.
 - Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.
-- Tone recipes (`TODO.md`): steps 1 and 2 (format/apply, a library of 67 searchable built-ins) are built. The user
-  has applied recipes on the amp and found them close to the artists. "Did not take" on `lead_ch.boost_type` had
-  two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp doesn't have.
-  The user has also tried the delay-time, tremolo and reverb-heavy recipes: no errors. Still to check: boost type
-  names against the official editor's menu.
-  Tuned built-ins: the user tunes a recipe, saves it with Save my tweaks, exports it, and the file replaces the
-  built-in in `src/recipes/` (drop the "draft" tag). Cliffs of Dover and Master of Puppets are tuned so far. Recipes with an exact delay
-  time or tremolo set those settings directly and leave the DELAY knob alone. All built-ins are untuned drafts
-  (tag "draft"). Next: grow the library toward a few hundred, then the optional AI box, shared in design with the
-  Katana editor (`../katana-tone-studio`).
+- Tone recipes (`TODO.md`): steps 1 and 2 are built (format/apply/undo, Save my tweaks, 157 searchable built-ins).
+  The user finds them close to the artists as drafted, so no recipe is marked draft. "Did not take" on
+  `lead_ch.boost_type` had two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp
+  doesn't have. Delay-time, tremolo and reverb-heavy recipes work on the amp. Still to check: boost type names
+  against the official editor's menu. Recipes with an exact delay time or tremolo set those settings directly and
+  leave the DELAY knob alone.
+  The JSON files in `src/recipes/` are the source of truth; edit them directly. When the user tunes one, they save
+  it with Save my tweaks and export it, and the file replaces the built-in (notes end "Tuned by ear on the amp.").
+  Tuned so far: Cliffs of Dover, Master of Puppets. Next: grow the library toward a few hundred, then the optional
+  AI box, shared in design with the Katana editor (`../katana-tone-studio`).

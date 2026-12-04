@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Voodoo Child (Slight Return) (in the style of Jimi Hendrix)",
-  "notes": "Big fuzz and a cranked amp. Strat, neck pickup. Use a wah if you have one; a TONE switch or high treble stands in otherwise. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer. Draft: not yet tuned by ear.",
+  "notes": "Big fuzz and a cranked amp. Strat, neck pickup. Use a wah if you have one; a TONE switch or high treble stands in otherwise. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer.",
   "tags": [
     "psychedelic",
     "60s",
     "fuzz",
     "hendrix",
-    "wah",
-    "draft"
+    "wah"
   ],
   "settings": {
     "common.ch_select": "LEAD",

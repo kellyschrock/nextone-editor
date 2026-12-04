@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Walk (in the style of Pantera)",
-  "notes": "Very tight, very scooped high gain. Bridge humbucker, drop the tuning a whole step if you want it exact, palm-muted groove. Draft: not yet tuned by ear.",
+  "notes": "Very tight, very scooped high gain. Bridge humbucker, drop the tuning a whole step if you want it exact, palm-muted groove.",
   "tags": [
     "metal",
     "90s",
     "groove metal",
     "pantera",
-    "dimebag",
-    "draft"
+    "dimebag"
   ],
   "settings": {
     "common.ch_select": "LEAD",

@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Sunshine of Your Love (in the style of Cream)",
-  "notes": "The \"woman tone\": a cranked Marshall with the guitar's tone knob rolled almost all the way off. Humbucker, neck pickup, guitar tone at 0 to 2. Draft: not yet tuned by ear.",
+  "notes": "The \"woman tone\": a cranked Marshall with the guitar's tone knob rolled almost all the way off. Humbucker, neck pickup, guitar tone at 0 to 2.",
   "tags": [
     "blues rock",
     "60s",
     "clapton",
-    "woman tone",
-    "draft"
+    "woman tone"
   ],
   "settings": {
     "common.ch_select": "LEAD",

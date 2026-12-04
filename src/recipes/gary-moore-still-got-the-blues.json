@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Still Got the Blues (in the style of Gary Moore)",
-  "notes": "Thick, singing blues lead: an overdrive into a cranked British amp. Les Paul, neck pickup, lots of sustain and wide vibrato. Draft: not yet tuned by ear.",
+  "notes": "Thick, singing blues lead: an overdrive into a cranked British amp. Les Paul, neck pickup, lots of sustain and wide vibrato.",
   "tags": [
     "blues rock",
     "90s",
     "gary moore",
-    "solo",
-    "draft"
+    "solo"
   ],
   "settings": {
     "common.ch_select": "LEAD",

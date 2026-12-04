@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Killing in the Name (in the style of Rage Against the Machine)",
-  "notes": "Thick, dry British high gain. Drop D, Tele-style guitar with a humbucker, bridge pickup. Draft: not yet tuned by ear.",
+  "notes": "Thick, dry British high gain. Drop D, Tele-style guitar with a humbucker, bridge pickup.",
   "tags": [
     "alternative",
     "metal",
     "90s",
     "rage",
-    "tom morello",
-    "draft"
+    "tom morello"
   ],
   "settings": {
     "common.ch_select": "LEAD",

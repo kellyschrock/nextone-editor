@@ -74,9 +74,10 @@ your changes: as your own copy (MINE) of a built-in, or by updating your own rec
 one from a channel of the sound you're editing (without the channel volume, so applying it doesn't change your
 loudness). Recipes export and import as readable `.json` files (format in `src/lib/recipe.ts`).
 
-About 70 built-in recipes "in the style of" well-known artists and songs ship in `src/recipes/`, one file each. Search
-by artist, song or style ("van halen", "acdc", "surf", "clean"). They're drafts until tuned by ear on the amp; to add
-one, drop a file in that folder (the tests check that every file is valid).
+About 160 built-in recipes "in the style of" well-known artists and songs ship in `src/recipes/`, one file each:
+rock and roll, surf, blues, classic and hard rock, metal, funk, country, jazz and fusion, indie and alternative.
+Search by artist, song or style ("van halen", "acdc", "surf", "funk", "clean"). To add one, drop a file in that
+folder (the tests check that every file is valid).
 
 ## Layout
 

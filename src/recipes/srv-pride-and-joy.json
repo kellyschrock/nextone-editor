@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Pride and Joy (in the style of Stevie Ray Vaughan)",
-  "notes": "Strat, neck pickup or position 4. Heavy strings and a hard pick attack. A loud, just-breaking-up amp pushed by an overdrive, with some spring. Draft: not yet tuned by ear.",
+  "notes": "Strat, neck pickup or position 4. Heavy strings and a hard pick attack. A loud, just-breaking-up amp pushed by an overdrive, with some spring.",
   "tags": [
     "blues",
     "texas",
     "80s",
-    "srv",
-    "draft"
+    "srv"
   ],
   "settings": {
     "common.ch_select": "LEAD",

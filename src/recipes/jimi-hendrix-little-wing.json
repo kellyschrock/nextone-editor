@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Little Wing (in the style of Jimi Hendrix)",
-  "notes": "Clean-ish and warm: an amp at the edge of breakup. Strat, neck pickup or position 2/4, thumb over the neck for the chord embellishments. Draft: not yet tuned by ear.",
+  "notes": "Clean-ish and warm: an amp at the edge of breakup. Strat, neck pickup or position 2/4, thumb over the neck for the chord embellishments.",
   "tags": [
     "psychedelic",
     "60s",
     "edge of breakup",
     "hendrix",
-    "ballad",
-    "draft"
+    "ballad"
   ],
   "settings": {
     "common.ch_select": "LEAD",

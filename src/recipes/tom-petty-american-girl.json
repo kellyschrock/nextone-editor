@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "American Girl (in the style of Tom Petty and the Heartbreakers)",
-  "notes": "Jangle: bright and compressed, nearly clean. A 12-string (Rickenbacker-style) or a Strat. Strum the open chords. Draft: not yet tuned by ear.",
+  "notes": "Jangle: bright and compressed, nearly clean. A 12-string (Rickenbacker-style) or a Strat. Strum the open chords.",
   "tags": [
     "rock",
     "70s",
     "jangle",
     "tom petty",
-    "clean",
-    "draft"
+    "clean"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

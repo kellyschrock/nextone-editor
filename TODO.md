@@ -16,12 +16,11 @@ Steps, in order:
    JSON keyed by setting path with the values the editor shows ("SPRING", "+3 dB"), apply through
    `applyValues` as edits, Undo, "Save current as recipe" (one channel, without channel volume), import/export.
    Applied on the amp by the user: tones sound close.
-2. **Recipe library with search.** Started: 67 drafts (artist/song, incl. early Van Halen), search ignores case
-   and punctuation and ranks name/tag matches first. To do: grow toward a few hundred, tune favourites by ear and
-   drop their "draft" tag. Originally: a few hundred "in the style of" artist/song recipes, drafted with AI during
-   development and the important ones tuned by ear on the amp. A search box ("knopfler sultans") finds the
-   closest. Free, offline, no account. Our own content only: no BOSS presets; label them "in the style of"
-   so nothing suggests an artist's endorsement.
+2. **Recipe library with search.** 157 built-ins across rock and roll, surf, blues, rock, metal, funk, country,
+   jazz/fusion, indie/alternative; search ignores case and punctuation and ranks name/tag matches first. They
+   sound right on the amp as drafted (user, 2026-12-04), so none are marked draft; the user updates ones they
+   tune (Save my tweaks, export). Next: grow toward a few hundred. Our own content only: no BOSS presets; label
+   them "in the style of" so nothing suggests an artist's endorsement.
 3. **Optional "Ask AI" for anything the library lacks.** Send the text plus a compact description of the
    tone settings (names, ranges, labels from the parameter table); the model must answer in a fixed recipe
    format (structured output); validate every value before applying. Off by default. Ways to run it:

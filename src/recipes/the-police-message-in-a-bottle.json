@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Message in a Bottle (in the style of The Police)",
-  "notes": "Clean and bright with some repeats. Tele or Strat, bridge or middle pickup, arpeggiate the stretched chords. A chorus pedal in front completes it. Draft: not yet tuned by ear.",
+  "notes": "Clean and bright with some repeats. Tele or Strat, bridge or middle pickup, arpeggiate the stretched chords. A chorus pedal in front completes it.",
   "tags": [
     "new wave",
     "70s",
     "clean",
     "police",
-    "andy summers",
-    "draft"
+    "andy summers"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

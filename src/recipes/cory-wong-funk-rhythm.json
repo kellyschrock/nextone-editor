@@ -1,0 +1,32 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Funk rhythm (in the style of Cory Wong)",
+  "notes": "Modern funk rhythm: very clean, very compressed, bright. Strat, position 4, relentless sixteenths.",
+  "tags": [
+    "funk",
+    "10s",
+    "cory wong",
+    "vulfpeck",
+    "clean"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 40,
+    "ch_special.clean_middle": 55,
+    "ch_special.clean_treble": 68,
+    "ch_special.clean_presence": 62,
+    "ch_special.clean_solo_sw": "OFF",
+    "clean_ch.tube_select": "6L6",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.boost_sw": "ON",
+    "clean_ch.boost_type": "COMP",
+    "clean_ch.comp_sustain": 60,
+    "clean_ch.comp_level": 50,
+    "clean_v2.effect.effect_sw": "OFF",
+    "clean_v2.effect.reverb_sw": "OFF",
+    "clean_ch.ns_sw": "OFF"
+  }
+}

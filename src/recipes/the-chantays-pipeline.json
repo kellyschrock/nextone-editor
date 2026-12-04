@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Pipeline (in the style of The Chantays)",
-  "notes": "Wet surf: very clean with the spring reverb high. Bridge pickup, tremolo picking. Draft: not yet tuned by ear.",
+  "notes": "Wet surf: very clean with the spring reverb high. Bridge pickup, tremolo picking.",
   "tags": [
     "surf",
     "60s",
     "clean",
     "spring",
-    "instrumental",
-    "draft"
+    "instrumental"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

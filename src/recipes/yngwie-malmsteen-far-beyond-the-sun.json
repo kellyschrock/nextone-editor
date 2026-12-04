@@ -1,0 +1,38 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Far Beyond the Sun (in the style of Yngwie Malmsteen)",
+  "notes": "An overdrive slamming a loud Marshall: singing, bright and fluid. Strat, neck pickup, scalloped-fretboard-style vibrato.",
+  "tags": [
+    "instrumental",
+    "80s",
+    "yngwie",
+    "shred",
+    "neoclassical"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "OVER DRIVE",
+    "lead_ch.booster_gain": 50,
+    "lead_ch.booster_level": 50,
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "ANALOG",
+    "ch_special.lead_delay": 20,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 30,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

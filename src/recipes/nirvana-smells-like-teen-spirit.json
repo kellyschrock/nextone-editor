@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Smells Like Teen Spirit (in the style of Nirvana)",
-  "notes": "Chorus parts: a distortion pedal into a loud amp, bridge humbucker. For the quiet verses, switch to the clean channel (a chorus pedal makes it). Draft: not yet tuned by ear.",
+  "notes": "Chorus parts: a distortion pedal into a loud amp, bridge humbucker. For the quiet verses, switch to the clean channel (a chorus pedal makes it).",
   "tags": [
     "grunge",
     "90s",
     "nirvana",
-    "kurt cobain",
-    "draft"
+    "kurt cobain"
   ],
   "settings": {
     "common.ch_select": "LEAD",

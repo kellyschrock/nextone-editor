@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Just Like Heaven (in the style of The Cure)",
+  "notes": "Clean, bright and spacious with delay and room. Middle or bridge pickup. A chorus pedal adds the shimmer.",
+  "tags": [
+    "new wave",
+    "80s",
+    "the cure",
+    "clean"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 45,
+    "ch_special.clean_middle": 50,
+    "ch_special.clean_treble": 65,
+    "ch_special.clean_presence": 60,
+    "ch_special.clean_solo_sw": "OFF",
+    "clean_ch.tube_select": "6L6",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.boost_sw": "OFF",
+    "clean_v2.effect.effect_sw": "ON",
+    "clean_v2.effect.effect_type": "DELAY",
+    "clean_v2.effect.delay_type": "ANALOG",
+    "ch_special.clean_delay": 30,
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "HALL",
+    "ch_special.clean_reverb": 40,
+    "clean_ch.ns_sw": "OFF"
+  }
+}

@@ -2,7 +2,7 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Eruption (in the style of Van Halen)",
-  "notes": "Same brown sound as the early records, with more echo and a big room for the tapping section. Bridge humbucker, volume full. Pick close to the bridge, and tap with your picking-hand index finger. Draft: not yet tuned by ear.",
+  "notes": "Same brown sound as the early records, with more echo and a big room for the tapping section. Bridge humbucker, volume full. Pick close to the bridge, and tap with your picking-hand index finger.",
   "tags": [
     "hard rock",
     "70s",
@@ -11,8 +11,7 @@
     "eddie",
     "brown sound",
     "solo",
-    "tapping",
-    "draft"
+    "tapping"
   ],
   "settings": {
     "common.ch_select": "LEAD",

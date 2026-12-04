@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "More Than a Feeling (in the style of Boston)",
-  "notes": "Smooth, compressed lead with a wide, polished sound. Les Paul, bridge pickup for the lead, neck for the clean intro (use the clean channel there). Draft: not yet tuned by ear.",
+  "notes": "Smooth, compressed lead with a wide, polished sound. Les Paul, bridge pickup for the lead, neck for the clean intro (use the clean channel there).",
   "tags": [
     "rock",
     "70s",
     "boston",
-    "arena",
-    "draft"
+    "arena"
   ],
   "settings": {
     "common.ch_select": "LEAD",

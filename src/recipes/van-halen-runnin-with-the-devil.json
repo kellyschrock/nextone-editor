@@ -2,15 +2,14 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Runnin' with the Devil (in the style of Van Halen)",
-  "notes": "The early \"brown sound\": a cranked Plexi-style amp run at lowered voltage, so it sags and feels spongy rather than tight. Humbucker in the bridge, guitar volume full. Not as much gain as it sounds: the saturation comes from picking hard. A little echo and a room behind it. Back the guitar volume off to 7 for the clean-ish parts. Draft: not yet tuned by ear.",
+  "notes": "The early \"brown sound\": a cranked Plexi-style amp run at lowered voltage, so it sags and feels spongy rather than tight. Humbucker in the bridge, guitar volume full. Not as much gain as it sounds: the saturation comes from picking hard. A little echo and a room behind it. Back the guitar volume off to 7 for the clean-ish parts.",
   "tags": [
     "hard rock",
     "70s",
     "van halen",
     "evh",
     "eddie",
-    "brown sound",
-    "draft"
+    "brown sound"
   ],
   "settings": {
     "common.ch_select": "LEAD",

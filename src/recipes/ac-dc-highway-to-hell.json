@@ -2,15 +2,14 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Highway to Hell (in the style of AC/DC)",
-  "notes": "Like Back in Black: crunch, not distortion, from a loud British amp. SG-style bridge humbucker, open chords, dry. Draft: not yet tuned by ear.",
+  "notes": "Like Back in Black: crunch, not distortion, from a loud British amp. SG-style bridge humbucker, open chords, dry.",
   "tags": [
     "hard rock",
     "70s",
     "ac/dc",
     "acdc",
     "angus young",
-    "malcolm young",
-    "draft"
+    "malcolm young"
   ],
   "settings": {
     "common.ch_select": "LEAD",

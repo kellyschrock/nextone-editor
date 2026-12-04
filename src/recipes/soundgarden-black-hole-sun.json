@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Black Hole Sun (in the style of Soundgarden)",
-  "notes": "Dark, heavy and thick, with a swirly feel. Drop D, bridge humbucker. The verse arpeggios want a rotary/chorus pedal. Draft: not yet tuned by ear.",
+  "notes": "Dark, heavy and thick, with a swirly feel. Drop D, bridge humbucker. The verse arpeggios want a rotary/chorus pedal.",
   "tags": [
     "grunge",
     "90s",
     "soundgarden",
-    "kim thayil",
-    "draft"
+    "kim thayil"
   ],
   "settings": {
     "common.ch_select": "LEAD",

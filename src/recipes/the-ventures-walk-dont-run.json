@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Walk, Don't Run (in the style of The Ventures)",
-  "notes": "Bright, clean surf-instrumental tone with a good splash of spring. Bridge or middle pickup, crisp picking. Draft: not yet tuned by ear.",
+  "notes": "Bright, clean surf-instrumental tone with a good splash of spring. Bridge or middle pickup, crisp picking.",
   "tags": [
     "surf",
     "60s",
     "clean",
     "spring",
-    "instrumental",
-    "draft"
+    "instrumental"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

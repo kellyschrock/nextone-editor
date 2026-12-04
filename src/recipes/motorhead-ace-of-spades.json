@@ -1,0 +1,29 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Ace of Spades (in the style of Motörhead)",
+  "notes": "Loud, raw and mid-heavy: a cranked British amp with the mids high. Bridge pickup, fast open chords.",
+  "tags": [
+    "metal",
+    "80s",
+    "motorhead",
+    "speed metal"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 72,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 62,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

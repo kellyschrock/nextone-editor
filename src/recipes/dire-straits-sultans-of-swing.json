@@ -2,8 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Sultans of Swing (in the style of Dire Straits)",
-  "notes": "Strat, pickup position 4 (neck + middle) or the middle pickup alone. Play with your fingers, no pick: the snap comes from that. Clean and punchy with a little room. Draft: not yet tuned by ear.",
-  "tags": ["clean", "70s", "rock", "knopfler", "draft"],
+  "notes": "Strat, pickup position 4 (neck + middle) or the middle pickup alone. Play with your fingers, no pick: the snap comes from that. Clean and punchy with a little room.",
+  "tags": [
+    "clean",
+    "70s",
+    "rock",
+    "knopfler"
+  ],
   "settings": {
     "common.ch_select": "CLEAN",
     "ch_special.clean_eq_type": "AMERICAN",

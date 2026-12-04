@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Alive (in the style of Pearl Jam)",
-  "notes": "Crunchy, open rock rhythm, more grit for the solo. Les Paul or Strat, bridge pickup. Draft: not yet tuned by ear.",
+  "notes": "Crunchy, open rock rhythm, more grit for the solo. Les Paul or Strat, bridge pickup.",
   "tags": [
     "grunge",
     "90s",
     "pearl jam",
-    "mike mccready",
-    "draft"
+    "mike mccready"
   ],
   "settings": {
     "common.ch_select": "LEAD",

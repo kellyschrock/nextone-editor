@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Money for Nothing (in the style of Dire Straits)",
-  "notes": "Les Paul into a crunchy British amp with a wah pedal left half-on. No wah? Mids high, treble low get you close. Draft: not yet tuned by ear.",
+  "notes": "Les Paul into a crunchy British amp with a wah pedal left half-on. No wah? Mids high, treble low get you close.",
   "tags": [
     "rock",
     "80s",
     "dire straits",
-    "knopfler",
-    "draft"
+    "knopfler"
   ],
   "settings": {
     "common.ch_select": "LEAD",

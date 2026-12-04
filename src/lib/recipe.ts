@@ -185,14 +185,8 @@ export function settingsWithTweaks(recipe: Recipe, after: Record<string, Value>,
   return settings;
 }
 
-/** A recipe with the player's tweaks: the user's own (not built in), no longer a draft. */
+/** A recipe with the player's tweaks: the user's own (a copy of a built-in, or the same recipe updated). */
 export function tweakedRecipe(recipe: Recipe, settings: Record<string, Value>): Recipe {
-  return {
-    id: recipe.builtin ? newId() : recipe.id,
-    name: recipe.name,
-    notes: recipe.notes.replace(/\s*Draft: not yet tuned by ear\./, '').trim(),
-    tags: recipe.tags.filter((t) => t !== 'draft'),
-    settings,
-  };
+  return { id: recipe.builtin ? newId() : recipe.id, name: recipe.name, notes: recipe.notes, tags: recipe.tags, settings };
 }
 

@@ -2,7 +2,7 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Start Me Up (in the style of The Rolling Stones)",
-  "notes": "Tele in open G (five strings, low E removed), bridge pickup, into a crunchy amp. Leave space between the chord stabs. Draft: not yet tuned by ear.",
+  "notes": "Tele in open G (five strings, low E removed), bridge pickup, into a crunchy amp. Leave space between the chord stabs.",
   "tags": [
     "rock",
     "80s",
@@ -10,8 +10,7 @@
     "stones",
     "keith richards",
     "tele",
-    "open g",
-    "draft"
+    "open g"
   ],
   "settings": {
     "common.ch_select": "LEAD",

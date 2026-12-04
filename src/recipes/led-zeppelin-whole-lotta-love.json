@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Whole Lotta Love (in the style of Led Zeppelin)",
-  "notes": "Les Paul, bridge pickup, into a cranked British amp. Gritty, not saturated; let the open strings ring. Draft: not yet tuned by ear.",
+  "notes": "Les Paul, bridge pickup, into a cranked British amp. Gritty, not saturated; let the open strings ring.",
   "tags": [
     "hard rock",
     "70s",
     "zeppelin",
-    "jimmy page",
-    "draft"
+    "jimmy page"
   ],
   "settings": {
     "common.ch_select": "LEAD",

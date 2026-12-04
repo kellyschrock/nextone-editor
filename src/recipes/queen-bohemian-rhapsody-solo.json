@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Bohemian Rhapsody solo (in the style of Queen)",
-  "notes": "A treble booster slamming EL84 amps. Humbuckers or mini-humbuckers on the neck pickup, picked with a coin if you want the scrape. Smooth and vocal. Draft: not yet tuned by ear.",
+  "notes": "A treble booster slamming EL84 amps. Humbuckers or mini-humbuckers on the neck pickup, picked with a coin if you want the scrape. Smooth and vocal.",
   "tags": [
     "rock",
     "70s",
     "queen",
     "brian may",
-    "solo",
-    "draft"
+    "solo"
   ],
   "settings": {
     "common.ch_select": "LEAD",

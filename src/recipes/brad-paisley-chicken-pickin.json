@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Chicken pickin' Tele (in the style of Brad Paisley)",
-  "notes": "Country: bright, compressed, clean, with a short slapback. Tele, bridge pickup, hybrid picking (pick and fingers). Draft: not yet tuned by ear.",
+  "notes": "Country: bright, compressed, clean, with a short slapback. Tele, bridge pickup, hybrid picking (pick and fingers).",
   "tags": [
     "country",
     "clean",
     "tele",
     "chicken pickin",
-    "slapback",
-    "draft"
+    "slapback"
   ],
   "settings": {
     "common.ch_select": "CLEAN",

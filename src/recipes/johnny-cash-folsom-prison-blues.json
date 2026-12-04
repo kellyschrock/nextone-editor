@@ -2,13 +2,12 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Folsom Prison Blues (in the style of Johnny Cash)",
-  "notes": "The boom-chicka-boom: a clean, dry small amp. Tele or similar, bridge pickup, palm-muted bass notes with a pick. Draft: not yet tuned by ear.",
+  "notes": "The boom-chicka-boom: a clean, dry small amp. Tele or similar, bridge pickup, palm-muted bass notes with a pick.",
   "tags": [
     "country",
     "50s",
     "clean",
-    "luther perkins",
-    "draft"
+    "luther perkins"
   ],
   "settings": {
     "common.ch_select": "CLEAN",
