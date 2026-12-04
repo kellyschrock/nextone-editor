@@ -3,7 +3,7 @@ import { FakeAmp } from './fake-amp';
 import { LIBRARY_KEYS } from './library';
 import { displayFor } from './display';
 import { getParam, type Value } from './params';
-import { isChannelKey, parseRecipe, parseSetting, RECIPE_FORMAT, RECIPE_KEYS, recipeChanges, recipeFromSound, RecipeError, settingsToApply, settingText, toRecipeFile } from './recipe';
+import { isChannelKey, parseRecipe, parseSetting, RECIPE_FORMAT, RECIPE_KEYS, recipeChanges, recipeFromSound, RecipeError, settingsToApply, settingsWithTweaks, settingText, toRecipeFile, tweakedRecipe } from './recipe';
 
 const file = (settings: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
   JSON.stringify({ format: RECIPE_FORMAT, version: 1, name: 'Test', settings, ...extra });
@@ -112,5 +112,36 @@ describe('recipes', () => {
     expect(both['ch_special.lead_boost']).toBe(70); // the recipe itself is unchanged
     const r = parseRecipe(file({ 'lead_ch.boost_type': 'OVER DRIVE', 'ch_special.lead_boost': 70 }));
     expect(recipeChanges({ 'lead_ch.boost_type': 0, 'ch_special.lead_boost': 10 }, r)).toEqual(['lead_ch.boost_type']);
+  });
+
+  describe('tweaks', () => {
+    const fake = new FakeAmp();
+    const after: Record<string, Value> = {};
+    for (const k of LIBRARY_KEYS) after[k] = fake.value(`temporary.${k}`);
+    const r = { ...parseRecipe(file({ 'common.ch_select': 'LEAD', 'ch_special.lead_gain': 60 }, { notes: 'Bridge pickup. Draft: not yet tuned by ear.', tags: ['metal', 'draft'] }), true) };
+
+    it('adds what changed since applying, on the recipe’s channel only', () => {
+      const now = { ...after, 'ch_special.lead_bass': 70, 'ch_special.clean_bass': 10, 'ch_special.lead_vol': 99, 'ch_special.lead_gain': 66 };
+      expect(settingsWithTweaks(r, after, now)).toEqual({ 'common.ch_select': 1, 'ch_special.lead_gain': 66, 'ch_special.lead_bass': 70 });
+      expect(settingsWithTweaks(r, after, { ...after, 'ch_special.lead_vol': 10 })).toBeNull(); // volume isn't a tweak
+      expect(settingsWithTweaks(r, after, after)).toBeNull();
+    });
+
+    it('saves a whole EQ section when one of its settings was tweaked', () => {
+      const s = settingsWithTweaks(r, after, { ...after, 'lead_v2.post_eq.peq_lowmid_gain': -2 })!;
+      expect(s['lead_v2.post_eq.peq_lowmid_gain']).toBe(-2);
+      const section = [...RECIPE_KEYS].filter((k) => k.startsWith('lead_v2.post_eq.'));
+      expect(section.length).toBeGreaterThan(5);
+      for (const k of section) expect(k in s, k).toBe(true);
+      expect(Object.keys(s).some((k) => k.startsWith('lead_v2.pre_eq.'))).toBe(false);
+    });
+
+    it('makes the user’s own copy of a built-in, no longer a draft', () => {
+      const t = tweakedRecipe(r, { 'ch_special.lead_gain': 66 });
+      expect([t.name, t.notes, t.tags, t.builtin]).toEqual([r.name, 'Bridge pickup.', ['metal'], undefined]);
+      expect(t.id).not.toBe(r.id);
+      const own = { ...t };
+      expect(tweakedRecipe(own, own.settings).id).toBe(own.id); // the user's own recipe is updated in place
+    });
   });
 });

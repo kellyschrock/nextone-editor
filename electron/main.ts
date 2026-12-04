@@ -250,7 +250,7 @@ async function runCompareCheck(win: BrowserWindow): Promise<boolean> {
 
 /**
  * Recipes flow through the real UI: open RECIPES, search, apply the first
- * match, check the knobs and EDITED, look at its details, undo. Offline it
+ * match, check the knobs and EDITED, nudge a knob and save the tweaks, look at its details, undo. Offline it
  * only changes the editor; connected, it changes the current sound (back it up first).
  */
 async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
@@ -303,6 +303,21 @@ async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
   await shot('recipes-2-applied.png');
   log.push(
     await step(`${helpers}
+      const tweakBtn = () => [...document.querySelectorAll('dialog[open] .modal-actions .btn')].find((b) => b.textContent === 'Save my tweaks');
+      const hiddenBefore = tweakBtn().hidden;
+      const treble = [...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Treble');
+      treble.focus();
+      treble.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      await until(() => !tweakBtn().hidden, 5000);
+      const shownAfter = !tweakBtn().hidden;
+      tweakBtn().click();
+      await until(() => /tweaks|Couldn/.test(text('.recipe-status')));
+      const mine = [...document.querySelectorAll('.recipe-row')].filter((r) => r.querySelector('.recipe-mine')).map((r) => r.querySelector('.recipe-name').firstChild.textContent);
+      return '2b. tweak: button ' + (hiddenBefore ? 'hidden' : 'SHOWN') + ' before, ' + (shownAfter ? 'shown' : 'HIDDEN') + ' after nudging Treble to ' + knob('Treble') + '; "' + text('.recipe-status') + '"; MINE: ' + mine.join(' | ') + '; button now ' + (tweakBtn().hidden ? 'hidden' : 'SHOWN');
+    `),
+  );
+  log.push(
+    await step(`${helpers}
       document.querySelector('.recipe-info').click();
       await until(() => document.querySelector('.recipe-setting'));
       const dlgs = document.querySelectorAll('dialog[open]');
@@ -324,7 +339,7 @@ async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
       return '4. undo: "' + text('.recipe-status') + '"; Treble ' + knob('Treble') + '; EDITED ' + (edited() ? 'shown' : 'hidden');
     `),
   );
-  return !log.some((l) => /Couldn|no Undo/.test(l));
+  return !log.some((l) => /Couldn|no Undo|SHOWN|HIDDEN/.test(l));
 }
 
 /** A hidden window may hand back an old frame; force a repaint and give it a moment first. */

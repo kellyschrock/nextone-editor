@@ -15,7 +15,7 @@ import { type MidiTransport, Nextone, type NextoneOptions } from '../lib/device'
 import { applyValues, readBlock } from '../lib/backup';
 import { LIBRARY_KEYS, type LibraryPatch, loadIntoAmp, writeToSlot as writeLibraryToSlot } from '../lib/library';
 import { findLeaves, PARAMS, type Value } from '../lib/params';
-import { type Recipe, settingsToApply } from '../lib/recipe';
+import { type Recipe, settingsToApply, settingsWithTweaks } from '../lib/recipe';
 
 export type Status =
   | { state: 'offline' }
@@ -74,6 +74,9 @@ export class AmpStore {
   /** How to take back the last recipe: the settings it changed, as they were before. */
   private recipeUndo: { name: string; values: Record<string, Value>; dirty: boolean; baseline: Baseline | null } | null = null;
   private readonly recipeListeners = new Set<() => void>();
+  /** The last applied recipe and the sound right after applying it: what came after are the player's tweaks. */
+  private appliedRecipe: { recipe: Recipe; after: Record<string, Value>; baseline: Baseline | null } | null = null;
+  private readonly soundListeners = new Set<() => void>();
 
   constructor() {
     for (const [path, ref] of PARAMS) this.values.set(path, ref.param.init);
@@ -156,6 +159,13 @@ export class AmpStore {
   private apply(path: string, value: Value) {
     this.values.set(path, value);
     for (const cb of this.listeners.get(path) ?? []) cb(value);
+    if (path.startsWith('temporary.')) for (const cb of this.soundListeners) cb();
+  }
+
+  /** Call `cb` whenever any setting of the current sound changes. */
+  onSoundChange(cb: () => void): () => void {
+    this.soundListeners.add(cb);
+    return () => this.soundListeners.delete(cb);
   }
 
   private setStatus(s: Status) {
@@ -492,7 +502,27 @@ export class AmpStore {
       for (const k of keys) this.apply(`temporary.${k}`, settings[k]);
     }
     if (changed) remember();
+    this.appliedRecipe = { recipe, after: this.temporarySnapshot(), baseline: this._baseline };
+    for (const cb of this.recipeListeners) cb();
     return changed;
+  }
+
+  /**
+   * The last applied recipe with the changes made since (front panel or editor),
+   * or null if nothing changed since or another sound was loaded.
+   */
+  /** The tweaks were saved as `recipe`: count from here, so only later changes are new tweaks. */
+  recipeTweaked(recipe: Recipe) {
+    if (!this.appliedRecipe) return;
+    this.appliedRecipe = { ...this.appliedRecipe, recipe, after: this.temporarySnapshot() };
+    for (const cb of this.recipeListeners) cb();
+  }
+
+  recipeTweaks(): { recipe: Recipe; settings: Record<string, Value> } | null {
+    const a = this.appliedRecipe;
+    if (!a || a.baseline !== this._baseline) return null;
+    const settings = settingsWithTweaks(a.recipe, a.after, this.temporarySnapshot());
+    return settings && { recipe: a.recipe, settings };
   }
 
   /** Name of the recipe undoRecipe() would take back, or null. Only while the saved version is unchanged. */
@@ -517,6 +547,7 @@ export class AmpStore {
       for (const [k, v] of Object.entries(undo.values)) this.apply(`temporary.${k}`, v);
     }
     this.recipeUndo = null;
+    this.appliedRecipe = null; // taken back: there is nothing to tweak any more
     // Other edits may have followed the recipe: compare with the saved version when there is one.
     const base = this._baseline;
     const now = this.temporarySnapshot();

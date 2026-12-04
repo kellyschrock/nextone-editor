@@ -281,6 +281,23 @@ describe('AmpStore', () => {
       expect(store.dirty).toBe(false);
     });
 
+    it('knows the tweaks made after applying a recipe, until they are saved or another sound is loaded', async () => {
+      const { store } = await connected();
+      const r = recipe({ 'common.ch_select': 'LEAD', 'ch_special.lead_gain': 60 }, 'Lead');
+      await store.applyRecipe(r);
+      expect(store.recipeTweaks()).toBeNull();
+      store.set('temporary.ch_special.lead_treble', 77); // a knob turned after applying
+      await store.settled();
+      expect(store.recipeTweaks()?.settings).toEqual({ 'common.ch_select': 1, 'ch_special.lead_gain': 60, 'ch_special.lead_treble': 77 });
+      store.recipeTweaked({ ...r, settings: store.recipeTweaks()!.settings });
+      expect(store.recipeTweaks()).toBeNull(); // saved: nothing new
+      store.set('temporary.ch_special.lead_bass', 11);
+      await store.settled();
+      expect(store.recipeTweaks()?.settings['ch_special.lead_treble']).toBe(77); // earlier tweaks stay in
+      await store.undoRecipe();
+      expect(store.recipeTweaks()).toBeNull();
+    });
+
     it('undo puts back what the recipe changed', async () => {
       const { fake, store } = await connected();
       store.set('temporary.ch_special.clean_treble', 30);

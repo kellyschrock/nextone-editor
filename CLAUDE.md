@@ -84,7 +84,7 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
   detection on connect, saved-version baseline, A/B, slots, library.
 - `src/ui/app.ts` (layout), `controls.ts` (knob, dial, fader, switches), `slots.ts` (TONE SETTING sidebar, WRITE),
   `library.ts` (librarian), `backup.ts` (Backup/Restore, automatic snapshots), `compare.ts`, `recipes.ts`
-  (RECIPES dialog, the user's recipe book), `dialog.ts`
+  (RECIPES dialog, the user's recipe book, Save my tweaks), `dialog.ts`
 - `electron/main.ts`: grants MIDI only to the app's own page; headless self-test and screenshot helpers.
 
 Amp behaviours worth knowing: it doesn't echo writes, but it reports linked parameters it changes itself; some
@@ -114,7 +114,9 @@ Not yet verified or open:
   presets are BOSS content; users can import their own `.tsl` files instead.
 - Tone recipes (`TODO.md`): steps 1 and 2 (format/apply, a library of 67 searchable built-ins) are built. The user
   has applied recipes on the amp and found them close to the artists. "Did not take" on `lead_ch.boost_type` had
-  two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp doesn't have. Recipes with an exact delay
+  two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp doesn't have.
+  Tuned built-ins: the user tunes a recipe, saves it with Save my tweaks, exports it, and the file replaces the
+  built-in in `src/recipes/` (drop the "draft" tag). Cliffs of Dover and Master of Puppets are tuned so far. Recipes with an exact delay
   time or tremolo set those settings directly and leave the DELAY knob alone. All built-ins are untuned drafts
   (tag "draft"). Next: grow the library toward a few hundred, then the optional AI box, shared in design with the
   Katana editor (`../katana-tone-studio`).

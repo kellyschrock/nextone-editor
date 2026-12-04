@@ -9,7 +9,7 @@
 
 import { describeSetting } from '../lib/describe';
 import { formatValue } from '../lib/display';
-import { type Channel, parseRecipe, type Recipe, recipeChanges, recipeFromSound, toRecipeFile } from '../lib/recipe';
+import { type Channel, parseRecipe, type Recipe, recipeChanges, recipeFromSound, toRecipeFile, tweakedRecipe } from '../lib/recipe';
 import { confirmDialog, modal } from './dialog';
 import { downloadText } from './library';
 import type { AmpStore } from './store';
@@ -76,6 +76,13 @@ export class RecipeBook {
 
   add(...recipes: Recipe[]) {
     this.recipes = [...this.recipes, ...recipes];
+    this.save();
+  }
+
+  /** Replace the recipe with the same id, or add it. */
+  put(recipe: Recipe) {
+    const i = this.recipes.findIndex((r) => r.id === recipe.id);
+    this.recipes = i < 0 ? [...this.recipes, recipe] : this.recipes.map((r, j) => (j === i ? recipe : r));
     this.save();
   }
 
@@ -273,17 +280,27 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
       const importBtn = el('button', 'btn', 'Import…');
       const saveBtn = el('button', 'btn', 'Save current as recipe…');
       const undoBtn = el('button', 'btn');
+      const tweakBtn = el('button', 'btn', 'Save my tweaks');
       const done = el('button', 'btn primary', 'Close');
-      for (const b of [importBtn, saveBtn, undoBtn, done]) b.type = 'button';
+      for (const b of [importBtn, saveBtn, tweakBtn, undoBtn, done]) b.type = 'button';
       importBtn.title = 'Add recipes from .json files';
       saveBtn.title = 'Make a recipe from one channel of the sound you’re editing';
-      actions.append(importBtn, saveBtn, el('div', 'spacer'), undoBtn, done);
+      actions.append(importBtn, saveBtn, el('div', 'spacer'), tweakBtn, undoBtn, done);
 
       const refreshUndo = () => {
         const name = store.undoableRecipe;
         undoBtn.hidden = name === null;
         undoBtn.textContent = name ? `Undo “${name}”` : '';
         undoBtn.disabled = busy;
+        const t = store.recipeTweaks();
+        tweakBtn.hidden = !t;
+        tweakBtn.disabled = busy;
+        if (t) {
+          const mine = !t.recipe.builtin && book.list().some((r) => r.id === t.recipe.id);
+          tweakBtn.title = mine
+            ? `Update your recipe “${t.recipe.name}” with what you changed since applying it`
+            : `Save “${t.recipe.name}” with what you changed since applying it, as your own recipe (MINE)`;
+        }
       };
 
       const render = () => {
@@ -343,6 +360,22 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
         }
       });
 
+      tweakBtn.addEventListener('click', () => {
+        const t = store.recipeTweaks();
+        if (!t) return;
+        const mine = !t.recipe.builtin && book.list().some((r) => r.id === t.recipe.id);
+        const recipe = tweakedRecipe(t.recipe, t.settings);
+        try {
+          book.put(recipe);
+          // Further tweaks now go to the saved copy.
+          store.recipeTweaked(recipe);
+          say(mine ? `Updated “${recipe.name}” with your tweaks.` : `Saved your tweaks as your own “${recipe.name}” (MINE). Export it from its details to share it.`);
+        } catch (e) {
+          say(`Couldn’t save: ${(e as Error).message}`, true);
+        }
+        render();
+      });
+
       saveBtn.addEventListener('click', async () => {
         const ch: Channel = store.getNumber('temporary.common.ch_select') === 1 ? 'lead' : 'clean';
         const r = await saveDialog(ch);
@@ -381,6 +414,7 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
       const offBook = book.onChange(render);
       const offRecipe = store.onRecipe(refreshUndo);
       const offDirty = store.onDirty(refreshUndo);
+      const offSound = store.onSoundChange(refreshUndo);
       // Unsubscribe when the dialog goes away.
       queueMicrotask(() => {
         const dlg = list.closest('dialog');
@@ -388,6 +422,7 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
           offBook();
           offRecipe();
           offDirty();
+          offSound();
         });
         search.focus();
       });

@@ -49,6 +49,16 @@ describe('RecipeBook', () => {
     expect(new RecipeBook(storage).list().map((r) => r.name)).toEqual(['Two']);
   });
 
+  it('put replaces a recipe with the same id, or adds it', () => {
+    const storage = new MemoryStorage() as unknown as Storage;
+    const book = new RecipeBook(storage);
+    const one = recipe('One');
+    book.add(one);
+    book.put({ ...one, notes: 'tuned' });
+    book.put(recipe('Two'));
+    expect(new RecipeBook(storage).list().map((r) => [r.name, r.notes])).toEqual([['One', 'tuned'], ['Two', '']]);
+  });
+
   it('skips a stored recipe that no longer reads', () => {
     const storage = new MemoryStorage();
     storage.setItem('nextone-editor.recipes', JSON.stringify([{ format: RECIPE_FORMAT, version: 1, name: 'Bad', settings: { nope: 1 } }, JSON.parse(JSON.stringify({ format: RECIPE_FORMAT, version: 1, name: 'Good', settings: { 'ch_special.lead_gain': 3 } }))]));

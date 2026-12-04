@@ -158,3 +158,41 @@ export function recipeChanges(current: Record<string, Value>, recipe: Recipe): s
   const settings = settingsToApply(recipe.settings);
   return LIBRARY_KEYS.filter((k) => k in settings && current[k] !== settings[k]);
 }
+
+/** EQ sections saved whole when any of their settings was tweaked, so the result doesn't depend on the rest. */
+const WHOLE_SECTIONS = ['_v2.pre_eq.', '_v2.post_eq.'];
+
+/**
+ * The recipe's settings plus the player's tweaks: settings that changed since
+ * the recipe was applied (`after` = the sound right after applying, `current`
+ * = now). Only the recipe's channel counts (all of the sound if it doesn't
+ * select one), never the channel volume. Returns null if nothing was tweaked.
+ */
+export function settingsWithTweaks(recipe: Recipe, after: Record<string, Value>, current: Record<string, Value>): Record<string, Value> | null {
+  const sel = recipe.settings['common.ch_select'];
+  const ch: Channel | null = sel === 1 ? 'lead' : sel === 0 ? 'clean' : null;
+  const counts = (k: string) => (!ch || isChannelKey(k, ch)) && !/^ch_special\.(clean|lead)_vol$/.test(k);
+  const tweaked = [...RECIPE_KEYS].filter((k) => counts(k) && k in current && current[k] !== after[k]);
+  if (!tweaked.length) return null;
+  const keys = new Set(tweaked);
+  for (const k of tweaked) {
+    const marker = WHOLE_SECTIONS.find((s) => k.includes(s));
+    const section = marker && k.slice(0, k.indexOf(marker) + marker.length);
+    if (section) for (const j of RECIPE_KEYS) if (j.startsWith(section) && j in current) keys.add(j);
+  }
+  const settings: Record<string, Value> = { ...recipe.settings };
+  for (const k of LIBRARY_KEYS) if (keys.has(k)) settings[k] = current[k];
+  return settings;
+}
+
+/** A recipe with the player's tweaks: the user's own (not built in), no longer a draft. */
+export function tweakedRecipe(recipe: Recipe, settings: Record<string, Value>): Recipe {
+  return {
+    id: recipe.builtin ? newId() : recipe.id,
+    name: recipe.name,
+    notes: recipe.notes.replace(/\s*Draft: not yet tuned by ear\./, '').trim(),
+    tags: recipe.tags.filter((t) => t !== 'draft'),
+    settings,
+  };
+}
+
