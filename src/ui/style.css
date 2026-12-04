@@ -449,6 +449,9 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   padding: 7px 10px; color: var(--text); user-select: text;
 }
 .recipe-search:focus { border-color: var(--accent); outline: none; }
+.recipe-search-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.recipe-search-row .recipe-search { flex: 1; margin-top: 0; }
+.recipe-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .recipe-list { max-height: 50vh; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; }
 .recipe-row { display: flex; align-items: center; gap: 10px; border-top: 1px solid #2a2a2e; }
 .recipe-row:last-child { border-bottom: 1px solid #2a2a2e; }

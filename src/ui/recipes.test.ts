@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseRecipe, RECIPE_FORMAT } from '../lib/recipe';
-import { BUILTIN_RECIPES, RecipeBook, recipeMatches } from './recipes';
+import { BUILTIN_RECIPES, RecipeBook, recipeMatches, searchRecipes } from './recipes';
 
 const dir = new URL('../recipes/', import.meta.url);
 
@@ -61,5 +61,35 @@ describe('recipe search', () => {
     expect(recipeMatches(r, 'knopfler sultans')).toBe(true);
     expect(recipeMatches(r, 'STRAT clean')).toBe(true);
     expect(recipeMatches(r, 'knopfler metal')).toBe(false);
+  });
+
+  it('ignores case, accents and punctuation', () => {
+    const acdc = recipe('Back in Black (in the style of AC/DC)', { tags: ['hard rock'] });
+    expect(recipeMatches(acdc, 'acdc')).toBe(true);
+    expect(recipeMatches(acdc, 'AC/DC back')).toBe(true);
+    expect(recipeMatches(recipe('Café (in the style of X)'), 'cafe')).toBe(true);
+  });
+
+  it('lists name and tag matches before matches only in the notes', () => {
+    const inNotes = recipe('Brothers in Arms (in the style of Dire Straits)', { notes: 'a Strat-like clean' });
+    const inName = recipe('Clean Strat (in the style of Someone)');
+    expect(searchRecipes([inNotes, inName], 'strat').map((r) => r.name)).toEqual([inName.name, inNotes.name]);
+  });
+});
+
+describe('the built-in library', () => {
+  it.each([
+    ['van halen', /Van Halen/],
+    ['eruption', /Eruption/],
+    ['knopfler sultans', /Sultans of Swing/],
+    ['acdc', /AC\/DC/],
+    ['surf', /in the style of/],
+  ])('“%s” finds a recipe', (query, name) => {
+    expect(searchRecipes(BUILTIN_RECIPES, query)[0]?.name).toMatch(name);
+  });
+
+  it('has no two recipes with the same name', () => {
+    const names = BUILTIN_RECIPES.map((r) => r.name);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

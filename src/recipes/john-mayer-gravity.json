@@ -1,0 +1,37 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Gravity (in the style of John Mayer)",
+  "notes": "Clean with a bit of grit and lots of feel. Strat, neck pickup or position 4. Play softly to stay clean, dig in for the bluesy bits. Draft: not yet tuned by ear.",
+  "tags": [
+    "blues",
+    "00s",
+    "john mayer",
+    "edge of breakup",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 25,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 50,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "BLUES DRIVE",
+    "ch_special.lead_boost": 35,
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "ANALOG",
+    "ch_special.lead_delay": 20,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "PLATE",
+    "ch_special.lead_reverb": 40,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

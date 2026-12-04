@@ -291,13 +291,13 @@ async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
   log.push(
     await step(`${helpers}
       const s = document.querySelector('.recipe-search');
-      s.value = 'knopfler';
+      s.value = 'knopfler sultans';
       s.dispatchEvent(new Event('input'));
       const names = [...document.querySelectorAll('.recipe-name')].map((n) => n.textContent);
       const before = 'Treble ' + knob('Treble');
       document.querySelector('.recipe-apply').click();
       await until(() => /Applied|already|Couldn/.test(text('.recipe-status')));
-      return '2. search "knopfler": ' + names.join(' | ') + '; applied: "' + text('.recipe-status') + '"; ' + before + ' -> ' + knob('Treble') + '; EDITED ' + (edited() ? 'shown' : 'hidden') + '; undo button "' + text('.modal-actions .btn:not([hidden]):nth-last-child(2)') + '"';
+      return '2. search "knopfler sultans": ' + names.join(' | ') + '; applied: "' + text('.recipe-status') + '"; ' + before + ' -> ' + knob('Treble') + '; EDITED ' + (edited() ? 'shown' : 'hidden') + '; undo button "' + text('.modal-actions .btn:not([hidden]):nth-last-child(2)') + '"';
     `),
   );
   await shot('recipes-2-applied.png');

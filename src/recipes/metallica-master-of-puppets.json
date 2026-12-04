@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Master of Puppets (in the style of Metallica)",
+  "notes": "Tight thrash rhythm: high gain, scooped mids, an overdrive at low gain in front to tighten the low end. Bridge humbucker, palm-muted downstrokes. Draft: not yet tuned by ear.",
+  "tags": [
+    "metal",
+    "80s",
+    "thrash",
+    "metallica",
+    "hetfield",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 82,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "2",
+    "ch_special.lead_bass": 62,
+    "ch_special.lead_middle": 30,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 62,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "OVER DRIVE",
+    "ch_special.lead_boost": 30,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "ON"
+  }
+}

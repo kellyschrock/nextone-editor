@@ -14,9 +14,11 @@ Steps, in order:
 
 1. ~~**Recipe format and apply.**~~ Done in the Nextone editor (`src/lib/recipe.ts`, RECIPES dialog): readable
    JSON keyed by setting path with the values the editor shows ("SPRING", "+3 dB"), apply through
-   `applyValues` as edits, Undo, "Save current as recipe" (one channel), import/export, 4 draft built-ins.
-   Still to check on the amp.
-2. **Recipe library with search.** A few hundred "in the style of" artist/song recipes, drafted with AI during
+   `applyValues` as edits, Undo, "Save current as recipe" (one channel, without channel volume), import/export.
+   Applied on the amp by the user: tones sound close.
+2. **Recipe library with search.** Started: 67 drafts (artist/song, incl. early Van Halen), search ignores case
+   and punctuation and ranks name/tag matches first. To do: grow toward a few hundred, tune favourites by ear and
+   drop their "draft" tag. Originally: a few hundred "in the style of" artist/song recipes, drafted with AI during
    development and the important ones tuned by ear on the amp. A search box ("knopfler sultans") finds the
    closest. Free, offline, no account. Our own content only: no BOSS presets; label them "in the style of"
    so nothing suggests an artist's endorsement.

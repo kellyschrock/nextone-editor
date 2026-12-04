@@ -1,0 +1,39 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Chicken pickin' Tele (in the style of Brad Paisley)",
+  "notes": "Country: bright, compressed, clean, with a short slapback. Tele, bridge pickup, hybrid picking (pick and fingers). Draft: not yet tuned by ear.",
+  "tags": [
+    "country",
+    "clean",
+    "tele",
+    "chicken pickin",
+    "slapback",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 45,
+    "ch_special.clean_middle": 50,
+    "ch_special.clean_treble": 68,
+    "ch_special.clean_presence": 62,
+    "ch_special.clean_solo_sw": "OFF",
+    "clean_ch.tube_select": "6L6",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.boost_sw": "ON",
+    "clean_ch.boost_type": "COMP",
+    "ch_special.clean_boost": 50,
+    "clean_v2.effect.effect_sw": "ON",
+    "clean_v2.effect.effect_type": "DELAY",
+    "clean_v2.effect.delay_type": "ANALOG",
+    "clean_v2.effect.delay_time": "120 ms",
+    "clean_v2.effect.delay_feedback": 10,
+    "clean_v2.effect.delay_level": 45,
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "SPRING",
+    "ch_special.clean_reverb": 20,
+    "clean_ch.ns_sw": "OFF"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Cliffs of Dover (in the style of Eric Johnson)",
+  "notes": "The \"violin\" lead: smooth, round and singing. Strat, neck pickup, tone knob rolled back a little. Echo and a big space behind it. Draft: not yet tuned by ear.",
+  "tags": [
+    "instrumental",
+    "90s",
+    "eric johnson",
+    "solo",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 58,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 50,
+    "ch_special.lead_presence": 45,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "OVER DRIVE",
+    "ch_special.lead_boost": 45,
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "TAPE ECHO",
+    "ch_special.lead_delay": 35,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 45,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

@@ -84,6 +84,7 @@ describe('recipes', () => {
     expect(r.name).toBe('Lead tone');
     expect(r.settings['common.ch_select']).toBe(1); // selects the recipe's channel
     expect('common.name' in r.settings).toBe(false);
+    expect('ch_special.lead_vol' in r.settings).toBe(false); // loudness stays where the player set it
     expect(Object.keys(r.settings).some((k) => k.includes('clean'))).toBe(false);
     for (const k of ['ch_special.lead_gain', 'lead_ch.eq_low_gain', 'lead_v2.effect.reverb_time', 'lead_tube_el34.sag', 'lead_v2.pre_eq.type']) {
       expect(RECIPE_KEYS.has(k), k).toBe(true);

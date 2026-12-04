@@ -1,0 +1,36 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Sweet Child o' Mine (in the style of Guns N' Roses)",
+  "notes": "A hot-rodded British stack. Les Paul: neck pickup for the intro riff, bridge for the rhythm parts. Draft: not yet tuned by ear.",
+  "tags": [
+    "hard rock",
+    "80s",
+    "guns n roses",
+    "gnr",
+    "slash",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 65,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "2",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 58,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "ANALOG",
+    "ch_special.lead_delay": 20,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 25,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

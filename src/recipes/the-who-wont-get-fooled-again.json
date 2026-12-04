@@ -1,0 +1,31 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Won't Get Fooled Again (in the style of The Who)",
+  "notes": "Loud, open, full-range crunch from a big British stack with lots of clean headroom. Big strummed chords, windmills optional. Draft: not yet tuned by ear.",
+  "tags": [
+    "rock",
+    "70s",
+    "crunch",
+    "the who",
+    "townshend",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 45,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 60,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 65,
+    "ch_special.lead_presence": 60,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

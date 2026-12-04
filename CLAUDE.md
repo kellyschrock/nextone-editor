@@ -108,7 +108,9 @@ Not yet verified or open:
   installed and tried.
 - Ideas not started: INITIALIZE (command `7F000106`) and presets. The official
   presets are BOSS content; users can import their own `.tsl` files instead.
-- Tone recipes (step 1 of `TODO.md`) are built and tested offline, not yet on the amp: applying one there uses
-  the verified `applyValues`, but front-panel knobs that move other settings (delay/reverb) could make a recipe
-  "not take". The four built-in recipes are untuned drafts. Next: the recipe library with search, then the
-  optional AI box, shared in design with the Katana editor (`../katana-tone-studio`).
+- Tone recipes (`TODO.md`): steps 1 and 2 (format/apply, a library of 67 searchable built-ins) are built. The user
+  has applied recipes on the amp and found them close to the artists; not yet confirmed whether any reported
+  settings that "did not take" (front-panel delay/reverb knobs move linked settings). Recipes with an exact delay
+  time or tremolo set those settings directly and leave the DELAY knob alone. All built-ins are untuned drafts
+  (tag "draft"). Next: grow the library toward a few hundred, then the optional AI box, shared in design with the
+  Katana editor (`../katana-tone-studio`).

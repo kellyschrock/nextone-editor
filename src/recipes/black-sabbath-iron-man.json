@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Iron Man (in the style of Black Sabbath)",
+  "notes": "Thick, dark and loud: a treble booster into a cranked British amp. SG-style humbucker, bridge pickup. Let the chords ring. Draft: not yet tuned by ear.",
+  "tags": [
+    "heavy metal",
+    "70s",
+    "sabbath",
+    "iommi",
+    "doom",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 72,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 60,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "TREBLE BOOST",
+    "ch_special.lead_boost": 70,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "How Soon Is Now? (in the style of The Smiths)",
+  "notes": "Throbbing, deep tremolo on a mostly clean sound with big reverb. Slide on the high strings over the top. Draft: not yet tuned by ear.",
+  "tags": [
+    "indie",
+    "80s",
+    "tremolo",
+    "the smiths",
+    "johnny marr",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 55,
+    "ch_special.clean_middle": 50,
+    "ch_special.clean_treble": 60,
+    "ch_special.clean_presence": 55,
+    "ch_special.clean_solo_sw": "OFF",
+    "clean_ch.tube_select": "6L6",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.boost_sw": "OFF",
+    "clean_v2.effect.effect_sw": "ON",
+    "clean_v2.effect.effect_type": "TREMOLO",
+    "clean_v2.effect.tremolo_rate": "260 ms",
+    "clean_v2.effect.tremolo_depth": 90,
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "HALL",
+    "ch_special.clean_reverb": 55,
+    "clean_ch.ns_sw": "OFF"
+  }
+}

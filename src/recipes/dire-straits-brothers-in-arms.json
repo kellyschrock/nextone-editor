@@ -1,0 +1,36 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Brothers in Arms (in the style of Dire Straits)",
+  "notes": "Warm, sustaining lead with a big space around it. Les Paul, neck pickup, fingers. Very few notes. Draft: not yet tuned by ear.",
+  "tags": [
+    "rock",
+    "80s",
+    "dire straits",
+    "knopfler",
+    "ballad",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 55,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 40,
+    "ch_special.lead_presence": 45,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "OFF",
+    "lead_v2.effect.effect_sw": "ON",
+    "lead_v2.effect.effect_type": "DELAY",
+    "lead_v2.effect.delay_type": "ANALOG",
+    "ch_special.lead_delay": 35,
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "HALL",
+    "ch_special.lead_reverb": 55,
+    "lead_ch.ns_sw": "OFF"
+  }
+}

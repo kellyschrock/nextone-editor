@@ -1,0 +1,32 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Black Dog (in the style of Led Zeppelin)",
+  "notes": "Thick, compressed crunch. Les Paul, bridge pickup. The riff is staccato: mute between the notes. Draft: not yet tuned by ear.",
+  "tags": [
+    "hard rock",
+    "70s",
+    "zeppelin",
+    "jimmy page",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 62,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 65,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "COMP",
+    "ch_special.lead_boost": 40,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

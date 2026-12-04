@@ -1,0 +1,34 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Seven Nation Army (in the style of The White Stripes)",
+  "notes": "An octave-down fuzz on a semi-clean guitar: the riff sounds like a bass. Play it on the A string, neck pickup. Draft: not yet tuned by ear.",
+  "tags": [
+    "garage rock",
+    "00s",
+    "white stripes",
+    "jack white",
+    "fuzz",
+    "octave",
+    "draft"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "ch_special.lead_gain": 45,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 60,
+    "ch_special.lead_middle": 55,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.boost_sw": "ON",
+    "lead_ch.boost_type": "OCT BOOST",
+    "ch_special.lead_boost": 85,
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "lead_ch.ns_sw": "OFF"
+  }
+}

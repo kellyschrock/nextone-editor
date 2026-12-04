@@ -85,10 +85,30 @@ export class RecipeBook {
   }
 }
 
+/** Lower case, accents and punctuation dropped: "AC/DC" and "acdc" both become "acdc". */
+const fold = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, '');
+
+const searchWords = (query: string) => fold(query).split(/\s+/).filter(Boolean);
+
 /** Does the recipe match every word of the search text (name, notes or tags)? */
 export function recipeMatches(recipe: Recipe, query: string): boolean {
-  const hay = `${recipe.name} ${recipe.notes} ${recipe.tags.join(' ')}`.toLowerCase();
-  return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  const hay = fold(`${recipe.name} ${recipe.notes} ${recipe.tags.join(' ')}`);
+  return searchWords(query).every((w) => hay.includes(w));
+}
+
+/**
+ * The recipes matching `query`, best first: those whose name and tags hold
+ * every word come before those that match only through their notes.
+ */
+export function searchRecipes(recipes: readonly Recipe[], query: string): Recipe[] {
+  const words = searchWords(query);
+  const strong = (r: Recipe) => {
+    const hay = fold(`${r.name} ${r.tags.join(' ')}`);
+    return words.every((w) => hay.includes(w));
+  };
+  const found = recipes.filter((r) => recipeMatches(r, query));
+  return [...found.filter(strong), ...found.filter((r) => !strong(r))];
 }
 
 // ------------------------------------------------------------- dialogs
@@ -229,8 +249,11 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
       );
       const search = el('input', 'recipe-search');
       search.type = 'search';
-      search.placeholder = 'Search recipes';
+      search.placeholder = 'Artist, song or style: “van halen”, “blues”, “clean”';
       search.setAttribute('aria-label', 'Search recipes');
+      const count = el('span', 'recipe-count');
+      const searchRow = el('div', 'recipe-search-row');
+      searchRow.append(search, count);
       const list = el('div', 'recipe-list');
       const status = el('p', 'modal-text recipe-status');
       status.setAttribute('role', 'status');
@@ -266,7 +289,8 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
       const render = () => {
         list.replaceChildren();
         const all = [...book.list(), ...BUILTIN_RECIPES];
-        const shown = all.filter((r) => recipeMatches(r, search.value));
+        const shown = searchRecipes(all, search.value);
+        count.textContent = search.value.trim() ? `${shown.length} of ${all.length}` : `${all.length} recipes`;
         if (!shown.length) {
           list.append(el('p', 'sidebar-hint', all.length ? 'No recipe matches.' : 'No recipes yet. “Save current as recipe” makes one from the sound you’re editing.'));
         }
@@ -368,7 +392,7 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
         search.focus();
       });
       render();
-      return [intro, search, list, status, fileInput, actions];
+      return [intro, searchRow, list, status, fileInput, actions];
     },
     { title: 'Tone recipes' },
   ).then(() => undefined);
