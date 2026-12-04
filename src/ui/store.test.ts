@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeAmp } from '../lib/fake-amp';
 import { makePatch } from '../lib/library';
+import { getParam } from '../lib/params';
 import { parseRecipe, RECIPE_FORMAT } from '../lib/recipe';
 import { AmpStore, slotNamePath } from './store';
 
@@ -254,6 +255,30 @@ describe('AmpStore', () => {
       expect(store.activeSlot).toBe(1);
       expect(store.baseline).toBe(before); // Compare and A/B still go against the slot
       expect(store.undoableRecipe).toBe('Bright clean');
+    });
+
+    it('a partly applied recipe is still an edit, with Undo, and says what did not take', async () => {
+      const fake = new FakeAmp();
+      fake.copyPatch('custom2', 'temporary');
+      const store = new AmpStore();
+      await store.connect(async () => fake, FAST);
+      // The amp ignores writes to the boost type.
+      const stuck = getParam('temporary.lead_ch.boost_type').addr;
+      const send = fake.sendSysex.bind(fake);
+      fake.sendSysex = (d) => {
+        const addr = (d[7] << 21) | (d[8] << 14) | (d[9] << 7) | d[10];
+        if (d[6] === 0x12 && addr === stuck) return;
+        send(d);
+      };
+      const r = recipe({ 'ch_special.lead_gain': 77, 'lead_ch.boost_type': 'METAL ZONE' }, 'Partial');
+      await expect(store.applyRecipe(r)).rejects.toThrow(/1 setting did not take \(lead_ch\.boost_type: wanted METAL ZONE, the amp has /);
+      expect(store.get('temporary.ch_special.lead_gain')).toBe(77);
+      expect(store.dirty).toBe(true);
+      expect(store.undoableRecipe).toBe('Partial');
+      fake.sendSysex = send;
+      await store.undoRecipe();
+      expect(fake.value('temporary.ch_special.lead_gain')).not.toBe(77);
+      expect(store.dirty).toBe(false);
     });
 
     it('undo puts back what the recipe changed', async () => {

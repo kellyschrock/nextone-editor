@@ -471,18 +471,26 @@ export class AmpStore {
     const keys = Object.keys(recipe.settings);
     const before = this.temporarySnapshot();
     const undo = { name: recipe.name, values: Object.fromEntries(keys.map((k) => [k, before[k]])), dirty: this._dirty, baseline: this._baseline };
+    const remember = () => {
+      this.setDirty(true);
+      this.recipeUndo = undo;
+      for (const cb of this.recipeListeners) cb();
+    };
     let changed: number;
     if (this.amp) {
-      changed = await this.withAmp((amp) => applyValues(amp, 'temporary', recipe.settings, `Applying “${recipe.name}”`, progress));
+      try {
+        changed = await this.withAmp((amp) => applyValues(amp, 'temporary', recipe.settings, `Applying “${recipe.name}”`, progress));
+      } catch (e) {
+        // Partly applied (some settings didn't take): still an edit, and still undoable.
+        const now = this.temporarySnapshot();
+        if (keys.some((k) => now[k] !== before[k])) remember();
+        throw e;
+      }
     } else {
       changed = keys.filter((k) => before[k] !== recipe.settings[k]).length;
       for (const k of keys) this.apply(`temporary.${k}`, recipe.settings[k]);
     }
-    if (changed) {
-      this.setDirty(true);
-      this.recipeUndo = undo;
-      for (const cb of this.recipeListeners) cb();
-    }
+    if (changed) remember();
     return changed;
   }
 

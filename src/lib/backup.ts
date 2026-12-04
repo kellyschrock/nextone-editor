@@ -15,6 +15,7 @@
  */
 
 import type { Nextone } from './device';
+import { formatValue } from './display';
 import { findLeaves, PARAMS, toRaw, type Value } from './params';
 import { hex } from './protocol';
 
@@ -141,8 +142,13 @@ export async function applyValues(amp: Nextone, prefix: string, target: Record<s
     }
     for (const k of toWrite) if (!done.has(k)) await amp.set(`${prefix}.${k}`, target[k]);
   }
-  const check = differences(pick(await readBlock(amp, prefix), keys), target);
-  if (check.length) throw new RestoreError(`${what}: ${check.length} settings did not take (${check.slice(0, 5).join(', ')}).`);
+  const after = pick(await readBlock(amp, prefix), keys);
+  const check = differences(after, target);
+  if (check.length) {
+    const shown = (k: string, v: Value) => (typeof v === 'number' ? formatValue(`${prefix}.${k}`, v) : JSON.stringify(v));
+    const detail = check.slice(0, 5).map((k) => `${k}: wanted ${shown(k, target[k])}, the amp has ${shown(k, after[k])}`);
+    throw new RestoreError(`${what}: ${check.length} setting${check.length === 1 ? '' : 's'} did not take (${detail.join('; ')}).`);
+  }
   return changed;
 }
 
