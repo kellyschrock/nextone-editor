@@ -417,7 +417,24 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
   }
 }
 
+// One copy at a time: a second one would wait seconds on the first one's profile (a blank window) and two
+// editors would talk to the amp at once. Launching again brings the open window to the front instead.
+// Headless test runs have their own profile and skip this.
+if (!headless && !app.requestSingleInstanceLock()) {
+  console.log('Nextone Editor is already running; switching to that window.');
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  });
+}
+
 app.whenReady().then(async () => {
+  if (!headless && !app.hasSingleInstanceLock()) return;
   setUpPermissions();
   await createWindow();
   app.on('activate', () => {
