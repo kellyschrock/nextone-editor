@@ -115,6 +115,8 @@ Not yet verified or open:
 - Tone recipes (`TODO.md`): steps 1 and 2 (format/apply, a library of 67 searchable built-ins) are built. The user
   has applied recipes on the amp and found them close to the artists. "Did not take" on `lead_ch.boost_type` had
   two causes, both fixed: the BOOST knob also sets the type, and recipes used types the amp doesn't have.
+  The user has also tried the delay-time, tremolo and reverb-heavy recipes: no errors. Still to check: boost type
+  names against the official editor's menu.
   Tuned built-ins: the user tunes a recipe, saves it with Save my tweaks, exports it, and the file replaces the
   built-in in `src/recipes/` (drop the "draft" tag). Cliffs of Dover and Master of Puppets are tuned so far. Recipes with an exact delay
   time or tremolo set those settings directly and leave the DELAY knob alone. All built-ins are untuned drafts
