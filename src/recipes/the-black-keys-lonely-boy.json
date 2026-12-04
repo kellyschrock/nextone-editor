@@ -2,7 +2,7 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Lonely Boy (in the style of The Black Keys)",
-  "notes": "Fuzzy, gritty garage tone from a small cranked amp. Bridge pickup, loose strumming. Draft: not yet tuned by ear.",
+  "notes": "Fuzzy, gritty garage tone from a small cranked amp. Bridge pickup, loose strumming. This amp has no fuzz: DISTORTION stands in, and a real fuzz pedal in front gets closer. Draft: not yet tuned by ear.",
   "tags": [
     "garage rock",
     "10s",
@@ -23,7 +23,7 @@
     "lead_ch.tube_select": "6V6",
     "lead_ch.tone_sw": "OFF",
     "lead_ch.boost_sw": "ON",
-    "lead_ch.boost_type": "'60S FUZZ",
+    "lead_ch.boost_type": "DISTORTION",
     "lead_ch.booster_gain": 60,
     "lead_ch.booster_level": 50,
     "lead_v2.effect.effect_sw": "OFF",

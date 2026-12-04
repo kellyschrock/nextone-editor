@@ -44,7 +44,9 @@ describe('display', () => {
     expect(p('temporary.lead_v2.effect.reverb_time', '3 s')).toBe(29);
     expect(p('temporary.lead_v2.effect.delay_type', 'tape')).toBe(2);
     expect(p('temporary.lead_v2.effect.delay_type', 'a')).toBe(1); // only ANALOG starts with A
-    expect(p('temporary.lead_ch.boost_type', 'distortion')).toBe(11); // exact match wins
+    expect(p('temporary.lead_ch.boost_type', 'distortion')).toBe(15); // the DISTORTION the amp has (it ignores 11)
+    expect(p('temporary.lead_ch.boost_type', 'fat ds')).toBeNull(); // a type the amp doesn't have
+    expect(p('temporary.lead_ch.boost_type', 'metal')).toBe(17); // METAL ZONE isn't offered, so METAL DRIVE is the only match
     expect(p('temporary.power_amp_el84.high_cut', 'flat')).toBe(0);
     expect(p('temporary.lead_ch.eq_low_gain', 'abc')).toBeNull();
   });

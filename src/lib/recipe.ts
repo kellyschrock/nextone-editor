@@ -58,6 +58,7 @@ export function parseSetting(key: string, raw: unknown): Value {
   else if (typeof raw === 'string') v = displayFor(path).parse(raw);
   else throw new RecipeError(`${key}: expected text or a number.`);
   if (v === null || !Number.isInteger(v)) throw new RecipeError(`${key}: can't read “${String(raw)}”.`);
+  if (displayFor(path).unsupported?.has(v)) throw new RecipeError(`${key}: the amp doesn't have ${formatValue(path, v)} (${v}).`);
   const outOfRange = () => new RecipeError(`${key}: ${String(raw)} is out of range (${formatValue(path, p.min)} to ${formatValue(path, p.max)}).`);
   try {
     toRaw(p, v);

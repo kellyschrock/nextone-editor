@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FakeAmp } from './fake-amp';
 import { LIBRARY_KEYS } from './library';
+import { displayFor } from './display';
 import { getParam, type Value } from './params';
 import { isChannelKey, parseRecipe, parseSetting, RECIPE_FORMAT, RECIPE_KEYS, recipeChanges, recipeFromSound, RecipeError, settingsToApply, settingText, toRecipeFile } from './recipe';
 
@@ -19,6 +20,7 @@ describe('recipes', () => {
         'lead_v2.effect.reverb_time': '2.5 s',
         'lead_v2.effect.delay_type': 'tape', // unambiguous prefix
         'lead_ch.boost_sw': 'ON',
+        'lead_ch.boost_type': 'DISTORTION',
       }, { notes: 'Fingers.', tags: ['clean', 7] }),
     );
     expect(r.name).toBe('Test');
@@ -33,6 +35,7 @@ describe('recipes', () => {
       'lead_v2.effect.reverb_time': 24,
       'lead_v2.effect.delay_type': 2,
       'lead_ch.boost_sw': 1,
+      'lead_ch.boost_type': 15,
     });
   });
 
@@ -52,6 +55,8 @@ describe('recipes', () => {
     expect(err({ 'ch_special.lead_gain': 101 })).toMatch(/out of range/);
     expect(err({ 'lead_ch.eq_low_gain': '+30 dB' })).toMatch(/out of range/); // not quietly clamped to +20
     expect(err({ 'ch_special.lead_gain': 2.5 })).toMatch(/can't read/);
+    expect(err({ 'lead_ch.boost_type': 11 })).toMatch(/the amp doesn't have DISTORTION/); // a boost type the amp ignores
+    expect(err({ 'lead_ch.boost_type': "'60S FUZZ" })).toMatch(/can't read/);
     expect(err({})).toMatch(/no settings/);
     expect(() => parseRecipe('{')).toThrow(/not valid JSON/);
     expect(() => parseRecipe(JSON.stringify({ format: 'x' }))).toThrow(/not a Nextone Editor recipe/);
@@ -61,10 +66,11 @@ describe('recipes', () => {
   it('writes every value so it reads back the same (text where unambiguous)', () => {
     for (const k of RECIPE_KEYS) {
       const p = getParam(`temporary.${k}`).param;
-      for (let v = p.min; v <= p.max; v++) expect(parseSetting(k, settingText(k, v)), `${k} = ${v}`).toBe(v);
+      const ignored = displayFor(`temporary.${k}`).unsupported;
+      for (let v = p.min; v <= p.max; v++) if (!ignored?.has(v)) expect(parseSetting(k, settingText(k, v)), `${k} = ${v}`).toBe(v);
     }
     expect(settingText('lead_v2.effect.reverb_type', 2)).toBe('HALL');
-    expect(settingText('lead_ch.boost_type', 15)).toBe(15); // a second “DISTORTION”: kept as a number
+    expect(settingText('lead_ch.boost_type', 15)).toBe('DISTORTION'); // the one the amp has (11 is ignored)
   });
 
   it('round-trips through a file', () => {

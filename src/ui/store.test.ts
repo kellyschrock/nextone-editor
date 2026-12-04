@@ -270,8 +270,8 @@ describe('AmpStore', () => {
         if (d[6] === 0x12 && addr === stuck) return;
         send(d);
       };
-      const r = recipe({ 'ch_special.lead_gain': 77, 'lead_ch.boost_type': 'METAL ZONE' }, 'Partial');
-      await expect(store.applyRecipe(r)).rejects.toThrow(/1 setting did not take \(lead_ch\.boost_type: wanted METAL ZONE, the amp has /);
+      const r = recipe({ 'ch_special.lead_gain': 77, 'lead_ch.boost_type': 'METAL DRIVE' }, 'Partial');
+      await expect(store.applyRecipe(r)).rejects.toThrow(/1 setting did not take \(lead_ch\.boost_type: wanted METAL DRIVE, the amp has /);
       expect(store.get('temporary.ch_special.lead_gain')).toBe(77);
       expect(store.dirty).toBe(true);
       expect(store.undoableRecipe).toBe('Partial');

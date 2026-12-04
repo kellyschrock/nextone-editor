@@ -30,6 +30,15 @@ describe('Nextone', () => {
     expect(fake.mem.get(getParam('system.main.eq_low_gain').addr)).toBe(13);
   });
 
+  it('like the real amp, the fake ignores boost types the amp does not have', async () => {
+    const amp = await Nextone.connect(new FakeAmp());
+    await amp.set('temporary.lead_ch.boost_type', 6); // OVER DRIVE
+    await amp.set('temporary.lead_ch.boost_type', 11); // the first DISTORTION: dropped
+    expect(await amp.get('temporary.lead_ch.boost_type')).toBe(6);
+    await amp.set('temporary.lead_ch.boost_type', 15); // the DISTORTION it has
+    expect(await amp.get('temporary.lead_ch.boost_type')).toBe(15);
+  });
+
   it('rejects out-of-range values without sending', async () => {
     const fake = new FakeAmp();
     const amp = await Nextone.connect(fake);
