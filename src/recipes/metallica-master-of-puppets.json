@@ -2,14 +2,13 @@
   "format": "nextone-editor-recipe",
   "version": 1,
   "name": "Master of Puppets (in the style of Metallica)",
-  "notes": "Tight thrash rhythm: high gain, scooped mids, an overdrive at low gain in front to tighten the low end. Bridge humbucker, palm-muted downstrokes. Draft: not yet tuned by ear.",
+  "notes": "Tight thrash rhythm: high gain, scooped mids, an overdrive at low gain in front to tighten the low end. Bridge humbucker, palm-muted downstrokes. Tuned by ear on the amp.",
   "tags": [
     "metal",
     "80s",
     "thrash",
     "metallica",
-    "hetfield",
-    "draft"
+    "hetfield"
   ],
   "settings": {
     "common.ch_select": "LEAD",
@@ -29,6 +28,21 @@
     "lead_ch.booster_level": 50,
     "lead_v2.effect.effect_sw": "OFF",
     "lead_v2.effect.reverb_sw": "OFF",
-    "lead_ch.ns_sw": "ON"
+    "lead_ch.ns_sw": "ON",
+    "ch_special.lead_custom_bottom": 49,
+    "ch_special.lead_custom_top": 78,
+    "lead_v2.post_eq.sw": "ON",
+    "lead_v2.post_eq.type": "PARAMETRIC",
+    "lead_v2.post_eq.peq_low_cut": "FLAT",
+    "lead_v2.post_eq.peq_low_gain": "0 dB",
+    "lead_v2.post_eq.peq_lowmid_freq": "800Hz",
+    "lead_v2.post_eq.peq_lowmid_q": "4",
+    "lead_v2.post_eq.peq_lowmid_gain": "-2 dB",
+    "lead_v2.post_eq.peq_highmid_freq": "8.00kHz",
+    "lead_v2.post_eq.peq_highmid_q": "1",
+    "lead_v2.post_eq.peq_highmid_gain": "0 dB",
+    "lead_v2.post_eq.peq_high_gain": "0 dB",
+    "lead_v2.post_eq.peq_high_cut": "12.5kHz",
+    "lead_v2.post_eq.peq_level": "+1 dB"
   }
 }
