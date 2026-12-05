@@ -25,7 +25,7 @@ import type { AmpStore } from './store';
 
 type Channel = 'clean' | 'lead';
 type Page = 'preamp' | 'eq' | 'effect' | 'poweramp' | 'menu';
-type Tint = 'brown' | 'green' | 'grey' | 'teal' | 'slate';
+type Tint = 'brown' | 'green' | 'gray' | 'teal' | 'slate';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -270,7 +270,7 @@ function effectPage(store: AmpStore, ch: Channel): HTMLElement[] {
     return v;
   };
   const tremoloView = () => row(de('tremolo_rate', 'Rate'), de('tremolo_depth', 'Depth'), de('tremolo_wave_shape', 'Wave shape'), de('tremolo_level', 'Level'));
-  const delay = block(store, 'DELAY', 'grey', [
+  const delay = block(store, 'DELAY', 'gray', [
     typeLine(select(store, `${e}.effect_type`, { label: 'Mode' })),
     switcher(store, `${e}.effect_type`, (v) => (v === 1 ? tremoloView() : delayView())),
   ], { sw: `${e}.effect_sw`, grow: 3 });

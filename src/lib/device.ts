@@ -259,7 +259,7 @@ export class Nextone {
       this.request(
         buildDt1(this.deviceId, addr, [0, slot]),
         (msg) => (isDt1(msg) && parseDt1(msg, this.deviceId).addr === addr ? true : undefined),
-        `patch write acknowledgement for slot ${slot}`,
+        `patch write acknowledgment for slot ${slot}`,
       ).then(() => undefined),
     );
   }

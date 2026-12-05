@@ -143,7 +143,7 @@ describe('Nextone', () => {
     expect(seen).toEqual([]);
   });
 
-  it('writes the current patch to a slot and waits for the acknowledgement', async () => {
+  it('writes the current patch to a slot and waits for the acknowledgment', async () => {
     const fake = new FakeAmp();
     const amp = await Nextone.connect(fake);
     await amp.set('temporary.common.name', 'SAVED');
@@ -156,6 +156,6 @@ describe('Nextone', () => {
     const fake = new FakeAmp();
     const amp = await Nextone.connect(fake, { timeout: 50 });
     fake.emit = () => {}; // amp goes silent
-    await expect(amp.writePatch(1)).rejects.toThrow(/acknowledgement/);
+    await expect(amp.writePatch(1)).rejects.toThrow(/acknowledgment/);
   });
 });

@@ -5,7 +5,7 @@
  * - Every connection also takes an automatic snapshot, kept in the browser's
  *   storage (the last five), so there's always a recent copy.
  * - Restore loads a file or a snapshot, compares it with the amp, and
- *   restores only the parts the user ticks. Nothing is ticked by default.
+ *   restores only the parts the user checks. Nothing is checked by default.
  */
 
 import { type Backup, compareWithAmp, createBackup, describeBackup, parseBackup, type PartComparison, restoreBackup, type RestoreTargets } from '../lib/backup';
@@ -178,7 +178,7 @@ export function openRestoreDialog(store: AmpStore): Promise<void> {
             what.map((p) => (p.backupName !== undefined ? `${p.label} (“${p.ampName}” → “${p.backupName}”)` : p.label)).join(', ') +
             '.'
           : backup
-            ? 'Tick what to restore. Parts that already match the amp are greyed out.'
+            ? 'Check what to restore. Parts that already match the amp are grayed out.'
             : '';
       };
 
@@ -239,7 +239,7 @@ export function openRestoreDialog(store: AmpStore): Promise<void> {
       });
 
       if (snaps.length) void choose(snaps[0], `snapshot ${fmtDate(describeBackup(snaps[0]).created)}`);
-      return [el('p', 'modal-text', 'Pick a backup, then tick exactly what to put back.'), source, table, status, actions];
+      return [el('p', 'modal-text', 'Pick a backup, then check exactly what to put back.'), source, table, status, actions];
     },
     { title: 'Restore' },
   ).then(() => undefined);

@@ -18,7 +18,7 @@
   --radius: 6px;
   --tint-brown: #4a3520;
   --tint-green: #2f4a22;
-  --tint-grey: #3a3b40;
+  --tint-gray: #3a3b40;
   --tint-teal: #1f4444;
   --tint-slate: #2a2f3a;
   color-scheme: dark;
@@ -164,7 +164,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 .block-head { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 46px; }
 .tint-brown .block-head { background: var(--tint-brown); }
 .tint-green .block-head { background: var(--tint-green); }
-.tint-grey .block-head { background: var(--tint-grey); }
+.tint-gray .block-head { background: var(--tint-gray); }
 .tint-teal .block-head { background: var(--tint-teal); }
 .tint-slate .block-head { background: var(--tint-slate); }
 .block-title { font-size: 15px; letter-spacing: 0.08em; }

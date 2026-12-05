@@ -87,7 +87,7 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
   (RECIPES dialog, the user's recipe book, Save my tweaks), `dialog.ts`
 - `electron/main.ts`: grants MIDI only to the app's own page; headless self-test and screenshot helpers.
 
-Amp behaviours worth knowing: it doesn't echo writes, but it reports linked parameters it changes itself; some
+Amp behaviors worth knowing: it doesn't echo writes, but it reports linked parameters it changes itself; some
 knobs move several parameters (the front-panel BOOST knob, `ch_special.*_boost`, also sets the boost type and
 gain: writing it together with `*_ch.boost_type` makes them override each other, so recipes never write both; in the
 user's backup a high REVERB knob also went with HALL, unconfirmed); of the 21 boost types in the table the amp
@@ -104,7 +104,7 @@ toggle; touching a control while on the saved version returns to the edits).
 
 Not yet verified or open:
 - Writing a **library patch into a slot** on the real amp (it uses the verified WRITE path).
-- Which delay settings belong only to SDE-3000 (currently greyed out for other delay types; a guess), and spring
+- Which delay settings belong only to SDE-3000 (currently grayed out for other delay types; a guess), and spring
   sens visibility.
 - Closing the window while A/B is on the saved version may not restore the edits in time.
 - Electron on Linux: the sandbox launcher is untested on real Linux; MIDI access needs the user in the `audio` group.

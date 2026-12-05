@@ -206,7 +206,7 @@ describe('AmpStore', () => {
     }
   });
 
-  it('on connect, recognises which slot the current sound came from', async () => {
+  it('on connect, recognizes which slot the current sound came from', async () => {
     const fake = new FakeAmp();
     for (const slot of [1, 2, 3, 4]) fake.panel(`custom${slot}.ch_special.lead_bass`, slot * 10); // make slots distinct
     fake.copyPatch('custom3', 'temporary');

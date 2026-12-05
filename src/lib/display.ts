@@ -12,7 +12,7 @@ export interface Display {
   parse(text: string): number | null;
   /** Labels for selector parameters, indexed by (value - min). */
   options?: readonly string[];
-  /** Selector values the amp ignores when written: still labelled, never offered or parsed. */
+  /** Selector values the amp ignores when written: still labeled, never offered or parsed. */
   unsupported?: ReadonlySet<number>;
 }
 

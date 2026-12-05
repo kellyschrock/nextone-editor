@@ -268,7 +268,7 @@ export function dial(store: AmpStore, path: string, opts: { label: string; size?
   return root;
 }
 
-/** Disable (grey out) `node` while `when(value)` is false for `path`. */
+/** Disable (gray out) `node` while `when(value)` is false for `path`. */
 export function enableWhen(store: AmpStore, node: HTMLElement, path: string, when: (v: number) => boolean): HTMLElement {
   bindLifetime(
     node,

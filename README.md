@@ -52,7 +52,7 @@ and any running scripts before connecting.
 
 The editor's **Backup** button saves everything to a file, and every connection takes an automatic snapshot (the
 last five are kept in the browser's storage). **Restore** compares a backup with the amp and puts back only the parts
-you tick. Each step is verified and stops on the first mismatch. Backup files hold your sounds, so keep copies
+you check. Each step is verified and stops on the first mismatch. Backup files hold your sounds, so keep copies
 somewhere safe; `backups/` is git-ignored.
 
 ## Library

@@ -402,7 +402,7 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
     writeFileSync(file, (await freshCapture(win)).toPNG());
     console.log(`saved ${file}`);
   }
-  // The Restore dialog: it compares a snapshot with the amp (read-only). Nothing is ticked or restored.
+  // The Restore dialog: it compares a snapshot with the amp (read-only). Nothing is checked or restored.
   const restoreOpened: boolean = await win.webContents.executeJavaScript(`
     new Promise((resolve) => {
       document.querySelector('dialog[open] .btn')?.click(); // close the WRITE dialog (Cancel)
@@ -415,7 +415,7 @@ async function saveScreenshots(win: BrowserWindow, dir: string) {
           if (document.querySelector('.restore-part') || Date.now() - t0 > 60000) {
             // Hidden windows can capture a stale frame, so also report the dialog's content as text.
             const rows = [...document.querySelectorAll('.restore-part')].map(
-              (r) => r.textContent.replace(/\\s+/g, ' ').trim() + (r.querySelector('input').disabled ? ' [greyed out]' : ' [tickable]'),
+              (r) => r.textContent.replace(/\\s+/g, ' ').trim() + (r.querySelector('input').disabled ? ' [grayed out]' : ' [checkable]'),
             );
             console.log('restore dialog after ' + (Date.now() - t0) + ' ms: ' + rows.join(' | '));
             clearInterval(poll);

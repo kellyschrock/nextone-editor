@@ -177,7 +177,7 @@ export class AmpStore {
 
   /**
    * The slot the current sound came from, or null if unknown: selected here or
-   * on the amp's panel, or recognised on connect. TONE SETTING can't be read,
+   * on the amp's panel, or recognized on connect. TONE SETTING can't be read,
    * but the amp reports it when its buttons are pressed.
    */
   get activeSlot(): number | null {
