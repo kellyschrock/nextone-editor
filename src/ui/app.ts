@@ -1,7 +1,7 @@
 /**
  * Editor layout, following the structure of the amp's own editor:
  *
- *   top bar     patch name · CLEAN/LEAD · PRE AMP/EQUALIZER/EFFECT/POWER AMP · MENU
+ *   top bar     patch name · CLEAN/LEAD · PRE AMP/EQUALIZER/EFFECT/POWER AMP · SYSTEM
  *   front panel PRE AMP · EQUALIZER · EFFECT · POWER AMP · SOLO for the selected channel
  *   page        blocks with a colored header bar and round dials
  *
@@ -18,13 +18,14 @@ import { openWebMidi } from '../lib/webmidi';
 import { choiceButtons, dial, enableWhen, fader, knob, ledButton, nameField, powerButton, select, selectorKnob, toggle, toneStack } from './controls';
 import { autoSnapshot, openBackupDialog, openRestoreDialog } from './backup';
 import { openCompareDialog } from './compare';
+import { peqGraph } from './peq-graph';
 import { librarySection, PatchLibrary } from './library';
 import { openRecipesDialog, RecipeBook } from './recipes';
 import { openWriteDialog, slotSidebar } from './slots';
 import type { AmpStore } from './store';
 
 type Channel = 'clean' | 'lead';
-type Page = 'preamp' | 'eq' | 'effect' | 'poweramp' | 'menu';
+type Page = 'preamp' | 'eq' | 'effect' | 'poweramp' | 'system';
 type Tint = 'brown' | 'green' | 'gray' | 'teal' | 'slate';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -204,6 +205,7 @@ function chEq(store: AmpStore, base: string, title: string): HTMLElement {
   const parametric = () => {
     const v = el('div', 'stack');
     v.append(
+      peqGraph(store, base, 'peq_'),
       row(d('peq_low_gain', 'Low gain'), d('peq_lowmid_gain', 'Low-mid gain'), d('peq_highmid_gain', 'High-mid gain'), d('peq_high_gain', 'High gain'), d('peq_level', 'Level')),
       row(d('peq_low_cut', 'Low cut'), d('peq_lowmid_freq', 'Low-mid freq'), d('peq_highmid_freq', 'High-mid freq'), d('peq_high_cut', 'High cut')),
       row(el('div', 'dial-spacer'), d('peq_lowmid_q', 'Low-mid Q'), d('peq_highmid_q', 'High-mid Q')),
@@ -317,12 +319,13 @@ function powerAmpPage(store: AmpStore, ch: Channel): HTMLElement[] {
   ];
 }
 
-function menuPage(store: AmpStore): HTMLElement[] {
+function systemPage(store: AmpStore): HTMLElement[] {
   const s = 'system.main';
   const d = (k: string, label: string) => dial(store, `${s}.${k}`, { label });
   const sysPeq = () => {
     const v = el('div', 'stack');
     v.append(
+      peqGraph(store, s, 'eq_'),
       row(d('eq_low_gain', 'Low gain'), d('eq_lowmid_gain', 'Low-mid gain'), d('eq_highmid_gain', 'High-mid gain'), d('eq_high_gain', 'High gain'), d('eq_level', 'Level')),
       row(d('eq_low_cut', 'Low cut'), d('eq_lowmid_freq', 'Low-mid freq'), d('eq_highmid_freq', 'High-mid freq'), d('eq_high_cut', 'High cut')),
       row(el('div', 'dial-spacer'), d('eq_lowmid_q', 'Low-mid Q'), d('eq_highmid_q', 'High-mid Q')),
@@ -334,21 +337,30 @@ function menuPage(store: AmpStore): HTMLElement[] {
     r.append(...GEQ_BANDS.map((b) => fader(store, `${s}.geq_${b}`, { label: b })), fader(store, `${s}.geq_level`, { label: 'Level' }));
     return r;
   };
+  // Two columns (see .page-system in style.css), in pairs: system EQ | input and loop, USB | line out.
+  // One column in narrow windows.
+  const column = (...blocks: HTMLElement[]) => {
+    const c = el('div', 'block-col');
+    c.append(...blocks);
+    return c;
+  };
   return [
-    block(store, 'INPUT SETTING', 'slate', [row(d('input_level', 'Input level'))]),
-    block(store, 'EFX LOOP', 'green', [
-      typeLine(select(store, `${s}.send_return_mode`, { label: 'Mode' }), select(store, `${s}.send_return_position`, { label: 'Position' })),
-      row(d('send_level', 'Send level'), d('return_level', 'Return level')),
-    ], { sw: `${s}.send_return_sw` }),
     block(store, 'SYSTEM EQ', 'green', [
       typeLine(select(store, `${s}.eq_type`, { label: 'Type' }), select(store, `${s}.eq_position`, { label: 'Position' })),
       switcher(store, `${s}.eq_type`, (v) => (v === 1 ? sysGeq() : sysPeq())),
-    ], { sw: `${s}.eq_sw`, grow: 3 }),
-    block(store, 'LINE OUT', 'slate', [typeLine(select(store, `${s}.line_out_air_feel`, { label: 'Air feel' }))]),
+    ], { sw: `${s}.eq_sw` }),
+    column(
+      block(store, 'INPUT SETTING', 'slate', [row(d('input_level', 'Input level'))]),
+      block(store, 'EFX LOOP', 'green', [
+        typeLine(select(store, `${s}.send_return_mode`, { label: 'Mode' }), select(store, `${s}.send_return_position`, { label: 'Position' })),
+        row(d('send_level', 'Send level'), d('return_level', 'Return level')),
+      ], { sw: `${s}.send_return_sw` }),
+    ),
     block(store, 'USB SETTING', 'slate', [
       row(d('usb1_in_level', 'Primary in'), d('usb1_out_level', 'Primary out'), d('usb2_in_level', 'Secondary in'), d('usb2_out_level', 'Secondary out')),
       row(toggle(store, `${s}.usb_loopback`, { label: 'LOOP BACK', color: 'amber' })),
-    ], { grow: 2 }),
+    ]),
+    block(store, 'LINE OUT', 'slate', [typeLine(select(store, `${s}.line_out_air_feel`, { label: 'Air feel' }))]),
   ];
 }
 
@@ -369,7 +381,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   let page: Page = 'preamp';
   let ch: Channel = 'clean';
 
-  // ---- app bar: title, connection, menu
+  // ---- app bar: title, connection, system settings
   const appbar = el('header', 'appbar');
   const title = el('div', 'app-title', 'NEXTONE EDITOR');
   const status = el('div', 'status');
@@ -391,10 +403,10 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
     connectBtn.textContent = s.state === 'connected' ? 'Disconnect' : 'Connect';
     connectBtn.disabled = s.state === 'connecting';
   });
-  const menuBtn = el('button', 'btn menu-btn', 'MENU');
-  menuBtn.type = 'button';
-  menuBtn.addEventListener('click', () => {
-    page = page === 'menu' ? 'preamp' : 'menu';
+  const systemBtn = el('button', 'btn system-btn', 'SYSTEM');
+  systemBtn.type = 'button';
+  systemBtn.addEventListener('click', () => {
+    page = page === 'system' ? 'preamp' : 'system';
     render();
   });
   const backupBtn = el('button', 'btn', 'Backup');
@@ -407,7 +419,7 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
   store.onStatus((st) => (backupBtn.disabled = restoreBtn.disabled = st.state !== 'connected'));
   const snapNote = el('span', 'snap-note');
   autoSnapshot(store, (msg) => (snapNote.textContent = msg));
-  appbar.append(title, connectBtn, status, snapNote, el('div', 'spacer'), backupBtn, restoreBtn, menuBtn);
+  appbar.append(title, connectBtn, status, snapNote, el('div', 'spacer'), backupBtn, restoreBtn, systemBtn);
 
   // ---- patch bar: name · channel · pages
   const patchbar = el('div', 'patchbar');
@@ -495,17 +507,17 @@ export function mountApp(root: HTMLElement, store: AmpStore): void {
       b.setAttribute('aria-selected', String(id === page));
       b.classList.toggle('active', id === page);
     }
-    menuBtn.classList.toggle('active', page === 'menu');
-    const pageEl = el('div', 'page');
+    systemBtn.classList.toggle('active', page === 'system');
+    const pageEl = el('div', page === 'system' ? 'page page-system' : 'page');
     pageEl.setAttribute('role', 'tabpanel');
     pageEl.append(
       ...(page === 'preamp' ? preampPage(store, ch)
         : page === 'eq' ? eqPage(store, ch)
         : page === 'effect' ? effectPage(store, ch)
         : page === 'poweramp' ? powerAmpPage(store, ch)
-        : menuPage(store)),
+        : systemPage(store)),
     );
-    if (page === 'menu') body.replaceChildren(el('h1', 'menu-title', 'SYSTEM SETTINGS'), pageEl);
+    if (page === 'system') body.replaceChildren(el('h1', 'system-title', 'SYSTEM SETTINGS'), pageEl);
     else body.replaceChildren(frontPanel(store, ch, go), pageEl);
   };
 

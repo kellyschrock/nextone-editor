@@ -10,6 +10,12 @@
  *   NEXTONE_UI_RECIPES=1 headless: apply and undo a recipe through the RECIPES dialog (works offline;
  *                        with NEXTONE_SHOT_DIR it also saves PNGs of the dialogs)
  *                        (after connecting, if NEXTONE_SELFTEST is also set)
+ *   NEXTONE_UI_KNOBS=1   headless: drag and scroll the VOLUME knob with real mouse input and check how it
+ *                        responds (works offline; with NEXTONE_SELFTEST it changes the current sound)
+ *   NEXTONE_UI_EQ=1      headless: work the EQUALIZER page's curve (drag, wheel, double-click) with real mouse
+ *                        input and check the dials follow; saves eq.png into NEXTONE_SHOT_DIR if set (offline)
+ *   NEXTONE_SHOT_PAGE=name  with NEXTONE_SHOT_DIR: save only this page (tab or button text, e.g. SYSTEM)
+ *   NEXTONE_SHOT_SIZE=WxH window size for headless runs (default 1500x900), e.g. 1500x2400 for a whole page
  */
 
 import { app, BrowserWindow, session } from 'electron';
@@ -22,7 +28,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const devUrl = process.env.VITE_DEV_SERVER_URL;
 const selftest = process.env.NEXTONE_SELFTEST === '1';
 const shotDir = process.env.NEXTONE_SHOT_DIR;
-const headless = selftest || !!shotDir || process.env.NEXTONE_UI_RECIPES === '1';
+const headless = selftest || !!shotDir || process.env.NEXTONE_UI_RECIPES === '1' || process.env.NEXTONE_UI_KNOBS === '1' || process.env.NEXTONE_UI_EQ === '1';
+const [winWidth, winHeight] = (headless && /^\d+x\d+$/.test(process.env.NEXTONE_SHOT_SIZE ?? '') ? process.env.NEXTONE_SHOT_SIZE!.split('x').map(Number) : [1500, 900]);
 // Headless test runs get a throwaway profile so they never touch the real
 // app's library, snapshots or settings.
 if (headless) app.setPath('userData', path.join(os.tmpdir(), `nextone-editor-test-${process.pid}`));
@@ -52,8 +59,8 @@ function setUpPermissions() {
 
 async function createWindow() {
   const win = new BrowserWindow({
-    width: 1500,
-    height: 900,
+    width: winWidth,
+    height: winHeight,
     show: !headless,
     title: 'Nextone Editor',
     ...(existsSync(devIcon) ? { icon: devIcon } : {}),
@@ -78,13 +85,180 @@ async function createWindow() {
     if (ok && process.env.NEXTONE_UI_COMPARE === '1') ok = await runCompareCheck(win);
     if (ok && process.env.NEXTONE_UI_AB_TEST === '1') ok = await runAbFlow(win);
     if (ok && process.env.NEXTONE_UI_RECIPES === '1') ok = await runRecipesFlow(win);
-      if (shotDir) await saveScreenshots(win, shotDir);
+    if (ok && process.env.NEXTONE_UI_KNOBS === '1') ok = await runKnobCheck(win);
+    if (ok && process.env.NEXTONE_UI_EQ === '1') ok = await runEqCheck(win);
+      if (shotDir && process.env.NEXTONE_UI_EQ !== '1') await saveScreenshots(win, shotDir);
     } catch (e) {
       console.error(`headless run failed: ${(e as Error).message}`);
       ok = false;
     }
     app.exit(ok ? 0 : 1);
   }
+}
+
+/**
+ * Knob feel with real mouse input (sendInputEvent, not synthetic DOM events): a click with a wobble, a slow
+ * drag, a fast drag, a wheel notch, and a wheel that arrives while the page is scrolling.
+ */
+async function runKnobCheck(win: BrowserWindow): Promise<boolean> {
+  const js = <T>(code: string) => win.webContents.executeJavaScript(code) as Promise<T>;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const knob = `[...document.querySelectorAll('.amp .knob-dial')].find((d) => d.getAttribute('aria-label') === 'Volume')`;
+  const value = () => js<number>(`Number(${knob}.getAttribute('aria-valuenow'))`);
+  // Re-measured before each gesture: the first edit can shift the layout (the EDITED badge appears).
+  let x = 0;
+  let y = 0;
+  const locate = async () => ({ x, y } = await js<{ x: number; y: number }>(`(() => { const b = ${knob}.getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })()`));
+  const mouse = (type: 'mouseDown' | 'mouseMove' | 'mouseUp', dy: number) =>
+    win.webContents.sendInputEvent({ type, x, y: y + dy, button: 'left', clickCount: 1, ...(type === 'mouseMove' ? { modifiers: ['leftButtonDown'] } : {}) } as Electron.MouseInputEvent);
+  const results: [string, boolean][] = [];
+  const check = (what: string, ok: boolean) => {
+    results.push([what, ok]);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  };
+
+  // Click with a 2 px wobble: no change.
+  await locate();
+  let v0 = await value();
+  mouse('mouseDown', 0);
+  for (const dy of [-1, -2, -1, 0]) {
+    mouse('mouseMove', dy);
+    await wait(30);
+  }
+  mouse('mouseUp', 0);
+  await wait(100);
+  check(`click with a wobble: ${v0} -> ${await value()} (no change)`, (await value()) === v0);
+
+  // Slow drag up 34 px, 1 px every 40 ms: about (34 - 4) / 6 = 5 steps.
+  await locate();
+  v0 = await value();
+  mouse('mouseDown', 0);
+  let dy = 0;
+  for (let i = 0; i < 34; i++) {
+    mouse('mouseMove', --dy);
+    await wait(40);
+  }
+  mouse('mouseUp', dy);
+  await wait(100);
+  let v1 = await value();
+  check(`slow 34 px drag: ${v0} -> ${v1} (expect +4..+6)`, v1 - v0 >= 4 && v1 - v0 <= 6);
+
+  // Fast drag down 200 px, 20 px every 8 ms: well over 30 steps.
+  await locate();
+  v0 = v1;
+  mouse('mouseDown', 0);
+  dy = 0;
+  for (let i = 0; i < 10; i++) {
+    dy += 20;
+    mouse('mouseMove', dy);
+    await wait(8);
+  }
+  mouse('mouseUp', dy);
+  await wait(100);
+  v1 = await value();
+  check(`fast 200 px drag down: ${v0} -> ${v1} (expect at least -30)`, v0 - v1 >= 30);
+
+  // One wheel notch: one step.
+  await locate();
+  await wait(500);
+  v0 = await value();
+  win.webContents.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: 0, deltaY: 120, wheelTicksY: 1, canScroll: true } as Electron.MouseWheelInputEvent);
+  await wait(500);
+  v1 = await value();
+  check(`one wheel notch: ${v0} -> ${v1} (expect one step)`, Math.abs(v1 - v0) === 1);
+
+  // A wheel right after the page scrolled: the knob doesn't move.
+  await locate();
+  await wait(500);
+  v0 = await value();
+  win.webContents.sendInputEvent({ type: 'mouseWheel', x: 5, y: 400, deltaX: 0, deltaY: -120, wheelTicksY: -1, canScroll: true } as Electron.MouseWheelInputEvent);
+  await wait(50);
+  win.webContents.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: 0, deltaY: -120, wheelTicksY: -1, canScroll: true } as Electron.MouseWheelInputEvent);
+  await wait(500);
+  check(`wheel while the page scrolls: ${v0} -> ${await value()} (no change)`, (await value()) === v0);
+
+  return results.every(([, ok]) => ok);
+}
+
+/** The paragraphic EQ on the EQUALIZER page, with real mouse input; the dials under the curve must follow. */
+async function runEqCheck(win: BrowserWindow): Promise<boolean> {
+  const js = <T>(code: string) => win.webContents.executeJavaScript(code) as Promise<T>;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  await js(`[...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent === 'EQUALIZER').click()`);
+  await wait(300);
+  const dialValue = (label: string) => js<number>(`Number(document.querySelector('.page .dial-face[aria-label="${label}"]').getAttribute('aria-valuenow'))`);
+  const center = (sel: string) =>
+    js<{ x: number; y: number }>(`(() => { const b = document.querySelector('${sel}').getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })()`);
+  const send = (e: object) => win.webContents.sendInputEvent(e as Electron.MouseInputEvent);
+  /** Drag from the center of `sel` by (dx, dy) in `steps` moves. */
+  const dragBy = async (sel: string, dx: number, dy: number, steps = 20) => {
+    const { x, y } = await center(sel);
+    send({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
+    for (let i = 1; i <= steps; i++) {
+      send({ type: 'mouseMove', x: x + Math.round((dx * i) / steps), y: y + Math.round((dy * i) / steps), button: 'left', modifiers: ['leftButtonDown'] });
+      await wait(25);
+    }
+    send({ type: 'mouseUp', x: x + dx, y: y + dy, button: 'left', clickCount: 1 });
+    await wait(150);
+  };
+  const results: boolean[] = [];
+  const check = (what: string, ok: boolean) => {
+    results.push(ok);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  };
+  const hasGraph = await js<boolean>(`!!document.querySelector('.page .peq-graph')`);
+  check('EQUALIZER page shows the curve', hasGraph);
+  if (!hasGraph) return false;
+  const lm = '.page .peq-point.mid';
+
+  let g0 = await dialValue('Low-mid gain');
+  await dragBy(lm, 0, -40);
+  let g1 = await dialValue('Low-mid gain');
+  check(`drag LM up 40 px: low-mid gain ${g0} -> ${g1} (expect up a few dB)`, g1 - g0 >= 3 && g1 - g0 <= 10);
+
+  const f0 = await dialValue('Low-mid freq');
+  await dragBy(lm, 80, 0);
+  const f1 = await dialValue('Low-mid freq');
+  g0 = g1;
+  g1 = await dialValue('Low-mid gain');
+  check(`drag LM right 80 px: low-mid freq step ${f0} -> ${f1} (expect higher), gain unchanged ${g0} -> ${g1}`, f1 > f0 && g1 === g0);
+
+  const q0 = await dialValue('Low-mid Q');
+  const c = await center(lm);
+  send({ type: 'mouseWheel', x: c.x, y: c.y, deltaX: 0, deltaY: 120, wheelTicksY: 1, canScroll: true });
+  let q1 = q0;
+  for (let t = 0; t < 20 && q1 === q0; t++) {
+    await wait(100); // a hidden window can deliver the wheel late
+    q1 = await dialValue('Low-mid Q');
+  }
+  await wait(300);
+  q1 = await dialValue('Low-mid Q');
+  check(`wheel on LM: Q step ${q0} -> ${q1} (expect one step)`, Math.abs(q1 - q0) === 1);
+
+  const lc0 = await dialValue('Low cut');
+  await dragBy('.page .peq-point.cut', 60, 0);
+  const lc1 = await dialValue('Low cut');
+  check(`drag LC right 60 px: low cut step ${lc0} -> ${lc1} (expect higher)`, lc1 > lc0);
+
+  if (shotDir) {
+    mkdirSync(shotDir, { recursive: true });
+    const img = await Promise.race([freshCapture(win), new Promise<null>((r) => setTimeout(() => r(null), 5000))]);
+    if (img) {
+      writeFileSync(path.join(shotDir, 'eq.png'), img.toPNG());
+      console.log(`saved ${path.join(shotDir, 'eq.png')}`);
+    }
+  }
+
+  const { x, y } = await center(lm);
+  send({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
+  send({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
+  send({ type: 'mouseDown', x, y, button: 'left', clickCount: 2 });
+  send({ type: 'mouseUp', x, y, button: 'left', clickCount: 2 });
+  await wait(300);
+  const g2 = await dialValue('Low-mid gain');
+  check(`double-click LM: low-mid gain ${g1} -> ${g2} (expect 0)`, g2 === 0);
+
+  return results.every(Boolean);
 }
 
 /** Click Connect and report the status the page shows. */
@@ -352,14 +526,27 @@ async function freshCapture(win: BrowserWindow) {
 /** Save one PNG per tab. */
 async function saveScreenshots(win: BrowserWindow, dir: string) {
   mkdirSync(dir, { recursive: true });
+  const only = process.env.NEXTONE_SHOT_PAGE;
+  if (only) {
+    // One page by its tab or button text, e.g. SYSTEM.
+    await win.webContents.executeJavaScript(`[...document.querySelectorAll('[role="tab"], .system-btn')].find((t) => t.textContent === ${JSON.stringify(only)})?.click()`);
+    await new Promise((r) => setTimeout(r, 600));
+    const img = await Promise.race([freshCapture(win), new Promise<null>((r) => setTimeout(() => r(null), 5000))]);
+    const file = path.join(dir, `${only.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`);
+    if (img) {
+      writeFileSync(file, img.toPNG());
+      console.log(`saved ${file}`);
+    } else console.log(`no frame for ${only} (hidden window)`);
+    return;
+  }
   await new Promise((r) => setTimeout(r, 500)); // let the hidden window repaint after connecting
-  const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('[role="tab"], .menu-btn').length`);
+  const count: number = await win.webContents.executeJavaScript(`document.querySelectorAll('[role="tab"], .system-btn').length`);
   for (let i = 0; i < count; i++) {
     const name: string = await win.webContents.executeJavaScript(`
       new Promise((resolve) => {
-        const t = document.querySelectorAll('[role="tab"], .menu-btn')[${i}];
+        const t = document.querySelectorAll('[role="tab"], .system-btn')[${i}];
         t.click();
-        const label = document.querySelectorAll('[role="tab"], .menu-btn')[${i}].textContent;
+        const label = document.querySelectorAll('[role="tab"], .system-btn')[${i}].textContent;
         setTimeout(() => resolve(label), 250);
       })
     `);

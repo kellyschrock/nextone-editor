@@ -4,6 +4,24 @@ An open-source editor for the BOSS Nextone Special amplifier. It talks to the am
 using Roland SysEx, and runs in a browser (Web MIDI) or as an Electron desktop app. It works on
 Linux, Windows and macOS.
 
+## Knobs
+
+Drag a knob up or down. Move slowly for fine control: one step every few pixels, whatever the range. Move faster
+to cover more ground. Hold **Shift** for finer still. A click doesn't change anything, and a shaky hand won't
+flicker the value back and forth. The mouse wheel moves one step per notch (Shift: always one step); scrolling the
+page past a knob keeps scrolling the page. Arrow keys step by one, Page Up/Down by a tenth of the range.
+Double-click a knob to type a number.
+
+## Paragraphic EQ
+
+Every parametric EQ (PRE AMP IN and PRE AMP OUT CH EQ of each channel, and the SYSTEM EQ) shows its frequency
+response as a curve with a point per band. Drag **LM** and **HM** (the mids) sideways for frequency and up or down
+for gain, and use the wheel over them for the width (Q). Drag **L** and **H** (the shelves) up or down, and **LC**
+and **HC** (the cuts) sideways; a dashed cut is off (FLAT). Points snap to the amp's steps. Shift keeps a drag to
+one direction, a double-click resets a point, and the arrow keys (Page Up/Down for Q) move a focused point. The
+dials underneath still work. BOSS doesn't publish the shelf frequencies or the cut slopes, so the curve assumes
+100 Hz and 8 kHz shelves and 12 dB/octave cuts: it shows what the settings do, not a measurement.
+
 ## Commands
 
 | Command | What it does |
@@ -25,7 +43,10 @@ Linux, Windows and macOS.
 | `npx tsx scripts/write-test.ts` | Write one value of each encoding to the amp, read it back, then restore the original |
 
 Set `NEXTONE_SELFTEST=1` when starting Electron to run headless: it clicks Connect, prints the
-result and exits.
+result and exits. Other headless switches (all with a throwaway profile): `NEXTONE_SHOT_DIR=<dir>` (screenshots;
+`NEXTONE_SHOT_PAGE=SYSTEM` for one page, `NEXTONE_SHOT_SIZE=<w>x<h>` for the window size), `NEXTONE_UI_KNOBS=1`
+(drag and scroll a knob with real mouse input and check the response), `NEXTONE_UI_EQ=1` (work the EQ curve with
+real mouse input) and `NEXTONE_UI_RECIPES=1`.
 
 On Linux distributions that restrict unprivileged user namespaces (e.g. Ubuntu 23.10+), Chromium's sandbox can't
 start without a setuid `chrome-sandbox`. `npm run electron` detects this and starts with `--no-sandbox`, printing the

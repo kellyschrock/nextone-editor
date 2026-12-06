@@ -82,6 +82,12 @@ protocol library (`nextone/`, CLI `python -m nextone`) is kept as a terminal tes
   Built-in recipes are `src/recipes/*.json` (all must parse; names say "in the style of").
 - `src/ui/store.ts`: `AmpStore`, the UI state synced with the amp: coalesced writes, dirty tracking, active-slot
   detection on connect, saved-version baseline, A/B, slots, library.
+- `src/lib/eq-curve.ts` / `src/ui/peq-graph.ts`: the paragraphic EQ (response curve with draggable band points) on
+  the CH EQs and the SYSTEM EQ (not on CHARACTER SHAPE, whose cuts the UI doesn't show). Shelf frequencies and cut
+  slopes are assumptions. Shared with the Katana editor (`../katana-tone-studio`): keep the files identical.
+- `src/ui/knob-feel.ts`: how knobs respond to drag and wheel (fine when slow, dead zone, hysteresis);
+  `onWheelSteps` in `controls.ts` is the shared wheel handler (keeps page scrolling working). Shared with the Katana
+  editor.
 - `src/ui/app.ts` (layout), `controls.ts` (knob, dial, fader, switches), `slots.ts` (TONE SETTING sidebar, WRITE),
   `library.ts` (librarian), `backup.ts` (Backup/Restore, automatic snapshots), `compare.ts`, `recipes.ts`
   (RECIPES dialog, the user's recipe book, Save my tweaks), `dialog.ts`
@@ -98,7 +104,7 @@ channel EQ and `knob` are legacy duplicates the amp maintains).
 ## Status
 
 Done and verified on the amp: reading/writing parameters, front-panel sync, the full editor UI (front panel,
-PRE AMP/EQUALIZER/EFFECT/POWER AMP pages, system MENU), tone stacks, TONE SETTING sidebar with WRITE, backup and
+PRE AMP/EQUALIZER/EFFECT/POWER AMP pages, SYSTEM settings), tone stacks, TONE SETTING sidebar with WRITE, backup and
 restore (with automatic snapshots), the librarian with `.tsl`, Compare with per-setting revert, and A/B (a plain
 toggle; touching a control while on the saved version returns to the edits).
 

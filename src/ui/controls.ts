@@ -7,6 +7,7 @@
 
 import { displayFor, formatValue } from '../lib/display';
 import { getParam } from '../lib/params';
+import { DragFeel, WheelFeel, wheelPixels } from './knob-feel';
 import type { AmpStore } from './store';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -37,7 +38,7 @@ function rangeOf(path: string): Range {
 const clamp = (r: Range, v: number) => Math.min(r.max, Math.max(r.min, Math.round(v)));
 
 /** Unbind store watchers when the control leaves the DOM. */
-function bindLifetime(node: HTMLElement, unwatch: () => void) {
+export function bindLifetime(node: HTMLElement, unwatch: () => void) {
   const obs = new MutationObserver(() => {
     if (!node.isConnected) {
       unwatch();
@@ -70,14 +71,8 @@ function numericInteraction(target: HTMLElement, store: AmpStore, path: string, 
     else return;
     e.preventDefault();
   });
-  target.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      step((e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 1 : Math.max(1, Math.round(span / 100))));
-    },
-    { passive: false },
-  );
+  const notchStep = Math.max(1, Math.round(span / 100));
+  onWheelSteps(target, (n, e) => step(n * (e.shiftKey ? 1 : notchStep)));
   return {
     r,
     update(v: number) {
@@ -87,30 +82,77 @@ function numericInteraction(target: HTMLElement, store: AmpStore, path: string, 
   };
 }
 
-/** Vertical drag on `target` changes the value; pixelsForRange = drag distance for the full range. */
-function dragInteraction(target: Element, store: AmpStore, path: string, r: Range, pixelsForRange = 200) {
-  let startY = 0;
-  let startV = 0;
+/** Wheel events within this long after the page scrolled keep scrolling the page. */
+const PAGE_SCROLL_MS = 400;
+let lastPageScroll = -Infinity;
+let watchingPageScroll = false;
+
+/** Note when the wheel scrolls the page (anywhere but over a control), once for the whole app. */
+function watchPageScroll() {
+  if (watchingPageScroll) return;
+  watchingPageScroll = true;
+  document.addEventListener(
+    'wheel',
+    (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest('[data-wheel]')) lastPageScroll = e.timeStamp;
+    },
+    { capture: true, passive: true },
+  );
+}
+
+/**
+ * Call `cb` with wheel steps over `target` (one per notch; a trackpad's small deltas are collected). While the
+ * page is scrolling past it, or when `active` says no, the wheel scrolls the page instead.
+ */
+export function onWheelSteps(target: HTMLElement | SVGElement, cb: (steps: number, e: WheelEvent) => void, active: () => boolean = () => true) {
+  const wheel = new WheelFeel();
+  target.dataset.wheel = '';
+  watchPageScroll();
+  target.addEventListener(
+    'wheel',
+    (ev) => {
+      const e = ev as WheelEvent;
+      if (!active() || e.timeStamp - lastPageScroll < PAGE_SCROLL_MS) {
+        lastPageScroll = e.timeStamp;
+        return;
+      }
+      e.preventDefault();
+      const n = wheel.steps(...wheelPixels(e.deltaX, e.deltaY, e.deltaMode));
+      if (n) cb(n, e);
+    },
+    { passive: false },
+  );
+}
+
+/** Vertical drag on `target` changes the value (see knob-feel.ts for how it responds). */
+function dragInteraction(target: Element, store: AmpStore, path: string, r: Range) {
+  let feel: DragFeel | null = null;
+  let lastY = 0;
+  let lastT = 0;
   target.addEventListener('pointerdown', (ev) => {
     const e = ev as PointerEvent;
     if (e.button !== 0) return;
     (target as HTMLElement).focus?.();
     target.setPointerCapture(e.pointerId);
-    startY = e.clientY;
-    startV = store.getNumber(path);
+    feel = new DragFeel(r.min, r.max, store.getNumber(path));
+    lastY = e.clientY;
+    lastT = e.timeStamp;
     target.classList.add('dragging');
     e.preventDefault();
   });
   target.addEventListener('pointermove', (ev) => {
     const e = ev as PointerEvent;
-    if (!target.hasPointerCapture(e.pointerId)) return;
-    const perPx = (r.max - r.min) / (e.shiftKey ? pixelsForRange * 4 : pixelsForRange);
-    store.set(path, clamp(r, startV + (startY - e.clientY) * perPx));
+    if (!feel || !target.hasPointerCapture(e.pointerId)) return;
+    const v = feel.move(lastY - e.clientY, e.timeStamp - lastT, e.shiftKey);
+    lastY = e.clientY;
+    lastT = e.timeStamp;
+    if (v !== null) store.set(path, v);
   });
   const end = (ev: Event) => {
     const e = ev as PointerEvent;
     if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
     target.classList.remove('dragging');
+    feel = null;
   };
   target.addEventListener('pointerup', end);
   target.addEventListener('pointercancel', end);
@@ -578,15 +620,7 @@ export function field(store: AmpStore, path: string, opts: { label: string }): H
     else return;
     e.preventDefault();
   });
-  input.addEventListener(
-    'wheel',
-    (e) => {
-      if (document.activeElement !== input) return;
-      e.preventDefault();
-      step(e.deltaY < 0 ? 1 : -1);
-    },
-    { passive: false },
-  );
+  onWheelSteps(input, (n) => step(n), () => document.activeElement === input);
   input.addEventListener('focus', () => input.select());
   bindLifetime(
     root,
