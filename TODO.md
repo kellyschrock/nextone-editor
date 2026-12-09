@@ -50,3 +50,23 @@ briefly highlighted); "Reverb" likewise; "Boost" opens the BOOST block (also on 
 labels are links (pointer cursor, underline on hover). Front panel: `src/ui/app.ts` `section(...)`/`panelKnob`;
 pages and their blocks are built further down in the same file.
 
+
+## Amp recipes: "I want a '68 Fender Deluxe"
+
+Requested 2026-12-09 for this app and the Katana editor (`../katana-tone-studio`, which has the same TODO). Keep the design shared.
+
+Besides the artist/song recipes, a second kind: a specific amp, not a specific record. The player picks
+"'68 Fender Deluxe Reverb", "Vox AC30 Top Boost", "Marshall JCM800 2203", "Mesa Dual Rectifier" and so on, and the
+amp is set to approximate it: amp type and variation, gain, EQ, presence, tube type, power amp settings and the amp's own
+built-in effects (spring reverb, tremolo) where it has them. No pedals beyond what the amp itself has, so the
+result is a clean starting point to build on.
+
+- Same recipe format and apply path (edits, Undo, Save my tweaks); tag them `amp` and show them as their own group
+  or filter in RECIPES, so "deluxe" finds the amp before songs that used one.
+- Notes say what the real amp's knobs would be at ("Volume 4, Treble 6, Bass 5, Reverb 3") and how it responds
+  (breaks up early, darkens when turned down), so the player knows what to expect.
+- Where the real amp's character depends on how hard it's driven, offer a few settings of the same amp ("clean",
+  "on the edge", "dimed").
+- Names are descriptive ("late-'60s American 1x12 reverb combo" or "in the style of a '68 Fender Deluxe"), no logos;
+  the same rule as "in the style of" for artists.
+- Start with about 20-30 well-known amps across clean, British crunch and high gain; tune the important ones by ear.
