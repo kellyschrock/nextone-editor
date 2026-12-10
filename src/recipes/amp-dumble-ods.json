@@ -1,0 +1,34 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Overdrive Special (in the style of Dumble)",
+  "notes": "The hand-built boutique amp behind many smooth blues and fusion lead tones: vocal, singing overdrive with lots of sustain and a firm low end. Real amp: Overdrive engaged, Drive 4, Treble 5, Middle 6, Bass 3. Neck humbucker, guitar volume rolled back a little.",
+  "tags": [
+    "amp",
+    "dumble",
+    "ods",
+    "boutique",
+    "american",
+    "overdrive",
+    "blues",
+    "fusion",
+    "smooth"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 48,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 45,
+    "ch_special.lead_middle": 60,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 45,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

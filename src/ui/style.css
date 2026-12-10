@@ -476,6 +476,8 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 .recipe-search-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .recipe-search-row .recipe-search { flex: 1; margin-top: 0; }
 .recipe-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.recipe-kinds { margin-top: 10px; align-self: flex-start; width: fit-content; }
+.recipe-kinds .seg { min-width: 72px; padding: 3px 12px; font-size: 11px; }
 .recipe-list { max-height: 50vh; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; }
 .recipe-row { display: flex; align-items: center; gap: 10px; border-top: 1px solid #2a2a2e; }
 .recipe-row:last-child { border-bottom: 1px solid #2a2a2e; }

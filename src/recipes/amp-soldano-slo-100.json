@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "SLO-100 (in the style of Soldano)",
+  "notes": "The first boutique high-gain head: smooth, singing, very articulate lead tone with a strong midrange. Real amp: Overdrive channel, Preamp 6, Bass 5, Middle 7, Treble 6, Presence 5. 80s rock leads and tight rhythm.",
+  "tags": [
+    "amp",
+    "soldano",
+    "slo",
+    "slo-100",
+    "80s",
+    "american",
+    "high gain",
+    "lead"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.ns_sw": "ON",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 75,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "2",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

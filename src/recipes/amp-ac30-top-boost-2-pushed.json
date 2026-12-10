@@ -1,0 +1,35 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "AC30 Top Boost, pushed (in the style of Vox)",
+  "notes": "The same amp at Volume 6-7: chime turns into a glassy, harmonically rich crunch that still cleans up with the guitar volume. Real amp: Volume 6.5, Treble 6, Bass 5, Cut 5. British invasion, Britpop, Brian May-style with a treble booster in front.",
+  "tags": [
+    "amp",
+    "vox",
+    "ac30",
+    "top boost",
+    "60s",
+    "british",
+    "crunch",
+    "edge of breakup",
+    "britpop",
+    "chime"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "EL84",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 38,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 45,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 52,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

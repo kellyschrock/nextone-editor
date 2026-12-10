@@ -1,0 +1,35 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "Dual Rectifier (in the style of Mesa/Boogie)",
+  "notes": "The 90s American high-gain amp: huge, saturated, scooped and heavy with a big low end. Real amp: Modern mode, Gain 6, Bass 6, Middle 4, Treble 6, Presence 5. Palm-muted chugs, drop tunings.",
+  "tags": [
+    "amp",
+    "mesa",
+    "boogie",
+    "rectifier",
+    "recto",
+    "90s",
+    "american",
+    "high gain",
+    "metal",
+    "nu metal"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.ns_sw": "ON",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 85,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "2",
+    "ch_special.lead_bass": 60,
+    "ch_special.lead_middle": 40,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'68 Deluxe Reverb, dimed (in the style of Fender)",
+  "notes": "The same amp at Volume 10: fat, compressed overdrive with a spongy feel, the bass gets loose and the top softens. Real amp: everything around 6, Volume 10. Rock and roll and roots rock.",
+  "tags": [
+    "amp",
+    "fender",
+    "deluxe reverb",
+    "blackface",
+    "60s",
+    "american",
+    "overdrive",
+    "cranked",
+    "roots rock",
+    "spring reverb"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6V6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "SPRING",
+    "ch_special.lead_gain": 50,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 42,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 58,
+    "ch_special.lead_reverb": 30,
+    "ch_special.lead_presence": 45,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

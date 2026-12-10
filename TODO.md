@@ -70,3 +70,8 @@ result is a clean starting point to build on.
 - Names are descriptive ("late-'60s American 1x12 reverb combo" or "in the style of a '68 Fender Deluxe"), no logos;
   the same rule as "in the style of" for artists.
 - Start with about 20-30 well-known amps across clean, British crunch and high gain; tune the important ones by ear.
+
+**Status (2026-12-10):** 24 amp recipes drafted in both apps (`src/recipes/amp-*.json`, the same amps and notes),
+from tweed and blackface Fenders through Vox, Marshall, Hiwatt and Orange to Mesa, Soldano, 5150 and Diezel; the
+Deluxe Reverb, AC30 and Plexi come in drive versions. RECIPES has ALL / SONGS / AMPS / MINE buttons; a built-in
+recipe tagged `amp` is an amp recipe. Not yet heard on the amps: tune the important ones by ear.

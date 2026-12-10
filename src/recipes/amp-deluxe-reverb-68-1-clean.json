@@ -1,0 +1,34 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'68 Deluxe Reverb, clean (in the style of Fender)",
+  "notes": "The classic 1x12 blackface-circuit combo at low volume. Real amp: Volume 3, Treble 6, Bass 4, Reverb 3. Sparkly, round clean with a bit of spring. It starts to break up around Volume 4-5: see the other two versions.",
+  "tags": [
+    "amp",
+    "fender",
+    "deluxe reverb",
+    "blackface",
+    "60s",
+    "american",
+    "clean",
+    "spring reverb"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "clean_ch.boost_sw": "OFF",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.tube_select": "6V6",
+    "clean_ch.ns_sw": "OFF",
+    "clean_v2.effect.effect_sw": "OFF",
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "SPRING",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 45,
+    "ch_special.clean_middle": 45,
+    "ch_special.clean_treble": 62,
+    "ch_special.clean_reverb": 40,
+    "ch_special.clean_presence": 55,
+    "ch_special.clean_solo_sw": "OFF"
+  }
+}

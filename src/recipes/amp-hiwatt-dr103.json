@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "DR103 (in the style of Hiwatt)",
+  "notes": "The loud, stiff British head: huge headroom, a tight low end and a clear, piano-like crunch when pushed. Real amp: Normal 5, Brilliant 4 (linked), Bass 5, Treble 5, Middle 7, Presence 4. Big open chords.",
+  "tags": [
+    "amp",
+    "hiwatt",
+    "dr103",
+    "70s",
+    "british",
+    "crunch",
+    "headroom",
+    "classic rock"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 30,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 58,
+    "ch_special.lead_presence": 50,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

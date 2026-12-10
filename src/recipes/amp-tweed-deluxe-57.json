@@ -1,0 +1,35 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'57 Tweed Deluxe, cranked (in the style of Fender)",
+  "notes": "A small 1x12 tweed combo turned all the way up: Volume 8-10, Tone 6 on the real amp. Warm, compressed and hairy, the bass flubs when you dig in. No reverb. Roll back the guitar volume to clean it up.",
+  "tags": [
+    "amp",
+    "fender",
+    "tweed",
+    "deluxe",
+    "5e3",
+    "50s",
+    "american",
+    "overdrive",
+    "blues",
+    "rock and roll"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6V6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 52,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 62,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 40,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

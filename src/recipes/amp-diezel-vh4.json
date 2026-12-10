@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "VH4 (in the style of Diezel)",
+  "notes": "The German high-gain head: very tight, dense and modern with a huge, controlled low end and a clear top. Real amp: Channel 3, Gain 6, Bass 6, Middle 5, Treble 6, Presence 5, Deep 4. Modern metal and heavy rock.",
+  "tags": [
+    "amp",
+    "diezel",
+    "vh4",
+    "90s",
+    "german",
+    "high gain",
+    "metal",
+    "modern"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "EL34",
+    "lead_ch.ns_sw": "ON",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 85,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "2",
+    "ch_special.lead_bass": 58,
+    "ch_special.lead_middle": 48,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 55,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

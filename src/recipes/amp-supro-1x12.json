@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'60s 1x12 combo, cranked (in the style of Supro)",
+  "notes": "The small, cheap combo heard on a lot of early hard rock records: raw, mid-heavy and fuzzy when turned all the way up. Real amp: Volume 10, Tone 7. Thin low end, fat midrange, breaks up early.",
+  "tags": [
+    "amp",
+    "supro",
+    "60s",
+    "american",
+    "overdrive",
+    "cranked",
+    "raw",
+    "hard rock"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6V6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 55,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 38,
+    "ch_special.lead_middle": 68,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 45,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

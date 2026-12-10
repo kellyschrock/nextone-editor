@@ -1,0 +1,37 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'68 Deluxe Reverb, on the edge (in the style of Fender)",
+  "notes": "The same amp at Volume 5-6: clean with a soft touch, a little hair when you dig in. Real amp: Volume 5.5, Treble 6, Bass 4, Reverb 2.5. The sweet spot for country and blues.",
+  "tags": [
+    "amp",
+    "fender",
+    "deluxe reverb",
+    "blackface",
+    "60s",
+    "american",
+    "edge of breakup",
+    "blues",
+    "country",
+    "spring reverb"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6V6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "ON",
+    "lead_v2.effect.reverb_type": "SPRING",
+    "ch_special.lead_gain": 28,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 45,
+    "ch_special.lead_middle": 50,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_reverb": 35,
+    "ch_special.lead_presence": 52,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

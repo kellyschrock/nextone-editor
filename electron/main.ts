@@ -464,6 +464,22 @@ async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
   await shot('recipes-1-list.png');
   log.push(
     await step(`${helpers}
+      const seg = (label) => [...document.querySelectorAll('.recipe-kinds .seg')].find((b) => b.textContent === label);
+      seg('AMPS').click();
+      const amps = text('.recipe-count');
+      const s = document.querySelector('.recipe-search');
+      s.value = 'deluxe';
+      s.dispatchEvent(new Event('input'));
+      const names = [...document.querySelectorAll('.recipe-name')].map((n) => n.textContent);
+      const active = text('.recipe-kinds .seg.active');
+      s.value = '';
+      s.dispatchEvent(new Event('input'));
+      seg('ALL').click();
+      return '1b. AMPS: ' + amps + ' (' + active + ' active); "deluxe": ' + names.join(' | ') + (names.length === 4 && active === 'AMPS' && /Deluxe Reverb, clean/.test(names[0]) ? '' : ' MISMATCH') + '; ALL again: ' + text('.recipe-count');
+    `),
+  );
+  log.push(
+    await step(`${helpers}
       const s = document.querySelector('.recipe-search');
       s.value = 'knopfler sultans';
       s.dispatchEvent(new Event('input'));
@@ -513,7 +529,7 @@ async function runRecipesFlow(win: BrowserWindow): Promise<boolean> {
       return '4. undo: "' + text('.recipe-status') + '"; Treble ' + knob('Treble') + '; EDITED ' + (edited() ? 'shown' : 'hidden');
     `),
   );
-  return !log.some((l) => /Couldn|no Undo|SHOWN|HIDDEN/.test(l));
+  return !log.some((l) => /Couldn|no Undo|SHOWN|HIDDEN|MISMATCH/.test(l));
 }
 
 /** A hidden window may hand back an old frame; force a repaint and give it a moment first. */

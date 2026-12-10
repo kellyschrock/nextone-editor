@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "JTM45 (in the style of Marshall)",
+  "notes": "The first Marshall, close to the tweed Bassman: warmer and looser than later Marshalls, a smooth bluesy crunch when turned up. Real amp: Volume 7, Treble 5, Middle 6, Bass 4, Presence 4. Early British blues.",
+  "tags": [
+    "amp",
+    "marshall",
+    "jtm45",
+    "60s",
+    "british",
+    "crunch",
+    "blues",
+    "bluesbreaker"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 42,
+    "ch_special.lead_eq_type": "BRITISH",
+    "ch_special.lead_eq_type_british": "1",
+    "ch_special.lead_bass": 50,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 55,
+    "ch_special.lead_presence": 45,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

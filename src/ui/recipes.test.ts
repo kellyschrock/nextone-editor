@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseRecipe, RECIPE_FORMAT } from '../lib/recipe';
-import { BUILTIN_RECIPES, RecipeBook, recipeMatches, searchRecipes } from './recipes';
+import { BUILTIN_RECIPES, RecipeBook, recipeKind, recipeMatches, searchRecipes } from './recipes';
 
 const dir = new URL('../recipes/', import.meta.url);
 
@@ -98,6 +98,25 @@ describe('the built-in library', () => {
     ['surf', /in the style of/],
   ])('“%s” finds a recipe', (query, name) => {
     expect(searchRecipes(BUILTIN_RECIPES, query)[0]?.name).toMatch(name);
+  });
+
+  it.each([
+    ["68 fender deluxe", /'68 Deluxe Reverb/],
+    ['ac30', /AC30/],
+    ['plexi', /Plexi/],
+    ['recto', /Dual Rectifier/],
+  ])('“%s” finds an amp recipe first', (query, name) => {
+    const first = searchRecipes(BUILTIN_RECIPES, query)[0];
+    expect(first?.name).toMatch(name);
+    expect(recipeKind(first!)).toBe('amp');
+  });
+
+  it('sorts recipes into songs, amps and the user’s own', () => {
+    const kinds = BUILTIN_RECIPES.map(recipeKind);
+    expect(kinds.filter((k) => k === 'amp').length).toBeGreaterThanOrEqual(20);
+    expect(kinds.filter((k) => k === 'song').length).toBeGreaterThanOrEqual(150);
+    expect(kinds).not.toContain('mine');
+    expect(recipeKind(recipe('Mine (in the style of Me)', { tags: ['amp'] }))).toBe('mine');
   });
 
   it('has no two recipes with the same name', () => {

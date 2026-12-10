@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "5150 (in the style of Peavey)",
+  "notes": "The 90s high-gain workhorse: aggressive, tight and saturated, the sound of a lot of metal and hardcore. Real amp: Lead channel, Pre Gain 5, Low 6, Mid 5, High 6, Presence 5, Resonance 5. A tight overdrive pedal in front is common.",
+  "tags": [
+    "amp",
+    "peavey",
+    "5150",
+    "90s",
+    "american",
+    "high gain",
+    "metal",
+    "hardcore"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.ns_sw": "ON",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 82,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "2",
+    "ch_special.lead_bass": 55,
+    "ch_special.lead_middle": 50,
+    "ch_special.lead_treble": 62,
+    "ch_special.lead_presence": 57,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

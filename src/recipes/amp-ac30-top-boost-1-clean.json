@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "AC30 Top Boost, clean (in the style of Vox)",
+  "notes": "The 2x12 British combo at low volume: bright, chimey jangle with a sweet upper midrange. Real amp: Volume 3, Treble 7, Bass 4, Cut 3 (Cut turns the highs down). EL84 power tubes, no reverb on the classic version.",
+  "tags": [
+    "amp",
+    "vox",
+    "ac30",
+    "top boost",
+    "60s",
+    "british",
+    "clean",
+    "chime",
+    "jangle"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "clean_ch.boost_sw": "OFF",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.tube_select": "EL84",
+    "clean_ch.ns_sw": "OFF",
+    "clean_v2.effect.effect_sw": "OFF",
+    "clean_v2.effect.reverb_sw": "OFF",
+    "ch_special.clean_eq_type": "BRITISH",
+    "ch_special.clean_eq_type_british": "1",
+    "ch_special.clean_bass": 42,
+    "ch_special.clean_middle": 58,
+    "ch_special.clean_treble": 65,
+    "ch_special.clean_presence": 55,
+    "ch_special.clean_solo_sw": "OFF"
+  }
+}

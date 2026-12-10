@@ -1,0 +1,33 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'59 Bassman, edge of breakup (in the style of Fender)",
+  "notes": "The 4x10 tweed that the Marshall was copied from. Real amp: Presence 6, Middle 5, Bass 3, Treble 6, Volume 5 (bright channel). Clean when you play softly, growls when you dig in. Bass low: it gets loose fast. No reverb.",
+  "tags": [
+    "amp",
+    "fender",
+    "tweed",
+    "bassman",
+    "50s",
+    "american",
+    "blues",
+    "edge of breakup"
+  ],
+  "settings": {
+    "common.ch_select": "LEAD",
+    "lead_ch.boost_sw": "OFF",
+    "lead_ch.tone_sw": "OFF",
+    "lead_ch.tube_select": "6L6",
+    "lead_ch.ns_sw": "OFF",
+    "lead_v2.effect.effect_sw": "OFF",
+    "lead_v2.effect.reverb_sw": "OFF",
+    "ch_special.lead_gain": 35,
+    "ch_special.lead_eq_type": "AMERICAN",
+    "ch_special.lead_eq_type_american": "1",
+    "ch_special.lead_bass": 40,
+    "ch_special.lead_middle": 58,
+    "ch_special.lead_treble": 60,
+    "ch_special.lead_presence": 52,
+    "ch_special.lead_solo_sw": "OFF"
+  }
+}

@@ -118,6 +118,17 @@ export function searchRecipes(recipes: readonly Recipe[], query: string): Recipe
   return [...found.filter(strong), ...found.filter((r) => !strong(r))];
 }
 
+/** Which list a recipe belongs to: the user's own, an amp ("a '68 Deluxe Reverb"), or a song. */
+export type RecipeKind = 'mine' | 'amp' | 'song';
+export const recipeKind = (r: Recipe): RecipeKind => (!r.builtin ? 'mine' : r.tags.includes('amp') ? 'amp' : 'song');
+
+const KINDS: readonly { kind: RecipeKind | 'all'; label: string }[] = [
+  { kind: 'all', label: 'ALL' },
+  { kind: 'song', label: 'SONGS' },
+  { kind: 'amp', label: 'AMPS' },
+  { kind: 'mine', label: 'MINE' },
+];
+
 // ------------------------------------------------------------- dialogs
 
 /** Ask for a recipe's name, notes, tags and channel. */
@@ -256,11 +267,25 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
       );
       const search = el('input', 'recipe-search');
       search.type = 'search';
-      search.placeholder = 'Artist, song or style: “van halen”, “blues”, “clean”';
+      search.placeholder = 'Artist, song, amp or style: “van halen”, “deluxe reverb”, “blues”';
       search.setAttribute('aria-label', 'Search recipes');
       const count = el('span', 'recipe-count');
       const searchRow = el('div', 'recipe-search-row');
       searchRow.append(search, count);
+      let kind: RecipeKind | 'all' = 'all';
+      const kinds = el('div', 'segmented recipe-kinds');
+      kinds.setAttribute('role', 'group');
+      kinds.setAttribute('aria-label', 'Show');
+      const kindBtns = KINDS.map((k) => {
+        const b = el('button', 'seg', k.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          kind = k.kind;
+          render();
+        });
+        kinds.append(b);
+        return { b, kind: k.kind };
+      });
       const list = el('div', 'recipe-list');
       const status = el('p', 'modal-text recipe-status');
       status.setAttribute('role', 'status');
@@ -305,11 +330,16 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
 
       const render = () => {
         list.replaceChildren();
-        const all = [...book.list(), ...BUILTIN_RECIPES];
+        for (const k of kindBtns) {
+          k.b.classList.toggle('active', k.kind === kind);
+          k.b.setAttribute('aria-pressed', String(k.kind === kind));
+        }
+        const all = [...book.list(), ...BUILTIN_RECIPES].filter((r) => kind === 'all' || recipeKind(r) === kind);
         const shown = searchRecipes(all, search.value);
         count.textContent = search.value.trim() ? `${shown.length} of ${all.length}` : `${all.length} recipes`;
         if (!shown.length) {
-          list.append(el('p', 'sidebar-hint', all.length ? 'No recipe matches.' : 'No recipes yet. “Save current as recipe” makes one from the sound you’re editing.'));
+          const empty = kind === 'mine' && !all.length;
+          list.append(el('p', 'sidebar-hint', all.length ? 'No recipe matches.' : empty || kind === 'all' ? 'No recipes yet. “Save current as recipe” makes one from the sound you’re editing.' : 'None.'));
         }
         for (const recipe of shown) {
           const row = el('div', 'recipe-row');
@@ -427,7 +457,7 @@ export function openRecipesDialog(store: AmpStore, book: RecipeBook): Promise<vo
         search.focus();
       });
       render();
-      return [intro, searchRow, list, status, fileInput, actions];
+      return [intro, searchRow, kinds, list, status, fileInput, actions];
     },
     { title: 'Tone recipes' },
   ).then(() => undefined);

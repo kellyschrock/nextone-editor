@@ -1,0 +1,39 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'65 Princeton Reverb (in the style of Fender)",
+  "notes": "The small 1x10 blackface studio amp, with its tremolo on (turn MOD off for a plain sound). Real amp: Volume 4, Treble 6, Bass 5, Reverb 3.5, Speed 5, Intensity 5. Sweet clean that just starts to break up; a little boxy from the 10\" speaker.",
+  "tags": [
+    "amp",
+    "fender",
+    "princeton",
+    "blackface",
+    "60s",
+    "american",
+    "clean",
+    "tremolo",
+    "spring reverb",
+    "studio"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "clean_ch.boost_sw": "OFF",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.tube_select": "6V6",
+    "clean_ch.ns_sw": "OFF",
+    "clean_v2.effect.effect_sw": "ON",
+    "clean_v2.effect.effect_type": "TREMOLO",
+    "clean_v2.effect.tremolo_rate": "300 ms",
+    "clean_v2.effect.tremolo_depth": 50,
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "SPRING",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 48,
+    "ch_special.clean_middle": 55,
+    "ch_special.clean_treble": 60,
+    "ch_special.clean_reverb": 45,
+    "ch_special.clean_presence": 50,
+    "ch_special.clean_solo_sw": "OFF"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format": "nextone-editor-recipe",
+  "version": 1,
+  "name": "'65 Twin Reverb, clean (in the style of Fender)",
+  "notes": "The loud 2x12 blackface clean: tons of headroom, scooped mids, glassy top. Real amp: Volume 3, Treble 6, Middle 4, Bass 4, Reverb 3. Stays clean almost no matter how hard you hit it; pedals sound great in front.",
+  "tags": [
+    "amp",
+    "fender",
+    "twin reverb",
+    "blackface",
+    "60s",
+    "american",
+    "clean",
+    "spring reverb",
+    "headroom"
+  ],
+  "settings": {
+    "common.ch_select": "CLEAN",
+    "clean_ch.boost_sw": "OFF",
+    "clean_ch.tone_sw": "OFF",
+    "clean_ch.tube_select": "6L6",
+    "clean_ch.ns_sw": "OFF",
+    "clean_v2.effect.effect_sw": "OFF",
+    "clean_v2.effect.reverb_sw": "ON",
+    "clean_v2.effect.reverb_type": "SPRING",
+    "ch_special.clean_eq_type": "AMERICAN",
+    "ch_special.clean_eq_type_american": "1",
+    "ch_special.clean_bass": 45,
+    "ch_special.clean_middle": 40,
+    "ch_special.clean_treble": 65,
+    "ch_special.clean_reverb": 40,
+    "ch_special.clean_presence": 60,
+    "ch_special.clean_solo_sw": "OFF"
+  }
+}
